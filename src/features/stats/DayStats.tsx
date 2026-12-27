@@ -1,9 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { fmtDuration } from '../../lib/date';
 import { computeDayStats } from './computeDayStats';
-import type { DayHistory, DayPlace, DayStatsResult, DayTotals, UsualDiff } from './computeDayStats';
+import type { DayHistory, DayStatsResult, DayTotals, UsualDiff } from './computeDayStats';
 import { UNLABELED } from './computeStats';
-import { PlaceCalendar } from './PlaceCalendar';
+import { PlaceList } from './PlaceList';
 import { Card, SUB } from './StatsCard';
 
 const HOUR_MS = 3_600_000;
@@ -61,58 +61,20 @@ function DayBar({ stats, colorOf }: { stats: DayStatsResult; colorOf: (key: stri
   );
 }
 
-function PlaceRow({
-  place,
-  maxMs,
-  color,
-  date,
-}: {
-  place: DayPlace;
-  maxMs: number;
-  color: string;
-  date: string;
-}) {
-  const [open, setOpen] = useState(false);
-  const unlabeled = place.key === UNLABELED;
+function HourStrip({ hours }: { hours: number[] }) {
   return (
-    <li>
-      <button
-        type="button"
-        aria-expanded={open}
-        onClick={() => setOpen(!open)}
-        className="block w-full text-left"
-      >
-        <span className="flex items-baseline justify-between gap-2">
-          <span className={`font-semibold ${unlabeled ? 'text-slate-600 dark:text-slate-300' : ''}`}>
-            {place.key}
-          </span>
-          <span className="whitespace-nowrap text-slate-600 dark:text-slate-300">
-            {fmtDuration(place.durationMs)} · {place.visitCount}회
-          </span>
-        </span>
-        <span className={`mt-1 block h-2 rounded-r ${TRACK}`}>
-          <span
-            className={`block h-2 rounded-r ${color}`}
-            style={{ width: pct(place.durationMs, maxMs) }}
+    <>
+      <div className="mt-2.5 flex gap-0.5">
+        {hours.map((ms, h) => (
+          <div
+            key={h}
+            className="h-3.5 flex-1 rounded-[2px] bg-blue-600"
+            style={{ opacity: ms === 0 ? 0.08 : 0.2 + 0.8 * Math.min(1, ms / HOUR_MS) }}
           />
-        </span>
-      </button>
-      {open && (
-        <>
-          <div className="mt-2.5 flex gap-0.5">
-            {place.hours.map((ms, h) => (
-              <div
-                key={h}
-                className="h-3.5 flex-1 rounded-[2px] bg-blue-600"
-                style={{ opacity: ms === 0 ? 0.08 : 0.2 + 0.8 * Math.min(1, ms / HOUR_MS) }}
-              />
-            ))}
-          </div>
-          <HourAxis hours={[0, 6, 12, 18, 24]} />
-          {!unlabeled && <PlaceCalendar label={place.key} date={date} />}
-        </>
-      )}
-    </li>
+        ))}
+      </div>
+      <HourAxis hours={[0, 6, 12, 18, 24]} />
+    </>
   );
 }
 
@@ -218,7 +180,6 @@ export function DayStats({ history, date, today }: DayStatsProps) {
   const labeled = stats.places.filter((p) => p.key !== UNLABELED);
   const colorOf = (key: string) =>
     PLACE_COLORS[labeled.findIndex((p) => p.key === key)] ?? ETC_COLOR;
-  const maxMs = Math.max(1, ...stats.places.map((p) => p.durationMs));
   const prevName = isToday ? '어제와' : '전날과';
 
   return (
@@ -241,6 +202,15 @@ export function DayStats({ history, date, today }: DayStatsProps) {
         )}
       </section>
 
+      <PlaceList
+        places={stats.places}
+        barBy="durationMs"
+        colorOf={colorOf}
+        detail={(p) => <HourStrip hours={p.hours} />}
+        calendarDate={date}
+        empty="이 날짜의 체류 기록이 없습니다"
+      />
+
       <Card title="하루 24시간">
         <DayBar stats={stats} colorOf={colorOf} />
       </Card>
@@ -260,14 +230,6 @@ export function DayStats({ history, date, today }: DayStatsProps) {
           </ul>
         </Card>
       )}
-
-      <Card title="머문 곳" desc="오래 머문 순서, 누르면 시간대와 방문한 날 표시">
-        <ul className="flex flex-col gap-2.5">
-          {stats.places.map((p) => (
-            <PlaceRow key={p.key} place={p} maxMs={maxMs} color={colorOf(p.key)} date={date} />
-          ))}
-        </ul>
-      </Card>
 
       {stats.usual.length > 0 && (
         <Card

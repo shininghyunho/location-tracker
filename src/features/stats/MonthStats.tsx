@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import type { ReactNode } from 'react';
 import { toDate } from '../../lib/date';
 import { buildMonthGrid } from '../calendar/monthGrid';
 import type { DayHistory } from './computeDayStats';
@@ -169,12 +170,13 @@ interface MonthStatsProps {
   history: DayHistory;
   month: string; // 'YYYY-MM-01'
   today: string;
+  places: ReactNode; // 요약 바로 아래에 놓을 머문 곳 카드
 }
 
-export function MonthStats({ history, month, today }: MonthStatsProps) {
+export function MonthStats({ history, month, today, places }: MonthStatsProps) {
   const stats = useMemo(() => computeMonthStats(history, month, today), [history, month, today]);
-  // 기록이 없다는 안내는 아래 장소 랭킹이 보여준다
-  if (!stats) return null;
+  // 기록이 없다는 안내는 머문 곳 카드가 보여준다
+  if (!stats) return places;
 
   const { keyDays, routes, regulars, streaks, newPlaces, newUnnamed, compare } = stats;
   const isCurrent = month.slice(0, 7) === today.slice(0, 7);
@@ -205,6 +207,8 @@ export function MonthStats({ history, month, today }: MonthStatsProps) {
           </p>
         )}
       </section>
+
+      {places}
 
       <Card title="잔 곳" desc="새벽 4시에 머문 곳, 날짜를 누르면 그날의 기록 표시">
         <SleepCalendar stats={stats} month={month} />

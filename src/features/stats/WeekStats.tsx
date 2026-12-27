@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import type { ReactNode } from 'react';
 import { fmtDuration } from '../../lib/date';
 import type { DayHistory } from './computeDayStats';
 import { computeWeekStats, WEEKDAYS } from './computeWeekStats';
@@ -231,12 +232,13 @@ interface WeekStatsProps extends PlaceColors {
   history: DayHistory;
   week: string; // 그 주 월요일
   today: string;
+  places: ReactNode; // 요약 바로 아래에 놓을 머문 곳 카드
 }
 
-export function WeekStats({ history, week, today, ...colors }: WeekStatsProps) {
+export function WeekStats({ history, week, today, places, ...colors }: WeekStatsProps) {
   const stats = useMemo(() => computeWeekStats(history, week, today), [history, week, today]);
-  // 기록이 없다는 안내는 아래 장소 랭킹이 보여준다
-  if (!stats) return null;
+  // 기록이 없다는 안내는 머문 곳 카드가 보여준다
+  if (!stats) return places;
 
   const { cutoff, split, compare, habits, firstOutMedianH } = stats;
   const cutText = cutoff && `${cutoff.weekday}요일 ${cutoff.time}까지`;
@@ -265,6 +267,8 @@ export function WeekStats({ history, week, today, ...colors }: WeekStatsProps) {
           </p>
         )}
       </section>
+
+      {places}
 
       <Card title="7일 시간표" desc="요일을 누르면 그날의 기록 표시">
         <WeekTimeline days={stats.days} {...colors} />

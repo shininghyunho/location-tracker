@@ -42,7 +42,7 @@ export function PlaceCalendar({ label, date }: { label: string; date?: string })
     },
     () => moveMonth(-1),
   );
-  // 통계 패널의 기간 스와이프가 달력 위 제스처를 가로채지 않게 전파를 막고, 달만 넘긴다
+  // 통계 패널의 일·주·월·연 스와이프가 달력 위 제스처를 가로채지 않게 전파를 막고, 달만 넘긴다
   const guardedSwipe = {
     onTouchStart: (e: TouchEvent) => {
       e.stopPropagation();
@@ -54,11 +54,9 @@ export function PlaceCalendar({ label, date }: { label: string; date?: string })
     },
   };
 
-  // 부모 <li>가 클릭으로 아코디언을 접으므로, 달력 조작이 접힘으로 이어지지 않게 전파를 막는다
   return (
     <div
       className="mt-3 border-t border-slate-900/10 pt-3 dark:border-white/10"
-      onClick={(e) => e.stopPropagation()}
       {...guardedSwipe}
     >
       <div className="flex items-center justify-between pb-2">
