@@ -8,9 +8,9 @@ import { josa } from './yearSummary';
 import type { TextPart } from './yearSummary';
 
 // 아래 기준값은 실데이터(2026-12-27)로 결과를 보고 정했다 — 실사용하며 조정할 설정값
-const SLEEP_TIME = 'T04:00:00.000+09:00'; // 이 시각에 머문 곳을 그날 잔 곳으로 본다
+export const SLEEP_TIME = 'T04:00:00.000+09:00'; // 이 시각에 머문 곳을 그날 잔 곳으로 본다
 const HOME_MIN_NIGHTS = 3; // 한 달에 이만큼 잔 곳은 들르는 곳이 아니라 지내는 곳이다
-const HOME_MIN_TOTAL_NIGHTS = 20; // 전체 기간에 이만큼 잔 곳은 그 달에 하루만 들러도 지내는 곳이다
+export const HOME_MIN_TOTAL_NIGHTS = 20; // 전체 기간에 이만큼 잔 곳은 그 달에 하루만 들러도 지내는 곳이다
 const MIN_DAYS = 10;
 const MIN_RECORDED_RATIO = 0.8; // 기록이 이보다 많이 빠지면 간격·유형을 말하지 않는다
 const FAR_RATIO = 1.7; // 지난 달들의 하루 평균 이동 거리 중앙값의 몇 배부터 '멀리 이동한 달'인지
@@ -127,17 +127,21 @@ function monthDates(month: string): string[] {
   return dates;
 }
 
-function sleepByDate(stays: Stay[]): Map<string, string> {
-  const map = new Map<string, string>();
+/** 날짜 → 그날 새벽에 머문 체류. 주 통계도 같은 규칙을 쓴다 */
+export function sleepStayByDate(stays: Stay[]): Map<string, Stay> {
+  const map = new Map<string, Stay>();
   for (const s of stays) {
     for (let d = s.start_ts.slice(0, 10); d + SLEEP_TIME < s.end_ts; d = addDaysStr(d, 1)) {
-      if (s.start_ts <= d + SLEEP_TIME) map.set(d, s.label ?? UNLABELED);
+      if (s.start_ts <= d + SLEEP_TIME) map.set(d, s);
     }
   }
   return map;
 }
 
-function countSleeps(keys: Iterable<string>): SleepCount[] {
+const sleepByDate = (stays: Stay[]) =>
+  new Map([...sleepStayByDate(stays)].map(([d, s]) => [d, s.label ?? UNLABELED]));
+
+export function countSleeps(keys: Iterable<string>): SleepCount[] {
   const counts = new Map<string, number>();
   for (const key of keys) counts.set(key, (counts.get(key) ?? 0) + 1);
   return [...counts]

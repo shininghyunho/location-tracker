@@ -39,6 +39,7 @@ export interface DayFacts {
 
 interface Visit {
   label: string;
+  startTs: string;
   startDate: string;
   nth: number; // 이 장소의 몇 번째 방문인지
   prevEndDate: string | null;
@@ -174,6 +175,7 @@ export function buildDayHistory(stays: Stay[]): DayHistory {
     const nth = (before?.count ?? 0) + 1;
     visits.push({
       label: s.label,
+      startTs: s.start_ts,
       startDate: s.start_ts.slice(0, 10),
       nth,
       prevEndDate: before?.endDate ?? null,
