@@ -65,6 +65,27 @@ export async function getLastCollectorStay(): Promise<Stay | null> {
   return (res.values?.[0] ?? null) as Stay | null;
 }
 
+// 좌표를 솎아도 되는 체류 — 수집 체류 중 endedBefore 전에 끝난 것.
+// 마지막 체류는 끝난 지 오래여도 뺀다: 끝 시각이 더 늘어날 수 있고 증분 판정이 여기서 이어진다.
+// 지운 체류도 뺀다 — 앱에 체류로 남지 않은 구간이라 원본 좌표가 유일한 기록이다
+export async function getThinnableStays(endedBefore: string): Promise<Stay[]> {
+  const last = await getLastCollectorStay();
+  if (!last) return [];
+  if (!isNative) {
+    return webStays
+      .filter(
+        (s) => s.source === 'collector' && !s.deleted && s.end_ts < endedBefore && s.id !== last.id,
+      )
+      .sort((a, b) => (a.start_ts < b.start_ts ? -1 : 1));
+  }
+  const db = await getDb();
+  const res = await db.query(
+    "SELECT * FROM stays WHERE source = 'collector' AND deleted = 0 AND end_ts < ? AND id <> ? ORDER BY start_ts",
+    [endedBefore, last.id],
+  );
+  return (res.values ?? []) as Stay[];
+}
+
 // 이어붙이기: 정지 공백 뒤 같은 장소 재수집이면 직전 체류의 끝을 늘린다
 export async function updateStayEnd(id: number, endTs: string): Promise<void> {
   if (!isNative) {

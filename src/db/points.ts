@@ -15,11 +15,13 @@ export type NewPoint = Omit<Point, 'id'>;
 // 웹 브라우저(npm run dev)에서는 SQLite 플러그인이 없으므로 메모리 배열로 대체한다
 const isNative = Capacitor.isNativePlatform();
 const webPoints: Point[] = [];
+// SQLite AUTOINCREMENT처럼 지운 id를 재사용하지 않는다
+let webLastId = 0;
 
 export async function insertPoint(p: NewPoint): Promise<void> {
   if (!isNative) {
     if (webPoints.some((w) => w.ts === p.ts && w.source === p.source)) return;
-    webPoints.push({ ...p, id: webPoints.length + 1 });
+    webPoints.push({ ...p, id: ++webLastId });
     return;
   }
   const db = await getDb();
@@ -49,6 +51,46 @@ export async function getCollectorPointsAfter(ts: string | null, limit: number):
     ? await db.query("SELECT * FROM points WHERE source = 'collector' ORDER BY ts LIMIT ?", [limit])
     : await db.query("SELECT * FROM points WHERE source = 'collector' AND ts > ? ORDER BY ts LIMIT ?", [ts, limit]);
   return (res.values ?? []) as Point[];
+}
+
+// 오래된 체류 정리용 — [fromTs, toTs] 구간의 collector points(양 끝 포함, 시간순)
+export async function getCollectorPointsBetween(fromTs: string, toTs: string): Promise<Point[]> {
+  if (!isNative) {
+    return webPoints
+      .filter((p) => p.source === 'collector' && p.ts >= fromTs && p.ts <= toTs)
+      .sort((a, b) => (a.ts < b.ts ? -1 : 1));
+  }
+  const db = await getDb();
+  const res = await db.query(
+    "SELECT * FROM points WHERE source = 'collector' AND ts >= ? AND ts <= ? ORDER BY ts",
+    [fromTs, toTs],
+  );
+  return (res.values ?? []) as Point[];
+}
+
+// id 바인드 수를 SQLite 변수 한도(999) 이내로 끊는다
+const DELETE_CHUNK = 500;
+
+// 반환값은 실제로 지운 행 수
+export async function deletePoints(ids: number[]): Promise<number> {
+  if (!isNative) {
+    const gone = new Set(ids);
+    const left = webPoints.filter((p) => !gone.has(p.id));
+    const removed = webPoints.length - left.length;
+    webPoints.length = 0;
+    for (const p of left) webPoints.push(p);
+    return removed;
+  }
+  if (ids.length === 0) return 0;
+  const db = await getDb();
+  let removed = 0;
+  for (let i = 0; i < ids.length; i += DELETE_CHUNK) {
+    const chunk = ids.slice(i, i + DELETE_CHUNK);
+    const placeholders = chunk.map(() => '?').join(', ');
+    const res = await db.run(`DELETE FROM points WHERE id IN (${placeholders})`, chunk);
+    removed += res.changes?.changes ?? 0;
+  }
+  return removed;
 }
 
 // ts가 로컬 오프셋 ISO 문자열이라 날짜는 앞 10자리 비교로 충분하다 (SQLite date()는 UTC 변환이라 부적합)
@@ -81,7 +123,7 @@ export async function batchInsertPoints(
   if (!isNative) {
     for (const p of points) {
       if (!webPoints.some((w) => w.ts === p.ts && w.source === p.source)) {
-        webPoints.push({ ...p, id: webPoints.length + 1 });
+        webPoints.push({ ...p, id: ++webLastId });
         inserted++;
       }
     }

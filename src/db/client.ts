@@ -1,3 +1,4 @@
+import { Capacitor } from '@capacitor/core';
 import { CapacitorSQLite, SQLiteConnection, SQLiteDBConnection } from '@capacitor-community/sqlite';
 
 const DB_NAME = 'tracker';
@@ -51,4 +52,12 @@ export function getDb(): Promise<SQLiteDBConnection> {
     return db;
   })();
   return dbPromise;
+}
+
+// 행을 지워도 파일 크기는 그대로라, 파일을 새로 써서 빈 공간을 없앤다.
+// VACUUM은 트랜잭션 안에서 실행할 수 없어 플러그인의 자동 트랜잭션을 끈다(두 번째 인자)
+export async function compactDb(): Promise<void> {
+  if (!Capacitor.isNativePlatform()) return;
+  const db = await getDb();
+  await db.execute('VACUUM', false);
 }

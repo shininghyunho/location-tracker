@@ -7,6 +7,7 @@ import { AuthorizationStatus } from '@transistorsoft/background-geolocation-type
 import { useCollector } from './features/collector/useCollector';
 import { PermissionSheet } from './features/collector/PermissionSheet';
 import { CollectorSheet } from './features/collector/CollectorSheet';
+import { useAutoThin } from './features/cleanup/useAutoThin';
 import { useDayTimeline } from './features/stays/useDayTimeline';
 import { MapView } from './features/map/MapView';
 import type { MapMode } from './features/map/MapView';
@@ -43,6 +44,7 @@ function App() {
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ['timeline'] });
   const { isCollecting, error, permStatus, start, stop } = useCollector(invalidate);
+  useAutoThin(invalidate);
 
   const { data } = useDayTimeline(date);
   const stays = useMemo(() => data?.stays ?? [], [data]);
