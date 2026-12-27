@@ -23,3 +23,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# 신고 서버(wrangler)
+.wrangler
+.dev.vars
