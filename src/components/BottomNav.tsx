@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Tab } from '../lib/tab';
 import { useSwipe } from '../lib/useSwipe';
+import { RedDot } from './RedDot';
 import { SelectionMarker } from './SelectionMarker';
 
 const TABS: { tab: Tab; label: string; icon: ReactNode }[] = [
@@ -34,13 +35,13 @@ const TABS: { tab: Tab; label: string; icon: ReactNode }[] = [
 
 interface BottomNavProps {
   current: Tab;
-  importHint: boolean;
+  hints: Partial<Record<Tab, string>>; // 빨간 점을 띄울 탭과 화면 읽기 프로그램용 설명
   onSelect: (tab: Tab) => void;
 }
 
 // 목록을 가리지 않도록 화면 위에 띄우지 않고 스크롤 칸 아래의 전용 칸에 둔다.
 // overflow-hidden은 막대 그림자가 위쪽 목록으로 번지는 것을 막는다
-export function BottomNav({ current, importHint, onSelect }: BottomNavProps) {
+export function BottomNav({ current, hints, onSelect }: BottomNavProps) {
   // 통계 본문과 같은 방향: 왼쪽으로 쓸면 홈→통계→검색→설정→홈, 오른쪽으로 쓸면 반대로 돈다
   const turn = (delta: number) => {
     const i = TABS.findIndex((t) => t.tab === current);
@@ -60,12 +61,12 @@ export function BottomNav({ current, importHint, onSelect }: BottomNavProps) {
         <SelectionMarker className="rounded-[28px] bg-blue-700/[0.12] dark:bg-blue-300/[0.18]" />
         {TABS.map(({ tab, label, icon }) => {
           const active = tab === current;
-          const hint = tab === 'settings' && importHint;
+          const hint = hints[tab];
           return (
             <button
               key={tab}
               type="button"
-              aria-label={hint ? `${label} (가져오기 안내 있음)` : undefined}
+              aria-label={hint ? `${label} (${hint})` : undefined}
               data-selected={active || undefined}
               aria-current={active ? 'page' : undefined}
               onClick={() => onSelect(tab)}
@@ -86,12 +87,7 @@ export function BottomNav({ current, importHint, onSelect }: BottomNavProps) {
                 >
                   {icon}
                 </svg>
-                {hint && (
-                  <span
-                    className="absolute -right-[5px] -top-0.5 h-[9px] w-[9px] rounded-full bg-red-500"
-                    aria-hidden="true"
-                  />
-                )}
+                {hint && <RedDot className="absolute -right-[5px] -top-0.5" />}
               </span>
               <span className="text-xs font-semibold leading-[14px]">{label}</span>
             </button>

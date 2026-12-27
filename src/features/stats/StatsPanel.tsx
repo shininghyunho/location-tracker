@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { getStaysByRange } from '../../db/stays';
 import {
@@ -19,8 +19,10 @@ import { MonthStats } from './MonthStats';
 import { Heatmap, PlaceList } from './PlaceList';
 import { WeekStats } from './WeekStats';
 import { YearStats } from './YearStats';
+import type { FeatureHint } from '../hints/hints';
 import { useSwipe } from '../../lib/useSwipe';
 import { ChevronLeft, ChevronRight } from '../../components/icons';
+import { RedDot } from '../../components/RedDot';
 import { SelectionMarker } from '../../components/SelectionMarker';
 
 const UNITS: PeriodUnit[] = ['day', 'week', 'month', 'year'];
@@ -30,12 +32,21 @@ const UNIT_LABELS: Record<PeriodUnit, string> = { day: '일', week: '주', month
 const PLACE_COLORS = ['bg-blue-500', 'bg-emerald-500', 'bg-amber-500', 'bg-violet-500'];
 const ETC_COLOR = 'bg-slate-400';
 
-export function StatsPanel() {
+interface StatsPanelProps {
+  hints: FeatureHint[];
+  onSeen: (hint: FeatureHint) => void;
+}
+
+export function StatsPanel({ hints, onSeen }: StatsPanelProps) {
   const today = todayStr();
   const [unit, setUnit] = useState<PeriodUnit>('week');
   const [anchor, setAnchor] = useState(() => startOfPeriod('week', today));
   // 메인 화면과 동일하게 이동 방향의 slide-in을 한 번 재생 — 단위 버튼을 누르면 방향 없음(null)
   const [slideDir, setSlideDir] = useState<SlideDir>(null);
+
+  // 보고 있는 통계의 빨간 점은 없앤다. 버튼과 스와이프 어느 쪽으로 열어도 같다
+  useEffect(() => onSeen(`stats.${unit}`), [unit, onSeen]);
+  const unseen = UNITS.filter((u) => u !== unit && hints.includes(`stats.${u}`));
 
   // 단위를 바꾸면 오늘이 든 기간으로 초기화 — 주↔월 앵커는 서로 호환되지 않는다
   const changeUnit = (u: PeriodUnit, dir: SlideDir = null) => {
@@ -120,12 +131,14 @@ export function StatsPanel() {
               key={u}
               type="button"
               data-selected={unit === u || undefined}
+              aria-label={unseen.includes(u) ? `${UNIT_LABELS[u]} (아직 안 본 통계)` : undefined}
               onClick={() => changeUnit(u)}
               className={`relative rounded-full px-2 py-2 text-sm font-semibold transition-colors duration-200 motion-reduce:transition-none ${
                 unit === u ? 'text-white' : 'text-slate-900 dark:text-slate-100'
               }`}
             >
               {UNIT_LABELS[u]}
+              {unseen.includes(u) && <RedDot className="absolute -right-0.5 top-[3px]" />}
             </button>
           ))}
         </div>
@@ -152,6 +165,12 @@ export function StatsPanel() {
           </button>
         </div>
       </div>
+
+      {unseen.length > 0 && (
+        <p className="px-1 pt-2.5 text-[13px] leading-[18px] text-slate-900 dark:text-slate-100">
+          {unseen.map((u) => UNIT_LABELS[u]).join('·')} 통계도 볼 수 있어요.
+        </p>
+      )}
 
       <div {...swipeUnit} className="mt-3 flex grow flex-col overflow-x-hidden overflow-y-auto overscroll-contain pb-3">
         {/* key로 remount → 기간이 바뀔 때마다 이동 방향의 slide-in이 한 번 재생된다 */}
