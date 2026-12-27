@@ -32,13 +32,40 @@ export interface RecomputeResult {
 // F2 증분 처리: 마지막 확정 stay 이후의 points만 다시 판정한다.
 // 확정(클러스터를 벗어난) stay만 저장하고, 진행 중 클러스터는 반환만 한다 —
 // 다음 실행 때 같은 구간을 다시 판정해도 결과가 같아 멱등이다.
-export async function recomputeStays(): Promise<RecomputeResult> {
-  const lastStay = await getLastCollectorStay();
-  const points = await getCollectorPointsAfter(lastStay?.end_ts ?? null);
-  const { finalized, ongoing } = detectStays(points);
+//
+// 백로그가 십만 건대로 밀려오면 한 번에 읽는 것만으로 메모리가 터지므로 pageSize씩 나눠 판정한다.
+// 동시에 두 번 돌면 같은 체류를 두 번 저장하려다 유니크 제약에 걸려서, 호출을 줄 세운다.
+let queue: Promise<unknown> = Promise.resolve();
+export function recomputeStays(pageSize = 5000): Promise<RecomputeResult> {
+  const run = queue.then(() => recomputeAll(pageSize));
+  queue = run.catch(() => {});
+  return run;
+}
 
-  // 블랙아웃 이어붙이기: 시간상 첫 새 클러스터가 직전 저장 체류와 같은 장소면(정지 공백)
-  // 별도 체류를 만들지 않고 그 체류의 끝을 늘린다. 지운 체류엔 잇지 않는다.
+async function recomputeAll(pageSize: number): Promise<RecomputeResult> {
+  let limit = pageSize;
+  for (;;) {
+    const lastStay = await getLastCollectorStay();
+    const points = await getCollectorPointsAfter(lastStay?.end_ts ?? null, limit);
+    if (points.length < limit) return settlePage(lastStay, points);
+    // 뒤에 점이 더 있다 — 확정분만 저장해 커서를 옮긴다. 확정분이 없으면(한곳에 오래 머묾) 더 넓게 읽는다
+    const { finalized } = detectStays(points);
+    if (finalized.length > 0) {
+      await saveFinalized(lastStay, finalized);
+      limit = pageSize;
+    } else {
+      limit *= 2;
+    }
+  }
+}
+
+// 블랙아웃 이어붙이기: 시간상 첫 새 클러스터가 직전 저장 체류와 같은 장소면(정지 공백)
+// 별도 체류를 만들지 않고 그 체류의 끝을 늘린다. 지운 체류엔 잇지 않는다.
+async function saveFinalized(
+  lastStay: Stay | null,
+  finalized: StayDraft[],
+  ongoing: StayDraft | null = null,
+): Promise<void> {
   const first = finalized[0] ?? ongoing;
   const bridged = lastStay != null && !lastStay.deleted && first != null && continuesStay(lastStay, first);
   if (bridged) await updateStayEnd(lastStay!.id, first!.endTs);
@@ -55,6 +82,11 @@ export async function recomputeStays(): Promise<RecomputeResult> {
       source: 'collector',
     });
   }
+}
+
+async function settlePage(lastStay: Stay | null, points: Point[]): Promise<RecomputeResult> {
+  const { finalized, ongoing } = detectStays(points);
+  await saveFinalized(lastStay, finalized, ongoing);
 
   // 진행 중 판정: 새 확정 체류가 안 생겼고(=아직 안 떠남) 직전 저장 체류가 안 지워졌으며
   // 최신 점이 그 체류 반경 안이면 "지금 거기 머무는 중"이다. 방금 이어붙여 커서가 최신이라

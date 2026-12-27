@@ -8,22 +8,15 @@ import {
   AuthorizationStatus,
   NotificationPriority,
 } from '@transistorsoft/background-geolocation-types';
+import type { Config } from '@transistorsoft/background-geolocation-types';
 import { LocalNotifications } from '@capacitor/local-notifications';
-import { batchInsertPoints } from '../../db/points';
 import { appLog } from '../../lib/appLog';
-import { toLocalIso } from '../../lib/localIso';
+import { drainBacklog } from './drainBacklog';
 
 const isNative = Capacitor.isNativePlatform();
 
 // U6: 1분 간격 (PRD §8). 실사용하며 조정 예정이라 설정화 대상
 const SAVE_INTERVAL_MS = 60_000;
-
-// 플러그인 네이티브 저장 레코드 중 우리가 쓰는 필드만
-interface StoredLocation {
-  uuid: string;
-  timestamp: string | number;
-  coords: { latitude: number; longitude: number; accuracy?: number };
-}
 
 function errMsg(e: unknown): string {
   return e instanceof Error ? e.message : String(e);
@@ -37,32 +30,12 @@ export function useCollector(onPointSaved: () => void) {
   const drainingRef = useRef(false);
 
   // 저장 주체는 플러그인의 네이티브 SQLite다 — 앱이 죽어 있는 동안의 위치도 거기 쌓인다.
-  // 회수는 "옮긴 레코드만 uuid로 삭제"라서, 회수 도중 새로 쌓인 레코드를 지우지 않는다.
+  // 회수는 "옮긴 레코드만 삭제"라서, 회수 도중 새로 쌓인 레코드를 지우지 않는다.
   async function drain() {
     if (drainingRef.current) return;
     drainingRef.current = true;
     try {
-      const records = (await BackgroundGeolocation.getLocations()) as StoredLocation[];
-      if (records.length === 0) return;
-      await batchInsertPoints(
-        records.map((r) => {
-          const epochMs = typeof r.timestamp === 'number' ? r.timestamp : Date.parse(r.timestamp);
-          return {
-            ts: toLocalIso(epochMs),
-            lat: r.coords.latitude,
-            lng: r.coords.longitude,
-            accuracy_m: r.coords.accuracy ?? null,
-            source: 'collector' as const,
-          };
-        }),
-      );
-      // 삭제보다 화면이 먼저 — destroy는 건당 브릿지 호출이라 백로그가 크면 분 단위로 걸린다
-      onPointSaved();
-      for (let i = 0; i < records.length; i += 50) {
-        await Promise.all(
-          records.slice(i, i + 50).map((r) => BackgroundGeolocation.destroyLocation(r.uuid)),
-        );
-      }
+      await drainBacklog(onPointSaved);
     } catch (e) {
       setError(errMsg(e));
       void appLog('error', 'drain', errMsg(e));
@@ -97,7 +70,7 @@ export function useCollector(onPointSaved: () => void) {
       .then((p) => setPermStatus(p.status as AuthorizationStatus))
       .catch(() => {});
 
-    BackgroundGeolocation.ready({
+    const config: Config = {
       geolocation: {
         desiredAccuracy: DesiredAccuracy.High,
         distanceFilter: 0,
@@ -128,7 +101,12 @@ export function useCollector(onPointSaved: () => void) {
       },
       // 플러그인 네이티브 로그(서비스 생존·권한·위치 요청 내부)를 SQLite에 남긴다 — 로그 화면에서 공유 가능
       logger: { logLevel: LogLevel.Verbose, logMaxDays: 3 },
-    })
+    };
+    // ready()의 기본 동작(reset: true)은 설정을 기본값으로 되돌린 뒤 다시 적용한다. 그 사이에 위치가
+    // 저장되면 기본 보관 기간 1일로 정리가 돌아 백로그가 삭제된다. 저장된 설정을 유지한 채 켜고 덮어쓴다.
+    // (첫 실행은 reset 값과 무관하게 ready의 설정이 적용된다)
+    BackgroundGeolocation.ready({ ...config, reset: false })
+      .then(() => BackgroundGeolocation.setConfig(config))
       .then((state) => {
         setIsCollecting(state.enabled);
         if (state.enabled) {

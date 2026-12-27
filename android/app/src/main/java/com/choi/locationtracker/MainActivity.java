@@ -25,6 +25,7 @@ public class MainActivity extends BridgeActivity {
     // 최적화 제외 앱은 이 제약의 공식 예외라서, 제외될 때까지 실행 시마다 OS 다이얼로그로 요청한다.
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        registerPlugin(LocationBacklogPlugin.class); // super.onCreate가 브릿지를 만들기 전에 등록해야 한다
         super.onCreate(savedInstanceState);
         PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
         if (!pm.isIgnoringBatteryOptimizations(getPackageName())) {
