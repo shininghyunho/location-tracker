@@ -8,7 +8,4 @@ export type Overlay =
   | 'about'
   | 'theme'
   | 'storage'
-  | 'stats'
-  | 'search'
-  | 'menu'
   | null;

@@ -69,6 +69,11 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+// 테스트 환경에는 Tailwind CSS가 없어, 숨긴 화면을 구분하는 데 필요한 규칙만 넣는다
+const style = document.createElement('style');
+style.textContent = '.invisible { visibility: hidden }';
+document.head.append(style);
+
 async function openApp() {
   client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const view = render(
@@ -83,18 +88,20 @@ async function openApp() {
 const button = (name: string | RegExp) => screen.getByRole('button', { name });
 const tap = (name: string | RegExp) => fireEvent.click(button(name));
 const heading = (name: string) => screen.queryByRole('heading', { level: 2, name });
-const menuItem = () => screen.queryByRole('button', { name: '내보내기' });
+// 보이지 않는 화면의 제목은 검색되지 않으므로 지금 보이는 화면이 무엇인지 알 수 있다
+const page = () => screen.getByRole('heading', { level: 1 }).textContent;
+const nav = () => screen.getByRole('navigation', { name: '주요 화면' });
+const tab = (name: string | RegExp) => within(nav()).getByRole('button', { name });
+const openTab = (name: string | RegExp) => fireEvent.click(tab(name));
+const dot = (el: HTMLElement) => el.querySelector('.bg-red-500');
 
 describe('헤더', () => {
-  it.each([
-    ['○ 수집 꺼짐', '수집 상태'],
-    ['장소 검색', '장소 검색'],
-    ['통계', '통계'],
-  ])('%s 버튼은 %s 화면을 연다', async (name, title) => {
+  it('앱 이름과 수집 상태 버튼만 있고, 상태 버튼은 수집 상태 시트를 연다', async () => {
     await openApp();
-    expect(heading(title)).toBeNull();
-    tap(name);
-    expect(heading(title)).not.toBeNull();
+    const names = within(screen.getByRole('banner')).getAllByRole('button').map((b) => b.textContent);
+    expect(names).toEqual(['위치트래커', '○ 수집 꺼짐']);
+    tap('○ 수집 꺼짐');
+    expect(heading('수집 상태')).not.toBeNull();
   });
 
   it('수집 중이면 상태 글자가 바뀐다', async () => {
@@ -112,57 +119,82 @@ describe('헤더', () => {
     tap('위치트래커');
     expect(button(new RegExp(`^${fmtDateWithDay(today).replace(/[()]/g, '\\$&')}.*오늘`))).toBeTruthy();
   });
+});
 
-  it('발자국으로 연 검색어가 헤더의 검색 버튼으로 다시 열 때 남지 않는다', async () => {
+describe('바텀 네비게이션바', () => {
+  it('홈·통계·검색·설정 순서이고 누른 탭의 화면만 보인다', async () => {
+    await openApp();
+    expect(within(nav()).getAllByRole('button').map((b) => b.textContent)).toEqual([
+      '홈',
+      '통계',
+      '검색',
+      '설정',
+    ]);
+    for (const [name, title] of [
+      ['통계', '통계'],
+      ['검색', '장소 검색'],
+      ['설정', '설정'],
+      ['홈', '위치트래커'],
+    ]) {
+      openTab(name);
+      expect(page()).toBe(title);
+      const current = within(nav())
+        .getAllByRole('button')
+        .filter((b) => b.getAttribute('aria-current') === 'page');
+      expect(current).toEqual([tab(name)]);
+    }
+  });
+
+  it('스크롤 칸 밖에 있어 목록과 겹치지 않는다', async () => {
+    await openApp();
+    expect(screen.getByRole('main').contains(nav())).toBe(false);
+    expect(screen.getByRole('main').nextElementSibling).toBe(nav());
+  });
+
+  it('다른 탭에 다녀와도 홈에서 보던 날짜가 남는다', async () => {
+    await openApp();
+    const yesterday = fmtDateWithDay(addDaysStr(todayStr(), -1));
+    tap('전날');
+    openTab('통계');
+    openTab('홈');
+    expect(button(yesterday)).toBeTruthy();
+  });
+
+  it('발자국을 누르면 그 장소로 검색 탭이 열리고, 탭으로 다시 열면 검색어가 비워진다', async () => {
+    const query = () => (screen.getByRole('textbox') as HTMLInputElement).value;
     await openApp();
     tap('발자국 원');
-    expect((screen.getByRole('textbox') as HTMLInputElement).value).toBe('집');
-    tap('뒤로');
-    tap('장소 검색');
-    expect((screen.getByRole('textbox') as HTMLInputElement).value).toBe('');
+    expect(page()).toBe('장소 검색');
+    expect(query()).toBe('집');
+    openTab('검색');
+    expect(query()).toBe('');
   });
 });
 
-describe('메뉴', () => {
+describe('설정', () => {
   it.each([
     ['가져오기', '구글 타임라인 가져오기'],
     ['내보내기', '데이터 백업'],
     ['저장 용량', '저장 용량'],
     ['테마', '테마'],
     ['앱 정보', '위치트래커'],
-  ])('%s 항목은 메뉴를 닫고 %s 화면을 연다', async (name, title) => {
+  ])('%s 항목은 %s 시트를 연다', async (name, title) => {
     await openApp();
-    tap('메뉴');
+    openTab('설정');
     tap(name);
     expect(heading(title)).not.toBeNull();
-    expect(menuItem()).toBeNull();
   });
 
-  it('메뉴 버튼을 다시 누르거나 바깥을 누르면 닫힌다', async () => {
-    const { container } = await openApp();
-    expect(menuItem()).toBeNull();
-    tap('메뉴');
-    expect(menuItem()).not.toBeNull();
-    tap('메뉴');
-    expect(menuItem()).toBeNull();
-
-    tap('메뉴');
-    fireEvent.click(container.querySelector('header .fixed')!);
-    expect(menuItem()).toBeNull();
-  });
-
-  it('빨간 점은 메뉴 버튼과 가져오기 항목에 나오고, 가져오기 안내를 열면 사라진다', async () => {
+  it('빨간 점은 설정 탭과 가져오기 항목에 나오고, 가져오기 안내를 열면 사라진다', async () => {
     store.set('importHint', 'show');
     await openApp();
-    tap('메뉴 (가져오기 안내 있음)');
-    const dot = (el: HTMLElement) => el.querySelector('.bg-red-500');
-    expect(dot(button('메뉴 (가져오기 안내 있음)'))).not.toBeNull();
+    expect(dot(tab('설정 (가져오기 안내 있음)'))).not.toBeNull();
+    openTab('설정 (가져오기 안내 있음)');
     expect(dot(button('가져오기'))).not.toBeNull();
 
     tap('가져오기');
     expect(store.get('importHint')).toBe('done');
-    tap('메뉴');
-    expect(dot(button('메뉴'))).toBeNull();
+    expect(dot(tab('설정'))).toBeNull();
     expect(dot(button('가져오기'))).toBeNull();
   });
 });
@@ -206,7 +238,7 @@ describe('파일 가져오기', () => {
   it('안내의 마지막 단계에서 파일 선택기를 열고 안내를 닫는다', async () => {
     const { container } = await openApp();
     const click = vi.spyOn(container.querySelector<HTMLInputElement>('input[type=file]')!, 'click');
-    tap('메뉴');
+    openTab('설정');
     tap('가져오기');
     for (let i = 0; i < 4; i++) tap('다음');
     tap('파일 선택');
@@ -214,7 +246,7 @@ describe('파일 가져오기', () => {
     expect(heading('구글 타임라인 가져오기')).toBeNull();
   });
 
-  it('가져오는 동안 진행률을 보여 주고 메뉴 항목을 막은 뒤, 끝나면 결과를 알린다', async () => {
+  it('가져오는 동안 진행률을 홈과 설정에 보여 주고 다시 가져오기를 막은 뒤, 끝나면 결과를 알린다', async () => {
     let progress!: (p: ImportProgress) => void;
     let finish!: (r: ImportResult) => void;
     vi.mocked(importTimeline).mockImplementation((_, onProgress) => {
@@ -225,8 +257,8 @@ describe('파일 가져오기', () => {
     pickFile(container);
     act(() => progress({ done: 1, total: 2 }));
     expect(screen.getByText(/가져오는 중… 50%/)).toBeTruthy();
-    tap('메뉴');
-    expect((button('가져오는 중…') as HTMLButtonElement).disabled).toBe(true);
+    openTab('설정');
+    expect((button('가져오는 중… 50%') as HTMLButtonElement).disabled).toBe(true);
 
     await act(async () => finish({ pointCount: 1234, stayCount: 5 }));
     expect(window.alert).toHaveBeenCalledWith('가져오기 완료: 위치 1,234건 · 체류 5건 추가');
@@ -242,7 +274,7 @@ describe('파일 가져오기', () => {
     await waitFor(() =>
       expect(window.alert).toHaveBeenCalledWith('가져오기 실패 — 파일 형식을 확인해주세요'),
     );
-    tap('메뉴');
+    openTab('설정');
     expect((button('가져오기') as HTMLButtonElement).disabled).toBe(false);
   });
 });
@@ -257,28 +289,29 @@ describe('안드로이드 뒤로가기', () => {
   }
   const back = () => act(() => h.back!());
 
-  it('열린 메뉴나 시트를 닫고, 열린 것이 없으면 앱을 뒤로 보낸다', async () => {
+  it('시트를 닫고, 다른 탭이면 홈으로 가고, 홈이면 앱을 뒤로 보낸다', async () => {
     await openOnDevice();
-    tap('메뉴');
+    openTab('설정');
+    tap('테마');
     back();
-    expect(menuItem()).toBeNull();
-    tap('통계');
+    expect(heading('테마')).toBeNull();
+    expect(page()).toBe('설정');
     back();
-    expect(heading('통계')).toBeNull();
+    expect(page()).toBe('위치트래커');
     expect(h.minimize).not.toHaveBeenCalled();
     back();
     expect(h.minimize).toHaveBeenCalledTimes(1);
   });
 
-  it('업데이트 제안은 메뉴를 닫은 뒤에 나오고, 뒤로가기로 미룰 수 있다', async () => {
+  it('업데이트 제안은 홈에서만 나오고, 뒤로가기로 미룰 수 있다', async () => {
     h.update.proposal = { current: '0.9.0', latest: '0.9.1' };
     await openOnDevice();
     expect(heading('새 버전이 나왔어요')).not.toBeNull();
-    tap('메뉴');
+    openTab('설정');
     expect(heading('새 버전이 나왔어요')).toBeNull();
     back();
     expect(h.update.dismiss).not.toHaveBeenCalled();
-    expect(within(document.body).queryByText('새 버전이 나왔어요')).not.toBeNull();
+    expect(heading('새 버전이 나왔어요')).not.toBeNull();
     back();
     expect(h.update.dismiss).toHaveBeenCalledTimes(1);
     expect(h.minimize).not.toHaveBeenCalled();

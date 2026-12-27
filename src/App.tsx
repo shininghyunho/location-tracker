@@ -21,11 +21,14 @@ import { StayList } from './features/stays/StayList';
 import { StatsPanel } from './features/stats/StatsPanel';
 import { SearchPanel } from './features/search/SearchPanel';
 import { CalendarSheet } from './features/calendar/CalendarSheet';
+import { SettingsPanel } from './features/settings/SettingsPanel';
 import { AppHeader } from './components/AppHeader';
+import { BottomNav } from './components/BottomNav';
 import { ChevronLeft, ChevronRight } from './components/icons';
 import { useSwipe } from './lib/useSwipe';
 import type { Overlay } from './lib/overlay';
 import type { SlideDir } from './lib/slide';
+import type { Tab } from './lib/tab';
 import { importTimeline } from './features/import/importTimeline';
 import { ImportGuideSheet } from './features/import/ImportGuideSheet';
 import { useImportHint } from './features/import/importHint';
@@ -114,6 +117,7 @@ function App() {
   });
   const dataDaySet = useMemo(() => new Set(dataDays), [dataDays]);
 
+  const [tab, setTab] = useState<Tab>('home');
   // 한 번에 하나만 열린다(Overlay 참고).
   // labelTarget은 열림 여부가 아니라 대상 Stay를 담으므로 별도 유지
   const [overlay, setOverlay] = useState<Overlay>(null);
@@ -135,11 +139,11 @@ function App() {
   const cardRefs = useRef(new Map<number, HTMLLIElement>());
 
   const [importing, setImporting] = useState<ImportProgress | null>(null);
-  // 다른 시트를 보는 중이면 닫은 뒤에 제안한다. 설치하면 앱이 꺼지므로 가져오는 중에도 미룬다
-  const showProposal = proposal !== null && !overlay && !labelTarget && !importing;
+  // 다른 화면이나 시트를 보는 중이면 홈으로 돌아온 뒤에 제안한다. 설치하면 앱이 꺼지므로 가져오는 중에도 미룬다
+  const showProposal = proposal !== null && tab === 'home' && !overlay && !labelTarget && !importing;
 
-  // Android 하드웨어 뒤로가기: 열린 오버레이를 위에서부터 닫고, 없으면 종료 대신 백그라운드로
-  const closeTopOverlay = () => {
+  // Android 하드웨어 뒤로가기: 열린 시트를 닫고, 다른 탭이면 홈으로, 홈이면 종료 대신 백그라운드로
+  const goBack = () => {
     if (labelTarget) {
       setLabelTarget(null);
       return true;
@@ -152,14 +156,18 @@ function App() {
       dismissProposal();
       return true;
     }
+    if (tab !== 'home') {
+      setTab('home');
+      return true;
+    }
     return false;
   };
-  const closeTopRef = useRef(closeTopOverlay);
-  closeTopRef.current = closeTopOverlay;
+  const goBackRef = useRef(goBack);
+  goBackRef.current = goBack;
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return;
     const sub = CapApp.addListener('backButton', () => {
-      if (!closeTopRef.current()) CapApp.minimizeApp();
+      if (!goBackRef.current()) CapApp.minimizeApp();
     });
     return () => {
       sub.then((s) => s.remove());
@@ -172,6 +180,12 @@ function App() {
     setSelected(null);
     setOngoingSelected(false);
     setDate(d);
+  };
+
+  // 검색 탭으로 직접 열 때는 발자국에서 넘어온 검색어를 비운다
+  const selectTab = (t: Tab) => {
+    setSearchLabel(null);
+    setTab(t);
   };
 
   const selectStay = (s: Stay | null) => {
@@ -275,113 +289,131 @@ function App() {
   }, [selected, ongoingSelected, ongoing, snapCoord]);
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-md flex-col gap-3 p-4 text-slate-900 glass-page dark:text-slate-100">
-      <AppHeader
-        isCollecting={isCollecting}
-        onTitleTap={() => changeDate(today)}
-        onSearch={() => {
-          setSearchLabel(null);
-          setOverlay('search');
-        }}
-        overlay={overlay}
-        onOverlayChange={setOverlay}
-        importing={importing !== null}
-        importHint={importHint}
-      />
-
-      {error && (
-        <p className="rounded-[18px] bg-red-100 p-3 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
-          {error}
-        </p>
-      )}
-
-      <PermissionNotice
-        isCollecting={isCollecting}
-        permStatus={permStatus}
-        onRequest={() => void start()}
-      />
-
-      {importing && (
-        <p className="rounded-[18px] bg-blue-100 p-3 text-sm text-blue-700 dark:bg-blue-950 dark:text-blue-300">
-          가져오는 중…{' '}
-          {importing.total > 0 && `${Math.round((importing.done / importing.total) * 100)}%`}
-        </p>
-      )}
-
-      <div
-        {...swipeDate}
-        className="flex items-center justify-between rounded-full glass"
-      >
-        <button
-          type="button"
-          onClick={() => changeDate(addDaysStr(date, -1))}
-          aria-label="전날"
-          className="px-4 py-3"
+    <div className="mx-auto flex h-full max-w-md flex-col text-slate-900 glass-page dark:text-slate-100">
+      {/* 스크롤 칸 — 아래쪽 끝이 네비게이션 칸의 위쪽 끝과 맞닿아 막대가 목록을 가리지 않는다 */}
+      <main className="relative min-h-0 grow">
+        {/* 다른 탭에서도 지도 크기와 스크롤 위치가 남도록 없애지 않고 보이지 않게만 한다 */}
+        <div
+          className={`absolute inset-0 overflow-y-auto overflow-x-hidden overscroll-contain ${tab === 'home' ? '' : 'invisible'}`}
         >
-          <ChevronLeft />
-        </button>
-        <button
-          type="button"
-          onClick={() => setOverlay('calendar')}
-          className="grow self-stretch text-sm font-semibold"
-        >
-          {fmtDateWithDay(date)}
-          {date === today && <span className="ml-1 text-blue-700 dark:text-blue-300">(오늘)</span>}
-        </button>
-        <button
-          type="button"
-          onClick={() => changeDate(addDaysStr(date, 1))}
-          disabled={date >= today}
-          aria-label="다음날"
-          className="px-4 py-3 disabled:opacity-35"
-        >
-          <ChevronRight />
-        </button>
-      </div>
+          <div className="flex min-h-full flex-col gap-3 px-4 pb-3 pt-4">
+            <AppHeader
+              isCollecting={isCollecting}
+              onTitleTap={() => changeDate(today)}
+              onStatusTap={() => setOverlay('collector')}
+            />
 
-      <MapView
-        trackPoints={points}
-        stays={stayMarkers}
-        focus={focus}
-        mode={mapMode}
-        fitKey={date}
-        footprints={footprints}
-        onModeChange={(m) => {
-          setMapMode(m);
-          if (m === 'all') selectStay(null);
-        }}
-        onStayTap={onStayTap}
-        onFootprintTap={(label) => {
-          setSearchLabel(label);
-          setOverlay('search');
-        }}
-      />
+            {error && (
+              <p className="rounded-[18px] bg-red-100 p-3 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+                {error}
+              </p>
+            )}
 
-      {/* grow로 남는 세로 공간까지 채워 카드 아래 빈 영역도 스와이프 대상이 되게 한다 */}
-      <div {...swipeDate} className="grow overflow-hidden">
-        {/* key={date}로 remount → 날짜가 바뀔 때마다 이동 방향의 slide-in이 한 번 재생된다 */}
-        <StayList
-          key={date}
-          viewDate={date}
-          stays={stays}
-          liveStayId={liveStayId}
-          ongoing={ongoing}
-          ongoingLabel={ongoingLabel}
-          selected={selected}
-          ongoingSelected={ongoingSelected}
-          slideDir={slideDir}
-          cardRefs={cardRefs}
-          onSelect={selectStay}
-          onToggleOngoing={() => {
-            setSelected(null);
-            setOngoingSelected(!ongoingSelected);
-            if (!ongoingSelected) setMapMode('day');
-          }}
-          onEdit={setLabelTarget}
-          onDelete={onDelete}
-          onEditOngoing={onLabelOngoing}
-        />
-      </div>
+            <PermissionNotice
+              isCollecting={isCollecting}
+              permStatus={permStatus}
+              onRequest={() => void start()}
+            />
+
+            {importing && (
+              <p className="rounded-[18px] bg-blue-100 p-3 text-sm text-blue-700 dark:bg-blue-950 dark:text-blue-300">
+                가져오는 중…{' '}
+                {importing.total > 0 && `${Math.round((importing.done / importing.total) * 100)}%`}
+              </p>
+            )}
+
+            <div
+              {...swipeDate}
+              className="flex items-center justify-between rounded-full glass"
+            >
+              <button
+                type="button"
+                onClick={() => changeDate(addDaysStr(date, -1))}
+                aria-label="전날"
+                className="px-4 py-3"
+              >
+                <ChevronLeft />
+              </button>
+              <button
+                type="button"
+                onClick={() => setOverlay('calendar')}
+                className="grow self-stretch text-sm font-semibold"
+              >
+                {fmtDateWithDay(date)}
+                {date === today && <span className="ml-1 text-blue-700 dark:text-blue-300">(오늘)</span>}
+              </button>
+              <button
+                type="button"
+                onClick={() => changeDate(addDaysStr(date, 1))}
+                disabled={date >= today}
+                aria-label="다음날"
+                className="px-4 py-3 disabled:opacity-35"
+              >
+                <ChevronRight />
+              </button>
+            </div>
+
+            <MapView
+              trackPoints={points}
+              stays={stayMarkers}
+              focus={focus}
+              mode={mapMode}
+              fitKey={date}
+              footprints={footprints}
+              onModeChange={(m) => {
+                setMapMode(m);
+                if (m === 'all') selectStay(null);
+              }}
+              onStayTap={onStayTap}
+              onFootprintTap={(label) => {
+                setSearchLabel(label);
+                setTab('search');
+              }}
+            />
+
+            {/* grow로 남는 세로 공간까지 채워 카드 아래 빈 영역도 스와이프 대상이 되게 한다 */}
+            <div {...swipeDate} className="grow overflow-hidden">
+              {/* key={date}로 remount → 날짜가 바뀔 때마다 이동 방향의 slide-in이 한 번 재생된다 */}
+              <StayList
+                key={date}
+                viewDate={date}
+                stays={stays}
+                liveStayId={liveStayId}
+                ongoing={ongoing}
+                ongoingLabel={ongoingLabel}
+                selected={selected}
+                ongoingSelected={ongoingSelected}
+                slideDir={slideDir}
+                cardRefs={cardRefs}
+                onSelect={selectStay}
+                onToggleOngoing={() => {
+                  setSelected(null);
+                  setOngoingSelected(!ongoingSelected);
+                  if (!ongoingSelected) setMapMode('day');
+                }}
+                onEdit={setLabelTarget}
+                onDelete={onDelete}
+                onEditOngoing={onLabelOngoing}
+              />
+            </div>
+          </div>
+        </div>
+        {tab === 'stats' && <StatsPanel />}
+        {tab === 'search' && (
+          <SearchPanel
+            key={searchLabel}
+            initialQuery={searchLabel ?? undefined}
+            onPickDate={(d) => {
+              changeDate(d);
+              setTab('home');
+            }}
+          />
+        )}
+        {tab === 'settings' && (
+          <SettingsPanel importing={importing} importHint={importHint} onOpen={setOverlay} />
+        )}
+      </main>
+      <BottomNav current={tab} importHint={importHint.show} onSelect={selectTab} />
 
       <input
         ref={fileRef}
@@ -438,17 +470,6 @@ function App() {
       {overlay === 'about' && <AboutSheet onClose={() => setOverlay(null)} />}
       {overlay === 'storage' && <StorageSheet onClose={() => setOverlay(null)} />}
       {overlay === 'theme' && <ThemeSheet onClose={() => setOverlay(null)} />}
-      {overlay === 'stats' && <StatsPanel onClose={() => setOverlay(null)} />}
-      {overlay === 'search' && (
-        <SearchPanel
-          initialQuery={searchLabel ?? undefined}
-          onClose={() => setOverlay(null)}
-          onPickDate={(d) => {
-            changeDate(d);
-            setOverlay(null);
-          }}
-        />
-      )}
       {showProposal && <UpdateDialog proposal={proposal} onClose={dismissProposal} />}
       {labelTarget && <LabelSheet stay={labelTarget} onClose={() => setLabelTarget(null)} />}
     </div>
