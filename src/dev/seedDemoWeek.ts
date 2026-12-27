@@ -142,7 +142,7 @@ export async function seedDemoWeek(): Promise<void> {
   // 확정 체류를 렌더 전에 미리 판정해 둔다 — 달력 점·라벨 좌표 쿼리가 첫 조회부터
   // 완전한 데이터를 보게. useDayTimeline의 증분 재판정과 커서 기준이 같아 멱등이다
   const cursor = await getLastCollectorStayEnd();
-  const { finalized } = detectStays(await getCollectorPointsAfter(cursor));
+  const { finalized } = detectStays(await getCollectorPointsAfter(cursor, Infinity));
   for (const s of finalized) {
     await insertStay({
       start_ts: s.startTs,

@@ -36,15 +36,18 @@ export async function getRecentPoints(limit = 50): Promise<Point[]> {
   return (res.values ?? []) as Point[];
 }
 
-// 체류지 판정(F2)의 증분 입력 — 마지막 확정 stay 이후의 collector points만
-export async function getCollectorPointsAfter(ts: string | null): Promise<Point[]> {
+// 체류지 판정(F2)의 증분 입력 — 마지막 확정 stay 이후의 collector points를 시간순으로 최대 limit개
+export async function getCollectorPointsAfter(ts: string | null, limit: number): Promise<Point[]> {
   if (!isNative) {
-    return webPoints.filter((p) => p.source === 'collector' && (ts === null || p.ts > ts));
+    return webPoints
+      .filter((p) => p.source === 'collector' && (ts === null || p.ts > ts))
+      .sort((a, b) => (a.ts < b.ts ? -1 : 1))
+      .slice(0, limit);
   }
   const db = await getDb();
   const res = ts === null
-    ? await db.query("SELECT * FROM points WHERE source = 'collector' ORDER BY ts")
-    : await db.query("SELECT * FROM points WHERE source = 'collector' AND ts > ? ORDER BY ts", [ts]);
+    ? await db.query("SELECT * FROM points WHERE source = 'collector' ORDER BY ts LIMIT ?", [limit])
+    : await db.query("SELECT * FROM points WHERE source = 'collector' AND ts > ? ORDER BY ts LIMIT ?", [ts, limit]);
   return (res.values ?? []) as Point[];
 }
 
