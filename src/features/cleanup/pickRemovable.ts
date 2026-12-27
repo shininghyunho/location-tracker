@@ -5,12 +5,14 @@ import { DEFAULT_STAY_PARAMS } from '../stays/stayParams';
 
 export interface ThinParams {
   minAgeMs: number; // 끝난 지 이보다 오래된 체류만 정리한다
+  minStayMs: number; // 이보다 짧게 머문 체류는 건드리지 않는다
   keepEveryMs: number; // 체류 중에도 이 간격마다 1개는 남긴다 — 그 시간에 수집이 살아 있었다는 증거
   radiusM: number; // 체류 좌표에서 이보다 먼 점은 남긴다
 }
 
 export const DEFAULT_THIN_PARAMS: ThinParams = {
   minAgeMs: 7 * 86_400_000,
+  minStayMs: 3_600_000,
   keepEveryMs: 3_600_000,
   radiusM: DEFAULT_STAY_PARAMS.radiusM,
 };
