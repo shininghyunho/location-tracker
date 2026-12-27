@@ -46,9 +46,8 @@ export function StayCard({
     <li
       ref={cardRef}
       onClick={onClick}
-      className={`glass-card glass-press rounded-[22px] px-4 py-3 ${
-        selected ? 'outline outline-2 -outline-offset-2 outline-blue-500 dark:outline-blue-400' : ''
-      }`}
+      data-selected={selected || undefined}
+      className="glass-card glass-press rounded-[22px] px-4 py-3"
     >
       <div className="flex items-baseline justify-between">
         <span
@@ -67,37 +66,44 @@ export function StayCard({
         {fmtTime(startTs, viewDate)} ~ {live ? '진행 중' : fmtTime(endTs, viewDate)}
       </div>
       {/* 좌표는 매일 보는 정보가 아니라서 펼쳤을 때만 (U19) */}
-      {selected && (
-        <>
-          <div className="pt-1 text-xs text-slate-600 dark:text-slate-300">
-            {lat.toFixed(5)}, {lng.toFixed(5)}
-          </div>
-          <div className="flex gap-2 pt-2">
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                onEdit();
-              }}
-              className="flex-1 rounded-full bg-white/70 py-2 text-sm font-semibold text-blue-700 dark:bg-white/15 dark:text-blue-300"
-            >
-              수정
-            </button>
-            {onDelete && (
+      <div className="selection-fold" data-open={selected || undefined}>
+        {/* visibility는 접힐 때만 서서히 바꾼다 — 펼친 채로 탭을 옮기면 홈 화면과 함께 바로 숨어야 한다 */}
+        <div
+          className={`min-h-0 overflow-hidden duration-[160ms] motion-reduce:transition-none ${
+            selected ? 'transition-opacity' : 'invisible opacity-0 transition-[opacity,visibility]'
+          }`}
+        >
+          <div>
+            <div className="pt-1 text-xs text-slate-600 dark:text-slate-300">
+              {lat.toFixed(5)}, {lng.toFixed(5)}
+            </div>
+            <div className="flex gap-2 pt-2">
               <button
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
-                  onDelete();
+                  onEdit();
                 }}
-                className="flex-1 rounded-full bg-white/70 py-2 text-sm font-semibold text-red-700 dark:bg-white/15 dark:text-red-300"
+                className="flex-1 rounded-full bg-white/70 py-2 text-sm font-semibold text-blue-700 dark:bg-white/15 dark:text-blue-300"
               >
-                삭제
+                수정
               </button>
-            )}
+              {onDelete && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onDelete();
+                  }}
+                  className="flex-1 rounded-full bg-white/70 py-2 text-sm font-semibold text-red-700 dark:bg-white/15 dark:text-red-300"
+                >
+                  삭제
+                </button>
+              )}
+            </div>
           </div>
-        </>
-      )}
+        </div>
+      </div>
     </li>
   );
 }

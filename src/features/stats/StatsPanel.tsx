@@ -21,6 +21,7 @@ import { WeekStats } from './WeekStats';
 import { YearStats } from './YearStats';
 import { useSwipe } from '../../lib/useSwipe';
 import { ChevronLeft, ChevronRight } from '../../components/icons';
+import { SelectionMarker } from '../../components/SelectionMarker';
 
 const UNITS: PeriodUnit[] = ['day', 'week', 'month', 'year'];
 const UNIT_LABELS: Record<PeriodUnit, string> = { day: '일', week: '주', month: '월', year: '연' };
@@ -112,14 +113,16 @@ export function StatsPanel() {
       <h1 className="pb-3 text-xl font-bold leading-[44px] text-slate-900 dark:text-slate-100">통계</h1>
 
       <div className="flex items-center justify-between rounded-full p-1 glass">
-        <div className="flex gap-0.5">
+        <div className="relative flex gap-0.5">
+          <SelectionMarker className="rounded-full bg-blue-600" />
           {UNITS.map((u) => (
             <button
               key={u}
               type="button"
+              data-selected={unit === u || undefined}
               onClick={() => changeUnit(u)}
-              className={`rounded-full px-2 py-2 text-sm font-semibold ${
-                unit === u ? 'bg-blue-600 text-white' : 'text-slate-900 dark:text-slate-100'
+              className={`relative rounded-full px-2 py-2 text-sm font-semibold transition-colors duration-200 motion-reduce:transition-none ${
+                unit === u ? 'text-white' : 'text-slate-900 dark:text-slate-100'
               }`}
             >
               {UNIT_LABELS[u]}

@@ -57,6 +57,14 @@ beforeEach(() => {
     setItem: (k: string, v: string) => void store.set(k, v),
     removeItem: (k: string) => void store.delete(k),
   });
+  // jsdom에는 크기 변화를 감지하는 기능이 없다
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      disconnect() {}
+    },
+  );
   Object.assign(h.collector, { isCollecting: false, error: null, permStatus: null });
   h.update.proposal = null;
   h.back = null;
@@ -122,6 +130,23 @@ describe('헤더', () => {
 });
 
 describe('바텀 네비게이션바', () => {
+  it('왼쪽으로 쓸면 다음 화면, 오른쪽으로 쓸면 이전 화면으로 가고 양 끝은 이어진다', async () => {
+    await openApp();
+    const nav = screen.getByRole('navigation', { name: '주요 화면' });
+    const swipe = (dx: number) => {
+      fireEvent.touchStart(nav, { changedTouches: [{ clientX: 200, clientY: 0 }] });
+      fireEvent.touchEnd(nav, { changedTouches: [{ clientX: 200 + dx, clientY: 0 }] });
+    };
+    for (const name of ['통계', '장소 검색', '설정', '위치트래커']) {
+      swipe(-80);
+      expect(page()).toBe(name);
+    }
+    swipe(80);
+    expect(page()).toBe('설정');
+    swipe(20); // 짧은 움직임은 무시한다
+    expect(page()).toBe('설정');
+  });
+
   it('홈·통계·검색·설정 순서이고 누른 탭의 화면만 보인다', async () => {
     await openApp();
     expect(within(nav()).getAllByRole('button').map((b) => b.textContent)).toEqual([

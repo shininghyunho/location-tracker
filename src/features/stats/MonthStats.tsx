@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
+import { SelectionMarker } from '../../components/SelectionMarker';
 import { toDate } from '../../lib/date';
 import { buildMonthGrid } from '../calendar/monthGrid';
 import type { DayHistory } from './computeDayStats';
@@ -46,7 +47,7 @@ function SleepCalendar({ stats, month }: { stats: MonthStatsResult; month: strin
   const picked = selected === null ? undefined : byDate.get(selected);
   return (
     <>
-      <div className="grid grid-cols-7 gap-[3px] text-center">
+      <div className="relative grid grid-cols-7 gap-[3px] text-center">
         {WEEKDAYS.map((w) => (
           <span key={w} className="text-[10px] text-slate-600 dark:text-slate-300">
             {w}
@@ -64,18 +65,16 @@ function SleepCalendar({ stats, month }: { stats: MonthStatsResult; month: strin
               type="button"
               disabled={day.isFuture}
               aria-label={`${dayNo(day.date)}일 ${day.isFuture ? '아직 오지 않은 날' : (day.sleep ?? '기록 없음')}`}
+              data-selected={selected === day.date || undefined}
               aria-pressed={selected === day.date}
               onClick={() => setSelected(selected === day.date ? null : day.date)}
-              className={`h-[34px] rounded-[5px] text-xs tabular-nums ${look} ${
-                selected === day.date
-                  ? 'outline outline-2 outline-offset-1 outline-slate-900 dark:outline-slate-100'
-                  : ''
-              }`}
+              className={`h-[34px] rounded-[5px] text-xs tabular-nums ${look}`}
             >
               {dayNo(day.date)}
             </button>
           );
         })}
+        <SelectionMarker className="rounded-[5px] outline outline-2 outline-offset-1 outline-slate-900 dark:outline-slate-100" />
       </div>
       {picked && (
         <p className="pt-2.5 text-[13px]">
