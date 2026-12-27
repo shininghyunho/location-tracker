@@ -1,0 +1,127 @@
+import { useState } from 'react';
+import type { ReactNode } from 'react';
+import { ChevronDown } from '../../components/icons';
+import { fmtDuration } from '../../lib/date';
+import { UNLABELED } from './computeStats';
+import type { PlaceStat } from './computeStats';
+import { PlaceCalendar } from './PlaceCalendar';
+import { finishTapHint, shouldShowTapHint } from './placeTapHint';
+import { Card, SUB } from './StatsCard';
+import { TapHint } from './TapHint';
+
+const WEEKDAYS = ['월', '화', '수', '목', '금', '토', '일'];
+
+// 요일별 시간대 표 — 주·월·연에서 장소를 펼치면 나온다
+export function Heatmap({ grid }: { grid: number[][] }) {
+  const maxCell = Math.max(1, ...grid.flat());
+  return (
+    <div className="mt-2 flex flex-col gap-0.5">
+      {grid.map((row, w) => (
+        <div key={WEEKDAYS[w]} className="flex items-center gap-0.5">
+          <span className="w-4 text-[10px] text-slate-600 dark:text-slate-400">{WEEKDAYS[w]}</span>
+          {row.map((ms, h) => (
+            <div
+              key={h}
+              className="h-3 flex-1 rounded-[2px] bg-blue-600"
+              style={{ opacity: ms === 0 ? 0.08 : 0.2 + 0.8 * (ms / maxCell) }}
+            />
+          ))}
+        </div>
+      ))}
+      <div className="flex justify-between pl-4 text-[10px] text-slate-600 dark:text-slate-400">
+        <span>0시</span>
+        <span>6시</span>
+        <span>12시</span>
+        <span>18시</span>
+        <span>24시</span>
+      </div>
+    </div>
+  );
+}
+
+interface PlaceListProps<P extends PlaceStat> {
+  places: P[]; // 보여줄 순서대로
+  barBy: 'durationMs' | 'visitCount'; // 막대 길이와 순서의 기준
+  colorOf: (key: string) => string;
+  detail: (place: P) => ReactNode; // 펼쳤을 때 달력 위에 나오는 시간대 그림
+  calendarDate?: string; // 달력이 처음 보여줄 달에 든 날짜, 없으면 오늘
+  ranked?: boolean;
+  empty: string;
+  note?: ReactNode;
+}
+
+// 일·주·월·연이 함께 쓰는 '머문 곳' 카드. 줄을 누르면 시간대와 방문한 날이 펼쳐진다
+export function PlaceList<P extends PlaceStat>({
+  places,
+  barBy,
+  colorOf,
+  detail,
+  calendarDate,
+  ranked,
+  empty,
+  note,
+}: PlaceListProps<P>) {
+  const [open, setOpen] = useState<string | null>(null);
+  // 줄을 한 번이라도 누르면 눌리는 것을 안 것이므로 다시 안내하지 않는다
+  const [hint, setHint] = useState(shouldShowTapHint);
+  const toggle = (key: string) => {
+    setOpen(open === key ? null : key);
+    if (!hint) return;
+    finishTapHint();
+    setHint(false);
+  };
+  const max = Math.max(1, ...places.map((p) => p[barBy]));
+  return (
+    <Card title="머문 곳" desc={barBy === 'durationMs' ? '오래 머문 순서' : '많이 간 순서'}>
+      {places.length === 0 && <p className={SUB}>{empty}</p>}
+      <ul className="flex flex-col gap-0.5">
+        {places.map((p, i) => {
+          const unlabeled = p.key === UNLABELED;
+          return (
+            <li key={p.key}>
+              <button
+                type="button"
+                aria-expanded={open === p.key}
+                onClick={() => toggle(p.key)}
+                className="block w-full rounded-lg py-1 text-left active:bg-slate-900/[0.07] dark:active:bg-white/10"
+              >
+                <span className="flex items-center gap-1.5">
+                  <span
+                    className={`min-w-0 grow font-semibold ${unlabeled ? 'text-slate-600 dark:text-slate-300' : ''}`}
+                  >
+                    {ranked && `${i + 1}. `}
+                    {p.key}
+                  </span>
+                  <span className="whitespace-nowrap tabular-nums text-slate-600 dark:text-slate-300">
+                    {fmtDuration(p.durationMs)} · {p.visitCount.toLocaleString()}회
+                  </span>
+                  <span
+                    className={`shrink-0 transition-transform motion-reduce:transition-none ${
+                      open === p.key ? 'rotate-180' : ''
+                    }`}
+                  >
+                    <ChevronDown />
+                  </span>
+                </span>
+                <span className="mt-1 block h-2 rounded-r bg-slate-900/[0.07] dark:bg-white/10">
+                  <span
+                    className={`block h-2 rounded-r ${colorOf(p.key)}`}
+                    style={{ width: `${(p[barBy] / max) * 100}%` }}
+                  />
+                </span>
+                {hint && i === 0 && <TapHint />}
+              </button>
+              {open === p.key && (
+                <>
+                  {detail(p)}
+                  {!unlabeled && <PlaceCalendar label={p.key} date={calendarDate} />}
+                </>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      {note}
+    </Card>
+  );
+}

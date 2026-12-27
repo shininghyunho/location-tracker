@@ -14,8 +14,13 @@ export default {
           from: { transform: 'translateX(-100%)' },
           to: { transform: 'translateX(0)' },
         },
+        'hint-wave': {
+          '0%, 35%, 100%': { transform: 'none' },
+          '17%': { transform: 'translateY(-5px)' },
+        },
       },
       animation: {
+        'hint-wave': 'hint-wave 1.6s ease-in-out 10',
         'slide-in-right': 'slide-in-right 0.24s ease-out',
         'slide-in-left': 'slide-in-left 0.24s ease-out',
       },

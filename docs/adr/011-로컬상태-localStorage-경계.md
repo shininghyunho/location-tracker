@@ -38,3 +38,4 @@
 | `storage.limitBytes` | 저장 용량 제한(제한 없음일 땐 키 제거) | `src/features/cleanup/storageLimit.ts` |
 | `importHint` | 가져오기 빨간 점 표시 여부(`show`·`done`) | `src/features/import/importHint.ts` |
 | `update.dismissed` | 미룬 업데이트 버전과 그 뒤 앱을 연 횟수 | `src/features/update/proposal.ts` |
+| `placeTapHint` | 통계 머문 곳 클릭 안내를 끝냈는지(`done`) | `src/features/stats/placeTapHint.ts` |

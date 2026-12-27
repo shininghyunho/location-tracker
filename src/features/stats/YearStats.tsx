@@ -2,14 +2,14 @@ import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { Stay } from '../../db/stays';
 import { getStaysByRange } from '../../db/stays';
+import { computeStats } from './computeStats';
 import { computeYearStats } from './computeYearStats';
 import type { YearCompare } from './computeYearStats';
 import { MonthlyDistanceChart } from './MonthlyDistanceChart';
 import { periodRange } from './period';
+import { Heatmap, PlaceList } from './PlaceList';
 import { Card, SUB } from './StatsCard';
 import { changePct, fmtMonthDay, yearSummary } from './yearSummary';
-
-const HOUR_MS = 3_600_000;
 
 // 순위마다 다른 색 — 막대 바로 위에 이름이 있어 색만으로 구분하지 않는다
 const RANK_COLORS = [
@@ -100,6 +100,10 @@ export function YearStats({ stays, year, today }: YearStatsProps) {
     () => (prevStays ? computeYearStats(stays, prevStays, year, today) : null),
     [stays, prevStays, year, today],
   );
+  const heatmap = useMemo(() => {
+    const range = periodRange('year', `${year}-01-01`);
+    return computeStats(stays, range.fromTs, range.toTs).heatmap;
+  }, [stays, year]);
   const summary = useMemo(() => (stats ? yearSummary(stats) : []), [stats]);
 
   // 작년 기록까지 읽은 뒤 한 번에 그린다 — 비교 카드가 나중에 끼어들며 화면이 밀리지 않게
@@ -113,7 +117,6 @@ export function YearStats({ stays, year, today }: YearStatsProps) {
   }
 
   const isCurrent = today.startsWith(String(year));
-  const topVisits = stats.topPlaces[0]?.visitCount ?? 1;
 
   return (
     <>
@@ -131,38 +134,23 @@ export function YearStats({ stays, year, today }: YearStatsProps) {
         </Card>
       )}
 
-      <Card title="많이 간 곳" desc="방문 횟수 순서">
-        {stats.topPlaces.length === 0 && <p className={SUB}>이름을 붙인 장소가 없습니다.</p>}
-        <ol className="flex flex-col gap-2.5">
-          {stats.topPlaces.map((p, i) => (
-            <li key={p.key}>
-              <div className="flex items-baseline justify-between gap-2">
-                <span className="font-semibold">
-                  {i + 1}. {p.key}{' '}
-                  <span className={`font-normal ${SUB}`}>
-                    {Math.round(p.durationMs / HOUR_MS).toLocaleString()}시간
-                  </span>
-                </span>
-                <span className="whitespace-nowrap tabular-nums">
-                  {p.visitCount.toLocaleString()}회
-                </span>
-              </div>
-              <div className="mt-1 h-2 rounded-r bg-slate-900/[0.07] dark:bg-white/10">
-                <div
-                  className={`h-2 rounded-r ${RANK_COLORS[i]}`}
-                  style={{ width: `${(p.visitCount / topVisits) * 100}%` }}
-                />
-              </div>
-            </li>
-          ))}
-        </ol>
-        {stats.unlabeledVisits > 0 && (
-          <p className={`pt-2.5 ${SUB}`}>
-            이름 없는 장소 {stats.unlabeledVisits.toLocaleString()}회는 여러 장소가 섞여 있어
-            순위에서 뺐습니다.
-          </p>
-        )}
-      </Card>
+      <PlaceList
+        places={stats.topPlaces}
+        barBy="visitCount"
+        colorOf={(key) => RANK_COLORS[stats.topPlaces.findIndex((p) => p.key === key)]}
+        detail={(p) => <Heatmap grid={heatmap[p.key]} />}
+        calendarDate={isCurrent ? today : `${year}-12-01`}
+        ranked
+        empty="이름을 붙인 장소가 없습니다."
+        note={
+          stats.unlabeledVisits > 0 && (
+            <p className={`pt-2.5 ${SUB}`}>
+              이름 없는 장소 {stats.unlabeledVisits.toLocaleString()}회는 여러 장소가 섞여 있어
+              순위에서 뺐습니다.
+            </p>
+          )
+        }
+      />
 
       <Card title="새로 자주 가는 곳" desc="상반기보다 하반기에 크게 늘어난 곳">
         {stats.rising.length === 0 && (
