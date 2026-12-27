@@ -36,3 +36,5 @@
 | `backup.lastExportAt` | 마지막 백업 내보내기 시각 | `src/features/backup/exportBackup.ts` |
 | `cleanup.lastRunDay` | 마지막 자동 정리 날짜 | `src/features/cleanup/useAutoCleanup.ts` |
 | `storage.limitBytes` | 저장 용량 제한(제한 없음일 땐 키 제거) | `src/features/cleanup/storageLimit.ts` |
+| `importHint` | 가져오기 빨간 점 표시 여부(`show`·`done`) | `src/features/import/importHint.ts` |
+| `update.dismissed` | 미룬 업데이트 버전과 그 뒤 앱을 연 횟수 | `src/features/update/proposal.ts` |
