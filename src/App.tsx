@@ -1,7 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { ChangeEvent } from 'react';
-import { Capacitor } from '@capacitor/core';
-import { App as CapApp } from '@capacitor/app';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { AuthorizationStatus } from '@transistorsoft/background-geolocation-types';
 import { useCollector } from './features/collector/useCollector';
@@ -25,20 +22,19 @@ import { SettingsPanel } from './features/settings/SettingsPanel';
 import { AppHeader } from './components/AppHeader';
 import { BottomNav } from './components/BottomNav';
 import { ChevronLeft, ChevronRight } from './components/icons';
+import { useBackButton } from './lib/useBackButton';
 import { useSwipe } from './lib/useSwipe';
 import type { Overlay } from './lib/overlay';
 import type { SlideDir } from './lib/slide';
 import type { Tab } from './lib/tab';
-import { importTimeline } from './features/import/importTimeline';
 import { ImportGuideSheet } from './features/import/ImportGuideSheet';
 import { useImportHint } from './features/import/importHint';
+import { useImportFile } from './features/import/useImportFile';
 import { AboutSheet } from './features/about/AboutSheet';
 import { ThemeSheet } from './features/theme/ThemeSheet';
 import { UpdateDialog } from './features/update/UpdateDialog';
 import { useUpdateProposal } from './features/update/proposal';
 import { BackupSheet } from './features/backup/BackupSheet';
-import type { ImportProgress } from './features/import/importTimeline';
-import { appLog } from './lib/appLog';
 import { addDaysStr, fmtDateWithDay, todayStr } from './lib/date';
 import { deleteStay, findNearestLabel, getDatesWithData, getLabelCoords, getLabeledStays, insertStay } from './db/stays';
 import type { Stay } from './db/stays';
@@ -138,12 +134,13 @@ function App() {
   const [slideDir, setSlideDir] = useState<SlideDir>(null);
   const cardRefs = useRef(new Map<number, HTMLLIElement>());
 
-  const [importing, setImporting] = useState<ImportProgress | null>(null);
+  const { importing, onImportFile } = useImportFile(invalidate);
+  const fileRef = useRef<HTMLInputElement>(null);
   // 다른 화면이나 시트를 보는 중이면 홈으로 돌아온 뒤에 제안한다. 설치하면 앱이 꺼지므로 가져오는 중에도 미룬다
   const showProposal = proposal !== null && tab === 'home' && !overlay && !labelTarget && !importing;
 
-  // Android 하드웨어 뒤로가기: 열린 시트를 닫고, 다른 탭이면 홈으로, 홈이면 종료 대신 백그라운드로
-  const goBack = () => {
+  // 뒤로가기: 열린 시트를 닫고, 다른 탭이면 홈으로, 홈이면 앱을 백그라운드로
+  useBackButton(() => {
     if (labelTarget) {
       setLabelTarget(null);
       return true;
@@ -161,18 +158,7 @@ function App() {
       return true;
     }
     return false;
-  };
-  const goBackRef = useRef(goBack);
-  goBackRef.current = goBack;
-  useEffect(() => {
-    if (!Capacitor.isNativePlatform()) return;
-    const sub = CapApp.addListener('backButton', () => {
-      if (!goBackRef.current()) CapApp.minimizeApp();
-    });
-    return () => {
-      sub.then((s) => s.remove());
-    };
-  }, []);
+  });
 
   // 날짜를 옮기면 이전 날짜의 선택이 남지 않게 함께 해제한다
   const changeDate = (d: string) => {
@@ -253,25 +239,6 @@ function App() {
       deleted: 0,
     });
     invalidate();
-  };
-  const fileRef = useRef<HTMLInputElement>(null);
-  const onImportFile = async (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = ''; // 같은 파일을 다시 선택해도 change 이벤트가 뜨도록 초기화
-    if (!file) return;
-    setImporting({ done: 0, total: 0 });
-    try {
-      const r = await importTimeline(file, setImporting);
-      invalidate();
-      window.alert(
-        `가져오기 완료: 위치 ${r.pointCount.toLocaleString()}건 · 체류 ${r.stayCount.toLocaleString()}건 추가`,
-      );
-    } catch (err) {
-      appLog('error', 'import', String(err));
-      window.alert('가져오기 실패 — 파일 형식을 확인해주세요');
-    } finally {
-      setImporting(null);
-    }
   };
 
   // 선택으로 리렌더될 때 참조가 바뀌면 MapView가 전체 범위로 다시 fitBounds 해버린다 — memoize 필수
