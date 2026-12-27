@@ -28,9 +28,8 @@ export function AboutSheet({ onClose }: AboutSheetProps) {
         </p>
         <p>
           모든 기록은 서버 없이{' '}
-          <b className="text-emerald-700 dark:text-emerald-300">내 폰 안에만 저장</b>돼요. 밖으로
-          나가는 데이터가 하나도 없어서{' '}
-          <b className="text-emerald-700 dark:text-emerald-300">보안 걱정은 안 하셔도 됩니다</b>.
+          <b className="text-emerald-700 dark:text-emerald-300">내 폰 안에만 저장</b>돼요. 주변 장소 추천과 버그
+          신고를 직접 누를 때만 필요한 내용을 밖으로 보내요.
         </p>
         <p>
           <b className="text-blue-700 dark:text-blue-300">구글 지도의 타임라인</b> 기록을 가져와서
