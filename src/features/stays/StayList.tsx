@@ -16,6 +16,7 @@ interface StayListProps {
   ongoingSelected: boolean;
   slideDir: SlideDir;
   cardRefs: MutableRefObject<Map<number, HTMLLIElement>>;
+  unnamedHint: boolean; // 이름 없는 장소에 빨간 점을 띄울지
   onSelect: (s: Stay | null) => void;
   onToggleOngoing: () => void;
   onEdit: (s: Stay) => void;
@@ -33,12 +34,15 @@ export function StayList({
   ongoingSelected,
   slideDir,
   cardRefs,
+  unnamedHint,
   onSelect,
   onToggleOngoing,
   onEdit,
   onDelete,
   onEditOngoing,
 }: StayListProps) {
+  // 이름 없는 장소가 여러 곳이어도 점은 첫 카드 하나에만 띄운다
+  const hintId = unnamedHint ? stays.find((s) => !s.label && s.id !== liveStayId)?.id : undefined;
   return (
     <div className={`relative ${slideClass(slideDir)}`}>
       <ul className="flex flex-col gap-2">
@@ -56,6 +60,7 @@ export function StayList({
                   : (s.label ?? '이름 없는 장소')
               }
               live={isLive}
+              nameHint={s.id === hintId}
               viewDate={viewDate}
               startTs={s.start_ts}
               endTs={s.end_ts}

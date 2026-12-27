@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
 import { importTimeline } from './features/import/importTimeline';
 import type { ImportProgress, ImportResult } from './features/import/importTimeline';
+import { deleteStay, insertStay } from './db/stays';
 import { fmtDateWithDay, todayStr, addDaysStr } from './lib/date';
 
 // 기기 기능(위치 수집·뒤로가기·업데이트 확인)과 지도만 대체하고, 나머지 화면은 실제 코드로 띄운다
@@ -233,12 +234,92 @@ describe('설정', () => {
     await openApp();
     expect(dot(tab('설정 (가져오기 안내 있음)'))).not.toBeNull();
     openTab('설정 (가져오기 안내 있음)');
-    expect(dot(button('가져오기'))).not.toBeNull();
+    expect(dot(button('가져오기 (새 안내 있음)'))).not.toBeNull();
 
-    tap('가져오기');
+    tap('가져오기 (새 안내 있음)');
     expect(store.get('importHint')).toBe('done');
-    expect(dot(tab('설정'))).toBeNull();
     expect(dot(button('가져오기'))).toBeNull();
+  });
+});
+
+describe('2단계 빨간 점', () => {
+  const features = () => JSON.parse(store.get('featureHints') ?? 'null');
+  const startStage2 = async () => {
+    store.set('importHint', 'show');
+    await openApp();
+    openTab(/^설정/);
+    tap(/^가져오기/);
+    tap('닫기');
+  };
+
+  it('첫 설치 사용자가 가져오기 안내를 열면 시작한다', async () => {
+    await startStage2();
+    expect(dot(tab('통계 (안 본 통계 있음)'))).not.toBeNull();
+    expect(dot(tab('설정 (새 안내 있음)'))).not.toBeNull();
+  });
+
+  it('기존 사용자는 가져오기 안내를 열어도 시작하지 않는다', async () => {
+    await openApp();
+    openTab('설정');
+    tap('가져오기');
+    expect(features()).toBeNull();
+    expect(nav().querySelector('.bg-red-500')).toBeNull();
+  });
+
+  it('테마와 앱 정보는 설명과 함께 표시하고, 각각 열면 사라진다', async () => {
+    await startStage2();
+    expect(screen.getByText('밝은 화면과 어두운 화면 고르기')).toBeTruthy();
+    tap(/^테마/);
+    tap('닫기');
+    expect(dot(button('테마'))).toBeNull();
+    expect(screen.queryByText('밝은 화면과 어두운 화면 고르기')).toBeNull();
+    expect(dot(tab('설정 (새 안내 있음)'))).not.toBeNull();
+    tap(/^앱 정보/);
+    expect(dot(tab('설정'))).toBeNull();
+  });
+
+  it('통계는 열어 본 일·주·월·연만 사라지고, 모두 보면 탭의 점도 사라진다', async () => {
+    await startStage2();
+    openTab(/^통계/);
+    expect(screen.getByText('일·월·연 통계도 볼 수 있어요.')).toBeTruthy();
+    tap(/^일 \(/);
+    expect(screen.getByText('월·연 통계도 볼 수 있어요.')).toBeTruthy();
+    tap(/^월 \(/);
+    tap(/^연 \(/);
+    expect(screen.queryByText(/통계도 볼 수 있어요/)).toBeNull();
+    expect(dot(tab('통계'))).toBeNull();
+    expect(features()).toEqual(['theme', 'about', 'unnamed']);
+  });
+
+  it('이름 없는 장소는 첫 카드에만 표시하고, 수정을 누르면 사라진다', async () => {
+    const today = todayStr();
+    const at = (time: string) => `${addDaysStr(today, -1)}T${time}:00.000+09:00`;
+    const ids = [
+      await insertStay({ start_ts: at('09:00'), end_ts: at('10:00'), lat: 37.1, lng: 127.1, label: null, source: 'import' }),
+      await insertStay({ start_ts: at('12:00'), end_ts: at('13:00'), lat: 37.2, lng: 127.2, label: null, source: 'import' }),
+    ];
+    store.set('featureHints', '["unnamed"]');
+    await openApp();
+    tap('전날');
+    await waitFor(() => expect(screen.getAllByText('이름 없는 장소')).toHaveLength(2));
+    const cards = within(screen.getByRole('main')).getAllByRole('listitem');
+    expect(cards.map((c) => dot(c) !== null)).toEqual([true, false]);
+
+    // 펼치면 안내 문구가 사라지고 점은 수정 버튼으로 옮겨 간다
+    fireEvent.click(cards[0]);
+    expect(screen.queryByText('눌러서 이름 붙이기')).toBeNull();
+    const edit = within(cards[0]).getByRole('button', { name: /^수정/ });
+    expect(dot(edit)).not.toBeNull();
+    fireEvent.click(edit);
+    expect(features()).toEqual([]);
+    expect(screen.getByRole('main').querySelector('.bg-red-500')).toBeNull();
+    for (const id of ids) await deleteStay(id);
+  });
+
+  it('저장값이 깨져 있으면 표시하지 않는다', async () => {
+    store.set('featureHints', '{깨짐');
+    await openApp();
+    expect(nav().querySelector('.bg-red-500')).toBeNull();
   });
 });
 

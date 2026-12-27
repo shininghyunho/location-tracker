@@ -1,23 +1,28 @@
 import { ChevronRight } from '../../components/icons';
+import { RedDot } from '../../components/RedDot';
 import type { Overlay } from '../../lib/overlay';
+import type { Hints } from '../hints/hints';
 import type { ImportProgress } from '../import/importTimeline';
 
 interface SettingsPanelProps {
   importing: ImportProgress | null;
-  importHint: { show: boolean; dismiss: () => void };
+  hints: Hints;
   onOpen: (o: Overlay) => void;
 }
 
-const ITEMS: { overlay: Overlay; label: string }[] = [
+// hint는 빨간 점이 있는 동안에만 이름 아래에 보여 주는 설명
+const ITEMS: { overlay: Overlay; label: string; hint?: { key: 'theme' | 'about'; text: string } }[] = [
   { overlay: 'backup', label: '내보내기' },
   { overlay: 'storage', label: '저장 용량' },
-  { overlay: 'theme', label: '테마' },
-  { overlay: 'about', label: '앱 정보' },
+  { overlay: 'theme', label: '테마', hint: { key: 'theme', text: '밝은 화면과 어두운 화면 고르기' } },
+  { overlay: 'about', label: '앱 정보', hint: { key: 'about', text: '버전 확인과 업데이트' } },
 ];
 
-const ROW = 'glass-press flex h-[52px] w-full items-center justify-between px-4 text-left disabled:opacity-40';
+const ROW =
+  'glass-press relative flex min-h-[52px] w-full items-center justify-between px-4 text-left disabled:opacity-40';
+const NAME = 'flex items-center gap-[7px]';
 
-export function SettingsPanel({ importing, importHint, onOpen }: SettingsPanelProps) {
+export function SettingsPanel({ importing, hints, onOpen }: SettingsPanelProps) {
   const percent =
     importing && importing.total > 0
       ? ` ${Math.round((importing.done / importing.total) * 100)}%`
@@ -28,26 +33,40 @@ export function SettingsPanel({ importing, importHint, onOpen }: SettingsPanelPr
       <div className="glass-card mt-3 overflow-hidden rounded-[22px] py-1.5">
         <button
           type="button"
-          onClick={() => {
-            importHint.dismiss();
-            onOpen('importGuide');
-          }}
+          onClick={() => onOpen('importGuide')}
           disabled={importing !== null}
           className={ROW}
         >
-          {importing ? `가져오는 중…${percent}` : '가져오기'}
-          {importHint.show ? (
-            <span className="h-[9px] w-[9px] rounded-full bg-red-500" aria-hidden="true" />
-          ) : (
-            <ChevronRight />
-          )}
+          <span className={NAME}>
+            {importing ? `가져오는 중…${percent}` : '가져오기'}
+            {hints.importGuide && <RedDot label="새 안내 있음" />}
+          </span>
+          <ChevronRight />
         </button>
-        {ITEMS.map(({ overlay, label }) => (
-          <button key={label} type="button" onClick={() => onOpen(overlay)} className={ROW}>
-            {label}
-            <ChevronRight />
-          </button>
-        ))}
+        {ITEMS.map(({ overlay, label, hint }) => {
+          const shown = hint && hints.features.includes(hint.key) ? hint : null;
+          return (
+            <button
+              key={label}
+              type="button"
+              onClick={() => onOpen(overlay)}
+              className={`${ROW} ${shown ? 'py-2.5' : ''}`}
+            >
+              <span>
+                <span className={NAME}>
+                  {label}
+                  {shown && <RedDot label="새 안내 있음" />}
+                </span>
+                {shown && (
+                  <span className="block text-[13px] leading-[18px] text-slate-600 dark:text-slate-300">
+                    {shown.text}
+                  </span>
+                )}
+              </span>
+              <ChevronRight />
+            </button>
+          );
+        })}
       </div>
     </div>
   );

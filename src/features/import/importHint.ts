@@ -1,6 +1,4 @@
-import { useEffect, useState } from 'react';
 import { countPoints } from '../../db/points';
-import { appLog } from '../../lib/appLog';
 
 const KEY = 'importHint';
 
@@ -16,21 +14,8 @@ export async function resolveImportHint(): Promise<boolean> {
   return show;
 }
 
+export const isImportHintSaved = () => localStorage.getItem(KEY) === 'show';
+
 export function dismissImportHint() {
   localStorage.setItem(KEY, 'done');
-}
-
-// 설정 탭 → '가져오기' 항목으로 이어지는 빨간 점의 표시 여부. 가져오기 안내를 한 번 열면 끝난다
-export function useImportHint() {
-  const [show, setShow] = useState(false);
-  useEffect(() => {
-    resolveImportHint()
-      .then(setShow)
-      .catch((err) => appLog('error', 'importHint', String(err)));
-  }, []);
-  const dismiss = () => {
-    dismissImportHint();
-    setShow(false);
-  };
-  return { show, dismiss };
 }

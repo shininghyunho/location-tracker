@@ -28,7 +28,7 @@ import type { Overlay } from './lib/overlay';
 import type { SlideDir } from './lib/slide';
 import type { Tab } from './lib/tab';
 import { ImportGuideSheet } from './features/import/ImportGuideSheet';
-import { useImportHint } from './features/import/importHint';
+import { useHints } from './features/hints/hints';
 import { useImportFile } from './features/import/useImportFile';
 import { AboutSheet } from './features/about/AboutSheet';
 import { ThemeSheet } from './features/theme/ThemeSheet';
@@ -52,7 +52,7 @@ function App() {
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ['timeline'] });
   const { isCollecting, error, permStatus, start, stop } = useCollector(invalidate);
   useAutoCleanup(invalidate);
-  const importHint = useImportHint();
+  const { hints, finishImport, finishFeature } = useHints();
   const { proposal, dismiss: dismissProposal } = useUpdateProposal();
 
   const { data } = useDayTimeline(date);
@@ -174,6 +174,19 @@ function App() {
     setTab(t);
   };
 
+  // 설정 항목을 열면 그 항목의 빨간 점을 없앤다
+  const openSetting = (o: Overlay) => {
+    if (o === 'importGuide') finishImport();
+    if (o === 'theme' || o === 'about') finishFeature(o);
+    setOverlay(o);
+  };
+
+  // 이름 없는 장소의 '수정'을 한 번 누르면 이름을 붙이는 방법을 안 것이므로 빨간 점을 없앤다
+  const openLabel = (s: Stay) => {
+    if (!s.label) finishFeature('unnamed');
+    setLabelTarget(s);
+  };
+
   const selectStay = (s: Stay | null) => {
     setOngoingSelected(false);
     setSelected(s);
@@ -228,7 +241,7 @@ function App() {
       source: 'collector',
     });
     setOngoingSelected(false);
-    setLabelTarget({
+    openLabel({
       id,
       start_ts: ongoing.startTs,
       end_ts: ongoing.endTs,
@@ -239,6 +252,15 @@ function App() {
       deleted: 0,
     });
     invalidate();
+  };
+
+  const navHints: Partial<Record<Tab, string>> = {
+    stats: hints.features.some((f) => f.startsWith('stats.')) ? '안 본 통계 있음' : undefined,
+    settings: hints.importGuide
+      ? '가져오기 안내 있음'
+      : hints.features.some((f) => f === 'theme' || f === 'about')
+        ? '새 안내 있음'
+        : undefined,
   };
 
   // 선택으로 리렌더될 때 참조가 바뀌면 MapView가 전체 범위로 다시 fitBounds 해버린다 — memoize 필수
@@ -358,14 +380,15 @@ function App() {
                   setOngoingSelected(!ongoingSelected);
                   if (!ongoingSelected) setMapMode('day');
                 }}
-                onEdit={setLabelTarget}
+                unnamedHint={hints.features.includes('unnamed')}
+                onEdit={openLabel}
                 onDelete={onDelete}
                 onEditOngoing={onLabelOngoing}
               />
             </div>
           </div>
         </div>
-        {tab === 'stats' && <StatsPanel />}
+        {tab === 'stats' && <StatsPanel hints={hints.features} onSeen={finishFeature} />}
         {tab === 'search' && (
           <SearchPanel
             key={searchLabel}
@@ -377,10 +400,10 @@ function App() {
           />
         )}
         {tab === 'settings' && (
-          <SettingsPanel importing={importing} importHint={importHint} onOpen={setOverlay} />
+          <SettingsPanel importing={importing} hints={hints} onOpen={openSetting} />
         )}
       </main>
-      <BottomNav current={tab} importHint={importHint.show} onSelect={selectTab} />
+      <BottomNav current={tab} hints={navHints} onSelect={selectTab} />
 
       <input
         ref={fileRef}

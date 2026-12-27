@@ -1,4 +1,5 @@
 import type { RefCallback } from 'react';
+import { RedDot } from '../../components/RedDot';
 import { fmtDuration, toDate } from '../../lib/date';
 
 // 자정 넘김 체류는 양쪽 날짜 리스트에 다 떠서, 보는 날짜와 다른 날의 시각엔 날짜 표식을 붙인다
@@ -16,6 +17,7 @@ function fmtTime(ts: string, viewDate: string): string {
 interface StayCardProps {
   title: string;
   live: boolean; // 진행 중 표시 — 파란 강조, 시간 '째' 접미사, 종료시각 대신 '진행 중'
+  nameHint?: boolean; // 이름을 붙이도록 빨간 점으로 안내. 펼치면 점이 '수정' 버튼으로 옮겨 간다
   viewDate: string;
   startTs: string;
   endTs: string;
@@ -31,6 +33,7 @@ interface StayCardProps {
 export function StayCard({
   title,
   live,
+  nameHint = false,
   viewDate,
   startTs,
   endTs,
@@ -47,23 +50,31 @@ export function StayCard({
       ref={cardRef}
       onClick={onClick}
       data-selected={selected || undefined}
-      className="glass-card glass-press rounded-[22px] px-4 py-3"
+      className="glass-card glass-press relative rounded-[22px] px-4 py-3"
     >
       <div className="flex items-baseline justify-between">
         <span
-          className={`font-semibold ${
+          className={`flex items-center gap-[7px] font-semibold ${
             live ? 'text-blue-700 dark:text-blue-300' : 'text-slate-900 dark:text-slate-100'
           }`}
         >
           {title}
+          {nameHint && !selected && <RedDot label="이름을 붙일 수 있음" />}
         </span>
         <span className="text-sm text-slate-600 dark:text-slate-300">
           {fmtDuration(Date.parse(endTs) - Date.parse(startTs))}
           {live ? '째' : ''}
         </span>
       </div>
-      <div className="text-sm text-slate-600 dark:text-slate-300">
-        {fmtTime(startTs, viewDate)} ~ {live ? '진행 중' : fmtTime(endTs, viewDate)}
+      <div className="flex justify-between gap-2 text-sm text-slate-600 dark:text-slate-300">
+        <span>
+          {fmtTime(startTs, viewDate)} ~ {live ? '진행 중' : fmtTime(endTs, viewDate)}
+        </span>
+        {nameHint && !selected && (
+          <span className="text-[13px] font-semibold text-blue-700 dark:text-blue-300">
+            눌러서 이름 붙이기
+          </span>
+        )}
       </div>
       {/* 좌표는 매일 보는 정보가 아니라서 펼쳤을 때만 (U19) */}
       <div className="selection-fold" data-open={selected || undefined}>
@@ -84,9 +95,10 @@ export function StayCard({
                   e.stopPropagation();
                   onEdit();
                 }}
-                className="flex-1 rounded-full bg-white/70 py-2 text-sm font-semibold text-blue-700 dark:bg-white/15 dark:text-blue-300"
+                className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-white/70 py-2 text-sm font-semibold text-blue-700 dark:bg-white/15 dark:text-blue-300"
               >
                 수정
+                {nameHint && selected && <RedDot label="이름을 붙일 수 있음" />}
               </button>
               {onDelete && (
                 <button
