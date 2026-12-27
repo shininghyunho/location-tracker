@@ -16,7 +16,7 @@ const USUAL_MIN_DAYS = 5; // 간 날이 이보다 적으면 평소를 말하지 
 const USUAL_MIN_DIFF_MS = HOUR_MS;
 const USUAL_MIN_RATIO = 0.3;
 const USUAL_LIMIT = 3;
-const HISTORY_MIN_DAYS = 30; // 기록 초반엔 모든 것이 '처음'이고 '최고'라서 발견으로 치지 않는다
+export const HISTORY_MIN_DAYS = 30; // 기록 초반엔 모든 것이 '처음'이고 '최고'라서 발견으로 치지 않는다
 const COMEBACK_DAYS = 30;
 const RECORD_DAYS = 30; // 이만큼 나오지 않던 큰 값이어야 기록으로 알린다
 const NEW_SPOT_RADIUS_M = 300; // 이름 없는 장소는 위치로만 구분하므로 넉넉히 떨어져야 처음 간 곳이다
@@ -27,7 +27,7 @@ const SPARSE_MS = 12 * HOUR_MS;
 
 const isMilestone = (n: number) => n === 10 || n === 30 || (n > 0 && n % 50 === 0);
 
-interface DayFacts {
+export interface DayFacts {
   date: string;
   msByLabel: Map<string, number>;
   recordedMs: number;
@@ -98,7 +98,7 @@ const isWeekend = (date: string) => [0, 6].includes(toDate(date).getDay());
 const daysBetween = (from: string, to: string) =>
   Math.round((toDate(to).getTime() - toDate(from).getTime()) / DAY_MS);
 
-function median(values: number[]): number {
+export function median(values: number[]): number {
   const s = [...values].sort((a, b) => a - b);
   const mid = s.length >> 1;
   return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
@@ -229,9 +229,15 @@ function findRecords(day: DayFacts, past: DayFacts[], today: string): Discovery[
   return found;
 }
 
-function findNew(history: DayHistory, date: string, visits: Visit[]): Discovery[] {
-  const firstLabels = new Set(visits.filter((v) => v.nth === 1).map((v) => v.label));
-  const found: Discovery[] = [];
+/** 그날 처음 간 곳. 월 통계도 같은 규칙을 쓴다 */
+export function findNewPlaces(
+  history: DayHistory,
+  date: string,
+): { labels: string[]; unnamed: number } {
+  const firstLabels = new Set(
+    history.visits.filter((v) => v.startDate === date && v.nth === 1).map((v) => v.label),
+  );
+  const labels: string[] = [];
   let unnamed = 0;
   for (const [i, s] of history.stays.entries()) {
     if (s.start_ts.slice(0, 10) !== date) continue;
@@ -240,8 +246,18 @@ function findNew(history: DayHistory, date: string, visits: Visit[]): Discovery[
     const radiusM = s.label === null ? NEW_SPOT_RADIUS_M : DEFAULT_STAY_PARAMS.radiusM;
     if (history.stays.slice(0, i).some((p) => isNear(p, s, radiusM))) continue;
     if (s.label === null) unnamed++;
-    else found.push({ kind: '처음', title: s.label, text: '처음 방문한 곳입니다.' });
+    else labels.push(s.label);
   }
+  return { labels, unnamed };
+}
+
+function findNew(history: DayHistory, date: string): Discovery[] {
+  const { labels, unnamed } = findNewPlaces(history, date);
+  const found: Discovery[] = labels.map((title) => ({
+    kind: '처음',
+    title,
+    text: '처음 방문한 곳입니다.',
+  }));
   if (unnamed > 0) {
     found.push({
       kind: '처음',
@@ -380,7 +396,7 @@ export function computeDayStats(
 
   const visits = history.visits.filter((v) => v.startDate === date);
   const enoughPast = past.length >= HISTORY_MIN_DAYS;
-  const fresh = enoughPast ? findNew(history, date, visits) : [];
+  const fresh = enoughPast ? findNew(history, date) : [];
   const discoveries: Discovery[] = [
     ...fresh,
     ...(enoughPast ? findRecords(day, past, today) : []),

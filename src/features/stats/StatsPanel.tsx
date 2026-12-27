@@ -15,6 +15,7 @@ import type { SlideDir } from '../../lib/slide';
 import { computeStats, UNLABELED } from './computeStats';
 import { buildDayHistory } from './computeDayStats';
 import { DayStats } from './DayStats';
+import { MonthStats } from './MonthStats';
 import { PlaceCalendar } from './PlaceCalendar';
 import { YearStats } from './YearStats';
 import { useSwipe } from '../../lib/useSwipe';
@@ -88,12 +89,12 @@ export function StatsPanel({ onClose }: { onClose: () => void }) {
     queryFn: () => getStaysByRange(fromTs, toTs),
     enabled: unit !== 'day',
   });
-  // 일 통계는 처음 간 곳·몇 번째 방문처럼 과거 전체가 필요하다. 날짜를 넘겨도 다시 읽지 않게 여기서 한 번만 읽는다
+  // 일·월 통계는 처음 간 곳처럼 과거 전체가 필요하다. 기간을 넘겨도 다시 읽지 않게 여기서 한 번만 읽는다
   const historyToTs = dayStartTs(addDaysStr(today, 1));
   const { data: allStays } = useQuery({
     queryKey: ['stats', '', historyToTs],
     queryFn: () => getStaysByRange('', historyToTs),
-    enabled: unit === 'day',
+    enabled: unit === 'day' || unit === 'month',
   });
   const history = useMemo(() => (allStays ? buildDayHistory(allStays) : null), [allStays]);
   const stats = useMemo(() => computeStats(stays, fromTs, toTs), [stays, fromTs, toTs]);
@@ -184,8 +185,12 @@ export function StatsPanel({ onClose }: { onClose: () => void }) {
             history && <DayStats history={history} date={anchor} today={today} />
           ) : unit === 'year' ? (
             <YearStats stays={stays} year={Number(anchor.slice(0, 4))} today={today} />
-          ) : (
+          ) : unit === 'month' && !history ? null : (
+            // 월은 이력까지 읽은 뒤 한 번에 그린다 — 위쪽 카드가 나중에 끼어들며 화면이 밀리지 않게
             <>
+              {unit === 'month' && history && (
+                <MonthStats history={history} month={anchor} today={today} />
+              )}
               <section className="rounded-lg bg-white p-3 shadow-sm dark:bg-slate-900">
                 <h3 className="pb-2 text-sm font-bold text-slate-900 dark:text-slate-100">
                   장소 랭킹
@@ -216,7 +221,12 @@ export function StatsPanel({ onClose }: { onClose: () => void }) {
                       {expanded === p.key && (
                         <>
                           <Heatmap grid={stats.heatmap[p.key]} />
-                          {p.key !== UNLABELED && <PlaceCalendar label={p.key} />}
+                          {p.key !== UNLABELED && (
+                            <PlaceCalendar
+                              label={p.key}
+                              date={unit === 'month' ? anchor : undefined}
+                            />
+                          )}
                         </>
                       )}
                     </li>
@@ -229,58 +239,62 @@ export function StatsPanel({ onClose }: { onClose: () => void }) {
                 </ul>
               </section>
 
-              <section className="rounded-lg bg-white p-3 shadow-sm dark:bg-slate-900">
-                <h3 className="pb-2 text-sm font-bold text-slate-900 dark:text-slate-100">
-                  요일별 체류
-                </h3>
-                <div className="flex h-28 items-end gap-2">
-                  {weekdayBars.map((bar, w) => (
-                    <div key={WEEKDAYS[w]} className="flex flex-1 flex-col items-center gap-1 self-end">
-                      <div
-                        className="flex w-full flex-col-reverse overflow-hidden rounded-sm"
-                        style={{ height: `${(bar.total / maxWeekday) * 96}px` }}
-                      >
-                        {bar.segs.map((seg) => (
+              {unit === 'week' && (
+                <>
+                  <section className="rounded-lg bg-white p-3 shadow-sm dark:bg-slate-900">
+                    <h3 className="pb-2 text-sm font-bold text-slate-900 dark:text-slate-100">
+                      요일별 체류
+                    </h3>
+                    <div className="flex h-28 items-end gap-2">
+                      {weekdayBars.map((bar, w) => (
+                        <div key={WEEKDAYS[w]} className="flex flex-1 flex-col items-center gap-1 self-end">
                           <div
-                            key={seg.key}
-                            className={colorOf(seg.key)}
-                            style={{ height: `${(seg.ms / bar.total) * 100}%` }}
-                          />
-                        ))}
-                      </div>
-                      <span className="text-[10px] text-slate-400 dark:text-slate-500">
-                        {WEEKDAYS[w]}
-                      </span>
+                            className="flex w-full flex-col-reverse overflow-hidden rounded-sm"
+                            style={{ height: `${(bar.total / maxWeekday) * 96}px` }}
+                          >
+                            {bar.segs.map((seg) => (
+                              <div
+                                key={seg.key}
+                                className={colorOf(seg.key)}
+                                style={{ height: `${(seg.ms / bar.total) * 100}%` }}
+                              />
+                            ))}
+                          </div>
+                          <span className="text-[10px] text-slate-400 dark:text-slate-500">
+                            {WEEKDAYS[w]}
+                          </span>
+                        </div>
+                      ))}
                     </div>
-                  ))}
-                </div>
-                <div className="flex flex-wrap gap-2 pt-2 text-[10px] text-slate-500 dark:text-slate-400">
-                  {labeled.slice(0, PLACE_COLORS.length).map((p) => (
-                    <span key={p.key} className="flex items-center gap-1">
-                      <span className={`h-2 w-2 rounded-sm ${colorOf(p.key)}`} />
-                      {p.key}
-                    </span>
-                  ))}
-                  {stats.places.length > Math.min(labeled.length, PLACE_COLORS.length) && (
-                    <span className="flex items-center gap-1">
-                      <span className={`h-2 w-2 rounded-sm ${ETC_COLOR}`} />
-                      기타
-                    </span>
-                  )}
-                </div>
-              </section>
+                    <div className="flex flex-wrap gap-2 pt-2 text-[10px] text-slate-500 dark:text-slate-400">
+                      {labeled.slice(0, PLACE_COLORS.length).map((p) => (
+                        <span key={p.key} className="flex items-center gap-1">
+                          <span className={`h-2 w-2 rounded-sm ${colorOf(p.key)}`} />
+                          {p.key}
+                        </span>
+                      ))}
+                      {stats.places.length > Math.min(labeled.length, PLACE_COLORS.length) && (
+                        <span className="flex items-center gap-1">
+                          <span className={`h-2 w-2 rounded-sm ${ETC_COLOR}`} />
+                          기타
+                        </span>
+                      )}
+                    </div>
+                  </section>
 
-              <section className="rounded-lg bg-white p-3 text-sm text-slate-700 shadow-sm dark:bg-slate-900 dark:text-slate-300">
-                <h3 className="pb-1 text-sm font-bold text-slate-900 dark:text-slate-100">이동</h3>
-                {stats.move.count > 0 ? (
-                  <p>
-                    {stats.move.count}회 · {fmtDuration(stats.move.totalMs)} ·{' '}
-                    {(stats.move.distanceM / 1000).toFixed(1)}km(직선)
-                  </p>
-                ) : (
-                  <p className="text-slate-400 dark:text-slate-500">이 기간의 이동 기록이 없습니다</p>
-                )}
-              </section>
+                  <section className="rounded-lg bg-white p-3 text-sm text-slate-700 shadow-sm dark:bg-slate-900 dark:text-slate-300">
+                    <h3 className="pb-1 text-sm font-bold text-slate-900 dark:text-slate-100">이동</h3>
+                    {stats.move.count > 0 ? (
+                      <p>
+                        {stats.move.count}회 · {fmtDuration(stats.move.totalMs)} ·{' '}
+                        {(stats.move.distanceM / 1000).toFixed(1)}km(직선)
+                      </p>
+                    ) : (
+                      <p className="text-slate-400 dark:text-slate-500">이 기간의 이동 기록이 없습니다</p>
+                    )}
+                  </section>
+                </>
+              )}
             </>
           )}
         </div>
