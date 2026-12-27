@@ -39,3 +39,4 @@
 | `importHint` | 가져오기 빨간 점 표시 여부(`show`·`done`) | `src/features/import/importHint.ts` |
 | `update.dismissed` | 미룬 업데이트 버전과 그 뒤 앱을 연 횟수 | `src/features/update/proposal.ts` |
 | `placeTapHint` | 통계 머문 곳 클릭 안내를 끝냈는지(`done`) | `src/features/stats/placeTapHint.ts` |
+| `errorLog` | 최근 경고·오류 최대 20건(좌표·장소 이름·시각은 지우고 저장) | `src/lib/errorLog.ts` |
