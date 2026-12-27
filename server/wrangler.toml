@@ -1,0 +1,18 @@
+name = "location-tracker-report"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+[vars]
+GITHUB_REPO = "shininghyunho/location-tracker"
+
+# 한 사람이 1분에 3건까지. period는 10초와 60초만 쓸 수 있다
+[[ratelimits]]
+name = "PER_IP"
+namespace_id = "1501"
+simple = { limit = 3, period = 60 }
+
+# 여러 IP로 나눠 보내는 경우를 막는 전체 제한
+[[ratelimits]]
+name = "TOTAL"
+namespace_id = "1502"
+simple = { limit = 10, period = 60 }
