@@ -1,3 +1,4 @@
+import { ChevronLeft, ChevronRight } from '../../components/icons';
 import { useState } from 'react';
 import type { TouchEvent } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -56,7 +57,7 @@ export function PlaceCalendar({ label, date }: { label: string; date?: string })
   // 부모 <li>가 클릭으로 아코디언을 접으므로, 달력 조작이 접힘으로 이어지지 않게 전파를 막는다
   return (
     <div
-      className="mt-3 border-t border-slate-100 pt-3 dark:border-slate-800"
+      className="mt-3 border-t border-slate-900/10 pt-3 dark:border-white/10"
       onClick={(e) => e.stopPropagation()}
       {...guardedSwipe}
     >
@@ -64,9 +65,10 @@ export function PlaceCalendar({ label, date }: { label: string; date?: string })
         <button
           type="button"
           onClick={() => moveMonth(-1)}
-          className="px-3 py-1 text-slate-500 dark:text-slate-400"
+          aria-label="이전 달"
+          className="px-3 py-2 text-slate-900 dark:text-slate-100"
         >
-          ◀
+          <ChevronLeft />
         </button>
         <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">
           {viewMonth.slice(0, 7)}
@@ -75,12 +77,13 @@ export function PlaceCalendar({ label, date }: { label: string; date?: string })
           type="button"
           onClick={() => moveMonth(1)}
           disabled={nextDisabled}
-          className="px-3 py-1 text-slate-500 disabled:text-slate-300 dark:text-slate-400 dark:disabled:text-slate-600"
+          aria-label="다음 달"
+          className="px-3 py-2 text-slate-900 disabled:opacity-35 dark:text-slate-100"
         >
-          ▶
+          <ChevronRight />
         </button>
       </div>
-      <div className="grid grid-cols-7 gap-1 pb-1 text-center text-[10px] text-slate-400 dark:text-slate-500">
+      <div className="grid grid-cols-7 gap-1 pb-1 text-center text-[10px] text-slate-600 dark:text-slate-400">
         {WEEKDAYS.map((w) => (
           <div key={w}>{w}</div>
         ))}
@@ -102,7 +105,7 @@ export function PlaceCalendar({ label, date }: { label: string; date?: string })
                     went
                       ? 'bg-blue-600 font-semibold text-white'
                       : isFuture
-                        ? 'text-slate-300 dark:text-slate-600'
+                        ? 'text-slate-400 dark:text-slate-500'
                         : 'text-slate-600 dark:text-slate-300'
                   }`}
                 >
@@ -113,7 +116,7 @@ export function PlaceCalendar({ label, date }: { label: string; date?: string })
           })}
         </div>
       </div>
-      <p className="pt-2 text-center text-xs text-slate-500 dark:text-slate-400">
+      <p className="pt-2 text-center text-xs text-slate-600 dark:text-slate-300">
         {days.length === 0
           ? '이달 방문 없음'
           : `이달 ${days.length}일 방문 · 최고 ${longestStreak(days)}일 연속`}

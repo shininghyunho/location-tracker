@@ -13,20 +13,20 @@ export function OptionList<T extends string | number | null>({ options, value, o
           key={String(opt.value)}
           type="button"
           onClick={() => onSelect(opt.value)}
-          className={`flex w-full items-center justify-between rounded-lg border px-4 py-3 text-left ${
+          className={`flex w-full items-center justify-between glass-button rounded-[18px] px-4 py-3 text-left ${
             value === opt.value
-              ? 'border-blue-500 bg-blue-50 dark:border-blue-400 dark:bg-blue-950'
-              : 'border-slate-200 dark:border-slate-700'
+              ? 'outline outline-2 -outline-offset-2 outline-blue-500 dark:outline-blue-400'
+              : 'glass-press'
           }`}
         >
           <span>
             <span className="block text-sm font-semibold text-slate-900 dark:text-slate-100">
               {opt.label}
             </span>
-            <span className="mt-0.5 block text-xs text-slate-500 dark:text-slate-400">{opt.desc}</span>
+            <span className="mt-0.5 block text-xs text-slate-600 dark:text-slate-300">{opt.desc}</span>
           </span>
           {value === opt.value && (
-            <span className="text-blue-500 dark:text-blue-400" aria-hidden="true">
+            <span className="text-blue-700 dark:text-blue-300" aria-hidden="true">
               ✓
             </span>
           )}

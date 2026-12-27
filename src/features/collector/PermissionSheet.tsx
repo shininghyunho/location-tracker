@@ -17,21 +17,21 @@ export function PermissionSheet({ onConfirm, onClose }: PermissionSheetProps) {
         앱이 꺼져 있거나 화면 밖에 있을 때도 이동을 기록하려면 위치 권한을 <b>‘항상 허용’</b>으로
         켜야 해요. 안드로이드는 먼저 ‘앱 사용 중 허용’을 물은 뒤 ‘항상 허용’을 한 번 더 확인합니다.
       </p>
-      <p className="mt-2 text-xs text-slate-400 dark:text-slate-500">
+      <p className="mt-2 text-xs text-slate-600 dark:text-slate-400">
         위치 데이터는 이 기기에만 저장되고 어디에도 전송되지 않아요.
       </p>
       <div className="mt-5 flex gap-2">
         <button
           type="button"
           onClick={onClose}
-          className="flex-1 rounded-lg border border-slate-300 py-2.5 text-sm font-semibold text-slate-600 dark:border-slate-600 dark:text-slate-300"
+          className="flex-1 glass-button glass-press rounded-full py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-200"
         >
           취소
         </button>
         <button
           type="button"
           onClick={onConfirm}
-          className="flex-1 rounded-lg bg-blue-600 py-2.5 text-sm font-semibold text-white"
+          className="flex-1 rounded-full bg-blue-600 py-2.5 text-sm font-semibold text-white"
         >
           계속
         </button>

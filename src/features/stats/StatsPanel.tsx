@@ -20,6 +20,7 @@ import { PlaceCalendar } from './PlaceCalendar';
 import { WeekStats } from './WeekStats';
 import { YearStats } from './YearStats';
 import { useSwipe } from '../../lib/useSwipe';
+import { ChevronLeft, ChevronRight } from '../../components/icons';
 
 const WEEKDAYS = ['월', '화', '수', '목', '금', '토', '일'];
 const UNIT_LABELS: Record<PeriodUnit, string> = { day: '일', week: '주', month: '월', year: '연' };
@@ -34,7 +35,7 @@ function Heatmap({ grid }: { grid: number[][] }) {
     <div className="mt-2 flex flex-col gap-0.5">
       {grid.map((row, w) => (
         <div key={WEEKDAYS[w]} className="flex items-center gap-0.5">
-          <span className="w-4 text-[10px] text-slate-400 dark:text-slate-500">{WEEKDAYS[w]}</span>
+          <span className="w-4 text-[10px] text-slate-600 dark:text-slate-400">{WEEKDAYS[w]}</span>
           {row.map((ms, h) => (
             <div
               key={h}
@@ -44,7 +45,7 @@ function Heatmap({ grid }: { grid: number[][] }) {
           ))}
         </div>
       ))}
-      <div className="flex justify-between pl-4 text-[10px] text-slate-400 dark:text-slate-500">
+      <div className="flex justify-between pl-4 text-[10px] text-slate-600 dark:text-slate-400">
         <span>0시</span>
         <span>6시</span>
         <span>12시</span>
@@ -120,28 +121,28 @@ export function StatsPanel({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <div className="fixed inset-0 z-[1100] flex flex-col bg-slate-50 p-4 dark:bg-slate-950">
-      <header className="flex items-center gap-2 pb-3 pt-6">
+    <div className="fixed inset-0 z-[1100] glass-page flex flex-col p-4">
+      <header className="flex items-center gap-3 pb-3 pt-6">
         <button
           type="button"
           onClick={onClose}
           aria-label="뒤로"
-          className="rounded-md px-2 py-1 text-xl text-slate-600 dark:text-slate-300"
+          className="glass glass-press flex h-10 w-10 items-center justify-center rounded-full text-slate-900 dark:text-slate-100"
         >
-          ←
+          <ChevronLeft />
         </button>
         <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">통계</h2>
       </header>
 
-      <div className="flex items-center justify-between rounded-lg bg-white p-2 shadow-sm dark:bg-slate-900">
-        <div className="flex gap-1">
+      <div className="flex items-center justify-between rounded-full p-1 glass">
+        <div className="flex gap-0.5">
           {(['day', 'week', 'month', 'year'] as const).map((u) => (
             <button
               key={u}
               type="button"
               onClick={() => changeUnit(u)}
-              className={`rounded-md px-2 py-1 text-sm font-semibold ${
-                unit === u ? 'bg-blue-600 text-white' : 'text-slate-600 dark:text-slate-300'
+              className={`rounded-full px-2 py-2 text-sm font-semibold ${
+                unit === u ? 'bg-blue-600 text-white' : 'text-slate-900 dark:text-slate-100'
               }`}
             >
               {UNIT_LABELS[u]}
@@ -152,9 +153,10 @@ export function StatsPanel({ onClose }: { onClose: () => void }) {
           <button
             type="button"
             onClick={() => moveBy(-1)}
-            className="px-2 py-1 text-lg text-slate-600 dark:text-slate-300"
+            aria-label="이전 기간"
+            className="px-1 py-2.5 text-slate-900 dark:text-slate-100"
           >
-            ◀
+            <ChevronLeft />
           </button>
           <span className="whitespace-nowrap text-[13px] font-semibold tabular-nums text-slate-900 dark:text-slate-100">
             {periodLabel(unit, anchor)}
@@ -163,9 +165,10 @@ export function StatsPanel({ onClose }: { onClose: () => void }) {
             type="button"
             onClick={() => moveBy(1)}
             disabled={isCurrentPeriod(unit, anchor, today)}
-            className="px-2 py-1 text-lg text-slate-600 disabled:text-slate-300 dark:text-slate-300 dark:disabled:text-slate-600"
+            aria-label="다음 기간"
+            className="px-1 py-2.5 text-slate-900 disabled:opacity-35 dark:text-slate-100"
           >
-            ▶
+            <ChevronRight />
           </button>
         </div>
       </div>
@@ -192,7 +195,7 @@ export function StatsPanel({ onClose }: { onClose: () => void }) {
                   etcColor={ETC_COLOR}
                 />
               )}
-              <section className="rounded-lg bg-white p-3 shadow-sm dark:bg-slate-900">
+              <section className="glass-card rounded-[22px] p-4">
                 <h3 className="pb-2 text-sm font-bold text-slate-900 dark:text-slate-100">
                   장소 랭킹
                 </h3>
@@ -203,17 +206,17 @@ export function StatsPanel({ onClose }: { onClose: () => void }) {
                         <span
                           className={`font-semibold ${
                             p.key === UNLABELED
-                              ? 'text-slate-400 dark:text-slate-500'
+                              ? 'text-slate-600 dark:text-slate-400'
                               : 'text-slate-900 dark:text-slate-100'
                           }`}
                         >
                           {p.key}
                         </span>
-                        <span className="text-slate-500 dark:text-slate-400">
+                        <span className="text-slate-600 dark:text-slate-300">
                           {fmtDuration(p.durationMs)} · {p.visitCount}회
                         </span>
                       </div>
-                      <div className="mt-1 h-2 rounded bg-slate-100 dark:bg-slate-800">
+                      <div className="mt-1 h-2 rounded bg-slate-900/[0.07] dark:bg-white/10">
                         <div
                           className={`h-2 rounded ${colorOf(p.key)}`}
                           style={{ width: `${(p.visitCount / topVisits) * 100}%` }}
@@ -233,7 +236,7 @@ export function StatsPanel({ onClose }: { onClose: () => void }) {
                     </li>
                   ))}
                   {stats.places.length === 0 && (
-                    <li className="p-4 text-center text-sm text-slate-400 dark:text-slate-500">
+                    <li className="p-4 text-center text-sm text-slate-600 dark:text-slate-400">
                       이 기간의 체류 기록이 없습니다
                     </li>
                   )}

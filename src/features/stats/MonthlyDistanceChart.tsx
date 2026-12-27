@@ -48,7 +48,7 @@ export function MonthlyDistanceChart({ year, monthlyM, prevMonthlyM }: Props) {
   return (
     <>
       {/* 월을 누르면 범례 자리에 그 달의 값이 나온다 — 손가락에 가리지 않는다 */}
-      <div className="flex gap-3 pb-1 text-xs tabular-nums text-slate-500 dark:text-slate-400">
+      <div className="flex gap-3 pb-1 text-xs tabular-nums text-slate-600 dark:text-slate-300">
         {selected !== null && (
           <span className="font-bold text-slate-900 dark:text-slate-100">{selected + 1}월</span>
         )}
@@ -71,13 +71,13 @@ export function MonthlyDistanceChart({ year, monthlyM, prevMonthlyM }: Props) {
               x2={WIDTH}
               y1={y(t)}
               y2={y(t)}
-              className="stroke-slate-200 dark:stroke-slate-700"
+              className="stroke-slate-900/10 dark:stroke-white/10"
             />
             <text
               x={LEFT - 5}
               y={y(t) + 3}
               textAnchor="end"
-              className="fill-slate-500 text-[10px] dark:fill-slate-400"
+              className="fill-slate-600 text-[10px] dark:fill-slate-300"
             >
               {t.toLocaleString()}
             </text>
@@ -103,7 +103,7 @@ export function MonthlyDistanceChart({ year, monthlyM, prevMonthlyM }: Props) {
                 x={center}
                 y={BASE + 14}
                 textAnchor="middle"
-                className="fill-slate-500 text-[10px] dark:fill-slate-400"
+                className="fill-slate-600 text-[10px] dark:fill-slate-300"
               >
                 {i + 1}
               </text>
@@ -121,10 +121,10 @@ export function MonthlyDistanceChart({ year, monthlyM, prevMonthlyM }: Props) {
           </text>
         )}
       </svg>
-      <details className="pt-2 text-xs text-slate-500 dark:text-slate-400">
+      <details className="pt-2 text-xs text-slate-600 dark:text-slate-300">
         <summary>표로 보기</summary>
         <table className="mt-2 w-full text-right tabular-nums text-slate-900 dark:text-slate-100">
-          <thead className="text-slate-500 dark:text-slate-400">
+          <thead className="text-slate-600 dark:text-slate-300">
             <tr>
               <th className="text-left font-normal">월</th>
               {prev && <th className="font-normal">{year - 1}년</th>}
@@ -133,7 +133,7 @@ export function MonthlyDistanceChart({ year, monthlyM, prevMonthlyM }: Props) {
           </thead>
           <tbody>
             {cur.map((v, i) => (
-              <tr key={i} className="border-t border-slate-200 dark:border-slate-700">
+              <tr key={i} className="border-t border-slate-900/10 dark:border-white/10">
                 <th className="py-1.5 text-left font-normal">{i + 1}월</th>
                 {prev && <td>{prev[i].toLocaleString()}</td>}
                 <td>{v.toLocaleString()}</td>

@@ -29,7 +29,7 @@ export function ThemeSheet({ onClose }: ThemeSheetProps) {
       <button
         type="button"
         onClick={onClose}
-        className="mt-5 w-full rounded-lg border border-slate-300 py-2.5 text-sm font-semibold text-slate-600 dark:border-slate-600 dark:text-slate-300"
+        className="mt-5 w-full glass-button glass-press rounded-full py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-200"
       >
         닫기
       </button>

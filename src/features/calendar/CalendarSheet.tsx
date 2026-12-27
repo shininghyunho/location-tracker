@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { BottomSheet } from '../../components/BottomSheet';
+import { ChevronLeft, ChevronRight } from '../../components/icons';
 import { slideClass } from '../../lib/slide';
 import type { SlideDir } from '../../lib/slide';
 import { useSwipe } from '../../lib/useSwipe';
@@ -43,9 +44,10 @@ export function CalendarSheet({ value, today, dataDays, onPick, onClose }: Calen
         <button
           type="button"
           onClick={() => moveMonth(-1)}
-          className="px-3 py-1 text-lg text-slate-600 dark:text-slate-300"
+          aria-label="이전 달"
+          className="px-3 py-2 text-slate-900 dark:text-slate-100"
         >
-          ◀
+          <ChevronLeft />
         </button>
         <span className="text-base font-bold text-slate-900 dark:text-slate-100">
           {viewMonth.slice(0, 7)}
@@ -54,13 +56,14 @@ export function CalendarSheet({ value, today, dataDays, onPick, onClose }: Calen
           type="button"
           onClick={() => moveMonth(1)}
           disabled={nextDisabled}
-          className="px-3 py-1 text-lg text-slate-600 disabled:text-slate-300 dark:text-slate-300 dark:disabled:text-slate-600"
+          aria-label="다음 달"
+          className="px-3 py-2 text-slate-900 disabled:opacity-35 dark:text-slate-100"
         >
-          ▶
+          <ChevronRight />
         </button>
       </div>
       <div {...swipeMonth} className="overflow-x-hidden">
-        <div className="grid grid-cols-7 gap-1 pb-1 text-center text-xs text-slate-400 dark:text-slate-500">
+        <div className="grid grid-cols-7 gap-1 pb-1 text-center text-xs text-slate-600 dark:text-slate-400">
           {WEEKDAYS.map((w) => (
             <div key={w} className="py-1">
               {w}
@@ -84,12 +87,12 @@ export function CalendarSheet({ value, today, dataDays, onPick, onClose }: Calen
                 type="button"
                 disabled={isFuture}
                 onClick={() => onPick(cell)}
-                className={`relative flex h-10 items-center justify-center rounded-lg text-sm ${
+                className={`relative flex h-10 items-center justify-center rounded-[14px] text-sm ${
                   isSelected
                     ? 'bg-blue-600 font-semibold text-white'
                     : isFuture
-                      ? 'text-slate-300 dark:text-slate-600'
-                      : 'text-slate-700 active:bg-slate-100 dark:text-slate-300 dark:active:bg-slate-800'
+                      ? 'text-slate-400 dark:text-slate-500'
+                      : 'glass-press text-slate-800 dark:text-slate-200'
                 }`}
               >
                 {Number(cell.slice(8, 10))}
@@ -104,7 +107,7 @@ export function CalendarSheet({ value, today, dataDays, onPick, onClose }: Calen
       <button
         type="button"
         onClick={() => onPick(today)}
-        className="mt-4 w-full rounded-lg bg-slate-100 py-3 text-sm font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200"
+        className="mt-4 w-full glass-button glass-press rounded-full py-3 text-sm font-semibold text-slate-700 dark:text-slate-200"
       >
         오늘
       </button>

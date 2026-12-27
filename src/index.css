@@ -14,27 +14,159 @@
   }
 }
 
+/* 리퀴드 글래스 — 색은 변수로만 바꾸고 모양 규칙은 라이트·다크가 공유한다 */
+:root {
+  --glass-bg: rgba(255, 255, 255, 0.6);
+  --glass-panel: rgba(246, 249, 253, 0.8);
+  --glass-rim-top: rgba(255, 255, 255, 0.95);
+  --glass-rim: rgba(255, 255, 255, 0.45);
+  --glass-edge: rgba(15, 23, 42, 0.12);
+  --glass-drop: rgba(15, 23, 42, 0.14);
+  --glass-press: rgba(255, 255, 255, 0.9);
+  --glass-fill: rgba(255, 255, 255, 0.6);
+}
+.dark {
+  --glass-bg: rgba(62, 68, 82, 0.52);
+  --glass-panel: rgba(44, 50, 62, 0.8);
+  --glass-rim-top: rgba(255, 255, 255, 0.42);
+  --glass-rim: rgba(255, 255, 255, 0.12);
+  --glass-edge: rgba(0, 0, 0, 0.35);
+  --glass-drop: rgba(0, 0, 0, 0.3);
+  --glass-press: rgba(255, 255, 255, 0.16);
+  --glass-fill: rgba(255, 255, 255, 0.09);
+}
+
+@layer components {
+  /* 유리 뒤로 비칠 배경. background-attachment: fixed는 모바일에서 스크롤이 끊겨 고정 레이어로 대신한다 */
+  .glass-page {
+    isolation: isolate;
+  }
+  .glass-page::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(90% 42% at 100% 4%, #b9d3fb, transparent),
+      radial-gradient(90% 45% at 0 52%, #bfe6e0, transparent),
+      radial-gradient(90% 45% at 100% 100%, #c5d0f3, transparent), #e9eef6;
+  }
+  .dark .glass-page::before {
+    background:
+      radial-gradient(90% 42% at 100% 4%, #24477f, transparent),
+      radial-gradient(90% 45% at 0 52%, #17504f, transparent),
+      radial-gradient(90% 45% at 100% 100%, #2f3c78, transparent), #141924;
+  }
+
+  .glass,
+  .glass-card,
+  .glass-panel {
+    background-color: var(--glass-bg);
+    box-shadow:
+      inset 0 1px 0 var(--glass-rim-top),
+      inset 0 0 0 1px var(--glass-rim),
+      0 0 0 0.5px var(--glass-edge),
+      0 4px 14px var(--glass-drop);
+  }
+  .glass {
+    -webkit-backdrop-filter: blur(7px) saturate(1.5);
+    backdrop-filter: blur(7px) saturate(1.5);
+  }
+  .glass-panel {
+    background-color: var(--glass-panel);
+    -webkit-backdrop-filter: blur(18px) saturate(1.6);
+    backdrop-filter: blur(18px) saturate(1.6);
+  }
+  /* 체류 카드는 흐림을 뺀다 — 뒤가 완만한 그라데이션이라 차이가 없고, 개수만큼 그리는 비용만 든다 */
+  .glass-card {
+    box-shadow:
+      inset 0 1px 0 var(--glass-rim-top),
+      inset 0 0 0 1px var(--glass-rim);
+  }
+  /* 유리 판 안의 버튼·입력칸 — 부모가 이미 흐리므로 채움만 얹는다 */
+  .glass-button {
+    background-color: var(--glass-fill);
+    box-shadow:
+      inset 0 1px 0 var(--glass-rim-top),
+      inset 0 0 0 1px var(--glass-edge);
+  }
+  .glass-press:active {
+    background-color: var(--glass-press);
+  }
+
+  .glass-map {
+    border-radius: 28px;
+    box-shadow: 0 4px 14px var(--glass-drop);
+  }
+  /* 지도 위 테두리 빛 — 지도 레이어가 inset 그림자를 덮어 별도 층으로 얹는다 */
+  .glass-map::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1001;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow:
+      inset 0 0 0 1px var(--glass-rim),
+      inset 0 1px 0 var(--glass-rim-top);
+  }
+}
+
 /* 줌 애니메이션 중 벡터 오버레이(궤적 polyline) 숨김 — SVG 레이어째 CSS scale돼 선이 화면을 덮는 문제 방지 */
 .leaflet-zoom-anim .leaflet-overlay-pane {
   visibility: hidden;
 }
 
-/* 지도 타일은 다크에서도 라이트 유지 — 그 위 leaflet 기본 컨트롤만 앱 UI와 같은 다크로.
-   leaflet.css가 번들에서 이 파일보다 뒤라 .leaflet-container를 붙여 특이도로 이긴다 */
-.dark .leaflet-container .leaflet-bar a {
-  background-color: #1e293b;
-  border-bottom-color: #334155;
-  color: #e2e8f0;
+/* 다크에선 타일 색을 CSS로 뒤집어 어두운 지도로 — 궤적·마커는 다른 pane이라 원래 색을 유지한다 */
+.dark .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) contrast(0.72) saturate(0.28);
 }
-.dark .leaflet-container .leaflet-bar a.leaflet-disabled {
-  background-color: #1e293b;
-  color: #475569;
+.dark .leaflet-container {
+  background: #1b1e26;
+}
+
+/* leaflet 기본 컨트롤도 유리로.
+   leaflet.css가 번들에서 이 파일보다 뒤라 .leaflet-container를 붙여 특이도로 이긴다 */
+.leaflet-container .leaflet-control-zoom.leaflet-bar {
+  margin: 10px 0 0 10px;
+  border: 0;
+  border-radius: 20px;
+  overflow: hidden;
+  background-color: var(--glass-bg);
+  background-clip: border-box;
+  box-shadow:
+    inset 0 1px 0 var(--glass-rim-top),
+    inset 0 0 0 1px var(--glass-rim),
+    0 0 0 0.5px var(--glass-edge),
+    0 4px 14px var(--glass-drop);
+  -webkit-backdrop-filter: blur(7px) saturate(1.5);
+  backdrop-filter: blur(7px) saturate(1.5);
+}
+.leaflet-container .leaflet-control-zoom.leaflet-bar a {
+  width: 40px;
+  height: 40px;
+  line-height: 40px;
+  background-color: transparent;
+  border-bottom-color: var(--glass-edge);
+  color: #0f172a;
+}
+.dark .leaflet-container .leaflet-control-zoom.leaflet-bar a {
+  color: #f1f5f9;
+}
+.leaflet-container .leaflet-control-zoom.leaflet-bar a.leaflet-disabled {
+  opacity: 0.35;
 }
 /* leaflet 원본이 .leaflet-container .leaflet-control-attribution(동일 특이도)라 클래스 하나 더 */
+.leaflet-container .leaflet-control-attribution.leaflet-control {
+  margin: 0 12px 6px 0;
+  padding: 0 6px;
+  border-radius: 8px;
+}
 .dark .leaflet-container .leaflet-control-attribution.leaflet-control {
   background-color: rgba(30, 41, 59, 0.8);
-  color: #94a3b8;
+  color: #cbd5e1;
 }
 .dark .leaflet-container .leaflet-control-attribution.leaflet-control a {
-  color: #94a3b8;
+  color: #cbd5e1;
 }

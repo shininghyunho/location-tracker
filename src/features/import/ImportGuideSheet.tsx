@@ -59,7 +59,7 @@ export function ImportGuideSheet({ onPickFile, onClose }: ImportGuideSheetProps)
         <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">
           구글 타임라인 가져오기
         </h2>
-        <span className="text-sm text-slate-400 dark:text-slate-500">
+        <span className="text-sm text-slate-600 dark:text-slate-400">
           {step + 1}/{STEPS.length}
         </span>
       </div>
@@ -69,7 +69,7 @@ export function ImportGuideSheet({ onPickFile, onClose }: ImportGuideSheetProps)
           <img
             src={STEPS[step].img}
             alt={`가져오기 ${step + 1}단계`}
-            className="mx-auto h-[40vh] rounded-lg border border-slate-200 object-contain dark:border-slate-700"
+            className="mx-auto h-[40vh] rounded-[14px] border border-slate-900/10 object-contain dark:border-white/10"
           />
           <p className="mt-3 min-h-10 text-center text-sm leading-relaxed text-slate-600 dark:text-slate-300">
             {STEPS[step].caption}
@@ -81,7 +81,7 @@ export function ImportGuideSheet({ onPickFile, onClose }: ImportGuideSheetProps)
           type="button"
           onClick={() => moveStep(-1)}
           disabled={step === 0}
-          className="flex-1 rounded-lg border border-slate-300 py-2.5 text-sm font-semibold text-slate-600 disabled:text-slate-300 dark:border-slate-600 dark:text-slate-300 dark:disabled:text-slate-600"
+          className="flex-1 glass-button glass-press rounded-full py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-200 disabled:opacity-40"
         >
           이전
         </button>
@@ -89,7 +89,7 @@ export function ImportGuideSheet({ onPickFile, onClose }: ImportGuideSheetProps)
           <button
             type="button"
             onClick={onPickFile}
-            className="flex-1 rounded-lg bg-blue-600 py-2.5 text-sm font-semibold text-white"
+            className="flex-1 rounded-full bg-blue-600 py-2.5 text-sm font-semibold text-white"
           >
             파일 선택
           </button>
@@ -97,7 +97,7 @@ export function ImportGuideSheet({ onPickFile, onClose }: ImportGuideSheetProps)
           <button
             type="button"
             onClick={() => moveStep(1)}
-            className="flex-1 rounded-lg bg-blue-600 py-2.5 text-sm font-semibold text-white"
+            className="flex-1 rounded-full bg-blue-600 py-2.5 text-sm font-semibold text-white"
           >
             다음
           </button>

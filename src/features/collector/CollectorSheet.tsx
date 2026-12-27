@@ -43,23 +43,23 @@ export function CollectorSheet({
       <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">수집 상태</h2>
       <dl className="mt-3 space-y-1.5 text-sm">
         <div className="flex justify-between">
-          <dt className="text-slate-500 dark:text-slate-400">상태</dt>
+          <dt className="text-slate-600 dark:text-slate-300">상태</dt>
           <dd
             className={
               isCollecting
-                ? 'font-semibold text-emerald-600 dark:text-emerald-400'
-                : 'font-semibold text-slate-500 dark:text-slate-400'
+                ? 'font-semibold text-emerald-700 dark:text-emerald-300'
+                : 'font-semibold text-slate-600 dark:text-slate-300'
             }
           >
             {isCollecting ? '켜짐 · 1분 간격' : '꺼짐'}
           </dd>
         </div>
         <div className="flex justify-between">
-          <dt className="text-slate-500 dark:text-slate-400">위치 권한</dt>
+          <dt className="text-slate-600 dark:text-slate-300">위치 권한</dt>
           <dd className="text-slate-700 dark:text-slate-300">{permLabel(permStatus)}</dd>
         </div>
         <div className="flex justify-between">
-          <dt className="text-slate-500 dark:text-slate-400">누적 위치</dt>
+          <dt className="text-slate-600 dark:text-slate-300">누적 위치</dt>
           <dd className="text-slate-700 dark:text-slate-300">
             {totalPoints.toLocaleString()} points
           </dd>
@@ -70,27 +70,27 @@ export function CollectorSheet({
           <button
             type="button"
             onClick={onStart}
-            className="w-full rounded-lg bg-blue-600 py-2.5 text-sm font-semibold text-white"
+            className="w-full rounded-full bg-blue-600 py-2.5 text-sm font-semibold text-white"
           >
             수집 시작
           </button>
         ) : confirmStop ? (
           <div>
-            <p className="text-sm text-red-600 dark:text-red-400">
+            <p className="text-sm text-red-700 dark:text-red-300">
               중지하면 다시 켤 때까지 이동이 기록되지 않아요.
             </p>
             <div className="mt-2 flex gap-2">
               <button
                 type="button"
                 onClick={() => setConfirmStop(false)}
-                className="flex-1 rounded-lg border border-slate-300 py-2.5 text-sm font-semibold text-slate-600 dark:border-slate-600 dark:text-slate-300"
+                className="flex-1 glass-button glass-press rounded-full py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-200"
               >
                 계속 수집
               </button>
               <button
                 type="button"
                 onClick={onStop}
-                className="flex-1 rounded-lg bg-red-500 py-2.5 text-sm font-semibold text-white"
+                className="flex-1 rounded-full bg-red-600 py-2.5 text-sm font-semibold text-white"
               >
                 정말 중지
               </button>
@@ -100,7 +100,7 @@ export function CollectorSheet({
           <button
             type="button"
             onClick={() => setConfirmStop(true)}
-            className="w-full rounded-lg border border-red-200 py-2.5 text-sm font-semibold text-red-600 dark:border-red-900 dark:text-red-400"
+            className="w-full glass-button glass-press rounded-full py-2.5 text-sm font-semibold text-red-700 dark:text-red-300"
           >
             수집 중지
           </button>

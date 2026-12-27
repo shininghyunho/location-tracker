@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { getLabelVisitCounts, getStaysByLabel } from '../../db/stays';
+import { ChevronLeft } from '../../components/icons';
 import { fmtDateWithDay, fmtDuration, todayStr } from '../../lib/date';
 import { computePlaceSummary } from './placeSummary';
 import { getSearchHistory, pushSearchHistory, removeSearchHistory } from './searchHistory';
@@ -53,23 +54,23 @@ export function SearchPanel({ onClose, onPickDate, initialQuery }: SearchPanelPr
   const summary = useMemo(() => computePlaceSummary(visits, todayStr()), [visits]);
 
   return (
-    <div className="fixed inset-0 z-[1100] flex flex-col bg-slate-50 p-4 dark:bg-slate-950">
-      <header className="flex items-center gap-2 pb-3 pt-6">
+    <div className="fixed inset-0 z-[1100] glass-page flex flex-col p-4">
+      <header className="flex items-center gap-3 pb-3 pt-6">
         <button
           type="button"
           onClick={onClose}
           aria-label="뒤로"
-          className="rounded-md px-2 py-1 text-xl text-slate-600 dark:text-slate-300"
+          className="glass glass-press flex h-10 w-10 items-center justify-center rounded-full text-slate-900 dark:text-slate-100"
         >
-          ←
+          <ChevronLeft />
         </button>
         <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">장소 검색</h2>
       </header>
 
-      <div className="flex items-center gap-2 rounded-lg bg-white px-3 py-2 shadow-sm dark:bg-slate-900">
+      <div className="flex items-center gap-2 rounded-full px-4 py-3 glass">
         <svg
           viewBox="0 0 16 16"
-          className="h-4 w-4 shrink-0 text-slate-400 dark:text-slate-500"
+          className="h-4 w-4 shrink-0 text-slate-600 dark:text-slate-400"
           fill="none"
           stroke="currentColor"
           strokeWidth="1.8"
@@ -82,7 +83,7 @@ export function SearchPanel({ onClose, onPickDate, initialQuery }: SearchPanelPr
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="장소 이름으로 검색"
-          className="w-full bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400 dark:text-slate-100 dark:placeholder:text-slate-500"
+          className="w-full bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-600 dark:text-slate-100 dark:placeholder:text-slate-300"
         />
       </div>
 
@@ -90,7 +91,7 @@ export function SearchPanel({ onClose, onPickDate, initialQuery }: SearchPanelPr
         {selected === null ? (
           <>
             {q === '' && recent.length > 0 && (
-              <section className="rounded-lg bg-white py-1 shadow-sm dark:bg-slate-900">
+              <section className="glass-card rounded-[22px] py-2">
                 <h3 className="px-4 pb-1 pt-2 text-sm font-bold text-slate-900 dark:text-slate-100">
                   최근 검색
                 </h3>
@@ -107,7 +108,7 @@ export function SearchPanel({ onClose, onPickDate, initialQuery }: SearchPanelPr
                       type="button"
                       onClick={() => setHistory(removeSearchHistory(l))}
                       aria-label={`${l} 검색 기록 삭제`}
-                      className="px-4 py-2.5 text-sm text-slate-400 dark:text-slate-500"
+                      className="px-4 py-2.5 text-sm text-slate-600 dark:text-slate-400"
                     >
                       ✕
                     </button>
@@ -115,7 +116,7 @@ export function SearchPanel({ onClose, onPickDate, initialQuery }: SearchPanelPr
                 ))}
               </section>
             )}
-            <section className="rounded-lg bg-white py-1 shadow-sm dark:bg-slate-900">
+            <section className="glass-card rounded-[22px] py-2">
               {q === '' && (
                 <h3 className="px-4 pb-1 pt-2 text-sm font-bold text-slate-900 dark:text-slate-100">
                   최다 방문
@@ -131,13 +132,13 @@ export function SearchPanel({ onClose, onPickDate, initialQuery }: SearchPanelPr
                   <span className="min-w-0 truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
                     {p.label}
                   </span>
-                  <span className="shrink-0 text-xs tabular-nums text-slate-400 dark:text-slate-500">
+                  <span className="shrink-0 text-xs tabular-nums text-slate-600 dark:text-slate-400">
                     {p.visits.toLocaleString()}회
                   </span>
                 </button>
               ))}
               {matches.length === 0 && (
-                <p className="p-4 text-center text-sm text-slate-400 dark:text-slate-500">
+                <p className="p-4 text-center text-sm text-slate-600 dark:text-slate-400">
                   일치하는 장소가 없습니다
                 </p>
               )}
@@ -145,30 +146,30 @@ export function SearchPanel({ onClose, onPickDate, initialQuery }: SearchPanelPr
           </>
         ) : (
           <>
-            <section className="rounded-lg bg-white p-3 shadow-sm dark:bg-slate-900">
+            <section className="glass-card rounded-[22px] p-4">
               <div className="flex items-center gap-2">
                 <span className="text-base font-bold text-slate-900 dark:text-slate-100">
                   {selected}
                 </span>
-                <span className="rounded bg-blue-50 px-1.5 py-0.5 text-[10px] font-semibold text-blue-600 dark:bg-blue-950 dark:text-blue-300">
+                <span className="rounded-full bg-blue-600/10 px-2 py-0.5 text-[10px] font-semibold text-blue-700 dark:bg-blue-400/20 dark:text-blue-200">
                   라벨
                 </span>
               </div>
-              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+              <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
                 방문 {summary.visitCount.toLocaleString()}회 · 총 {fmtTotal(summary.totalMs)}
                 {summary.lastVisitDaysAgo !== null &&
                   ` · 마지막 방문 ${fmtDaysAgo(summary.lastVisitDaysAgo)}`}
               </p>
             </section>
 
-            <section className="rounded-lg bg-white p-3 shadow-sm dark:bg-slate-900">
+            <section className="glass-card rounded-[22px] p-4">
               <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">최근 방문</h3>
-              <p className="pb-1 pt-0.5 text-xs text-slate-400 dark:text-slate-500">
+              <p className="pb-1 pt-0.5 text-xs text-slate-600 dark:text-slate-400">
                 날짜를 누르면 그 날 타임라인으로 이동해요
               </p>
               <ul>
                 {visits.map((v) => (
-                  <li key={v.id} className="border-t border-slate-100 first:border-t-0 dark:border-slate-800">
+                  <li key={v.id} className="border-t border-slate-900/10 first:border-t-0 dark:border-white/10">
                     <button
                       type="button"
                       onClick={() => onPickDate(v.start_ts.slice(0, 10))}
@@ -177,7 +178,7 @@ export function SearchPanel({ onClose, onPickDate, initialQuery }: SearchPanelPr
                       <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                         {fmtDateWithDay(v.start_ts.slice(0, 10))}
                       </span>
-                      <span className="text-xs tabular-nums text-slate-500 dark:text-slate-400">
+                      <span className="text-xs tabular-nums text-slate-600 dark:text-slate-300">
                         {v.start_ts.slice(11, 16)} – {v.end_ts.slice(11, 16)} ·{' '}
                         {fmtDuration(Date.parse(v.end_ts) - Date.parse(v.start_ts))}
                       </span>
