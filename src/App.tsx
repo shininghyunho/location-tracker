@@ -28,6 +28,8 @@ import { ImportGuideSheet } from './features/import/ImportGuideSheet';
 import { useImportHint } from './features/import/importHint';
 import { AboutSheet } from './features/about/AboutSheet';
 import { ThemeSheet } from './features/theme/ThemeSheet';
+import { UpdateSheet } from './features/update/UpdateSheet';
+import { useUpdateProposal } from './features/update/proposal';
 import { BackupSheet } from './features/backup/BackupSheet';
 import type { ImportProgress } from './features/import/importTimeline';
 import { appLog } from './lib/appLog';
@@ -49,6 +51,7 @@ function App() {
   const { isCollecting, error, permStatus, start, stop } = useCollector(invalidate);
   useAutoCleanup(invalidate);
   const importHint = useImportHint();
+  const { proposal, dismiss: dismissProposal } = useUpdateProposal();
 
   const { data } = useDayTimeline(date);
   const stays = useMemo(() => data?.stays ?? [], [data]);
@@ -141,6 +144,10 @@ function App() {
   const [slideDir, setSlideDir] = useState<SlideDir>(null);
   const cardRefs = useRef(new Map<number, HTMLLIElement>());
 
+  const [importing, setImporting] = useState<ImportProgress | null>(null);
+  // 다른 시트를 보는 중이면 닫은 뒤에 제안한다. 설치하면 앱이 꺼지므로 가져오는 중에도 미룬다
+  const showProposal = proposal !== null && !overlay && !labelTarget && !importing;
+
   // Android 하드웨어 뒤로가기: 열린 오버레이를 위에서부터 닫고, 없으면 종료 대신 백그라운드로
   const closeTopOverlay = () => {
     if (labelTarget) {
@@ -149,6 +156,10 @@ function App() {
     }
     if (overlay) {
       setOverlay(null);
+      return true;
+    }
+    if (showProposal) {
+      dismissProposal();
       return true;
     }
     return false;
@@ -239,7 +250,6 @@ function App() {
     });
     invalidate();
   };
-  const [importing, setImporting] = useState<ImportProgress | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const onImportFile = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -580,6 +590,7 @@ function App() {
           }}
         />
       )}
+      {showProposal && <UpdateSheet proposal={proposal} onClose={dismissProposal} />}
       {labelTarget && <LabelSheet stay={labelTarget} onClose={() => setLabelTarget(null)} />}
     </div>
   );

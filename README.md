@@ -4,7 +4,7 @@
 
 ## 설치 (안드로이드)
 
-1. [최신 릴리스](https://github.com/shininghyunho/location-tracker/releases/latest)에서 `.apk` 파일을 폰으로 내려받는다. → [v0.5.0-beta 직접 다운로드](https://github.com/shininghyunho/location-tracker/releases/download/v0.5.0-beta/location-tracker-v0.5.0-beta.apk)
+1. [최신 릴리스](https://github.com/shininghyunho/location-tracker/releases/latest)에서 `.apk` 파일을 폰으로 내려받는다. → [v0.6.0-beta 직접 다운로드](https://github.com/shininghyunho/location-tracker/releases/download/v0.6.0-beta/location-tracker-v0.6.0-beta.apk)
 2. 받은 파일을 열어 설치한다. 처음이라면 "출처를 알 수 없는 앱 설치"를 허용해야 한다(설정 → 앱 → 이 브라우저/파일앱에 권한 부여).
 
 ## 시작하기
@@ -49,7 +49,7 @@
 - **가져오기**: 구글맵 타임라인 내보내기 파일(안드로이드 설정 → 위치 → 타임라인 → 내보내기)을 불러와 과거 기록을 채울 수 있다. => [구글 타임라인 가져오기 가이드](./docs/01_구글_타임라인_가져오기_가이드.md)
 - **내보내기**: 기록 전체를 JSON 파일로 내보낸다.
 - **저장 용량**: 현재 사용량을 보고 제한(제한 없음·500MB·1GB·5GB)을 고른다. 기본은 제한 없음.
-- **앱 정보**: 앱 설명·버전·저장소 주소.
+- **앱 정보**: 앱 설명·버전·저장소 주소. [업데이트]를 누르면 GitHub의 최신 릴리스를 확인하고, 새 버전이 있으면 내려받아 설치 화면을 연다. 앱을 열 때도 새 버전이 있으면 업데이트를 제안하고, [나중에]를 누르면 그날은 다시 묻지 않는다. 처음 한 번은 이 앱에 "출처를 알 수 없는 앱 설치"를 허용해야 한다.
 
 ## 알아두기
 

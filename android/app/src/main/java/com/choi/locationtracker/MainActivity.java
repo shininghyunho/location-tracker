@@ -26,6 +26,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(LocationBacklogPlugin.class); // super.onCreate가 브릿지를 만들기 전에 등록해야 한다
+        registerPlugin(AppUpdatePlugin.class);
         super.onCreate(savedInstanceState);
         PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
         if (!pm.isIgnoringBatteryOptimizations(getPackageName())) {
