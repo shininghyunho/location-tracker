@@ -2,6 +2,8 @@ import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { Stay } from '../../db/stays';
 import { getStaysByRange } from '../../db/stays';
+import type { CompareRow } from './compareRows';
+import { CompareTable } from './CompareTable';
 import { computeStats } from './computeStats';
 import { computeYearStats } from './computeYearStats';
 import type { YearCompare } from './computeYearStats';
@@ -9,6 +11,7 @@ import { MonthlyDistanceChart } from './MonthlyDistanceChart';
 import { periodRange } from './period';
 import { Heatmap, PlaceList } from './PlaceList';
 import { Card, SUB } from './StatsCard';
+import { SummaryLines } from './SummaryLines';
 import { changePct, fmtMonthDay, yearSummary } from './yearSummary';
 
 // 순위마다 다른 색 — 막대 바로 위에 이름이 있어 색만으로 구분하지 않는다
@@ -28,60 +31,32 @@ const RANK_COLORS = [
 const signed = (n: number, unit: string) =>
   `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n).toLocaleString()}${unit}`;
 
-function CompareTable({ year, compare }: { year: number; compare: YearCompare }) {
-  const pct = (v: { prev: number; cur: number }) => {
+// 하루 평균은 비율로, 방문은 횟수로 변화를 보여줘서 다른 통계의 compareRow와 계산이 다르다
+function compareRows({ distancePerDayM: dist, movesPerDay: moves, places }: YearCompare): CompareRow[] {
+  const change = (v: { prev: number; cur: number }) => {
     const p = changePct(v);
     return p === null ? '-' : signed(p, '%');
   };
-  const { distancePerDayM: dist, movesPerDay: moves } = compare;
-  const rows = [
+  return [
     {
       name: '하루 평균 이동 거리',
-      prev: `${(dist.prev / 1000).toFixed(1)}km`,
-      cur: `${(dist.cur / 1000).toFixed(1)}km`,
-      change: pct(dist),
+      before: `${(dist.prev / 1000).toFixed(1)}km`,
+      after: `${(dist.cur / 1000).toFixed(1)}km`,
+      change: change(dist),
     },
     {
       name: '하루 평균 이동 횟수',
-      prev: `${moves.prev.toFixed(1)}회`,
-      cur: `${moves.cur.toFixed(1)}회`,
-      change: pct(moves),
+      before: `${moves.prev.toFixed(1)}회`,
+      after: `${moves.cur.toFixed(1)}회`,
+      change: change(moves),
     },
-    ...compare.places.map((p) => ({
+    ...places.map((p) => ({
       name: `${p.name} 방문${p.labelCount > 1 ? ` (${p.labelCount}곳 합계)` : ''}`,
-      prev: `${p.prev.toLocaleString()}회`,
-      cur: `${p.cur.toLocaleString()}회`,
+      before: `${p.prev.toLocaleString()}회`,
+      after: `${p.cur.toLocaleString()}회`,
       change: signed(p.cur - p.prev, '회'),
     })),
   ];
-  return (
-    <>
-      <table className="w-full text-right text-[13px] tabular-nums">
-        <thead className={SUB}>
-          <tr>
-            <th />
-            <th className="pb-1.5 font-normal">{year - 1}년</th>
-            <th className="pb-1.5 font-normal">{year}년</th>
-            <th className="pb-1.5 font-normal">변화</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r) => (
-            <tr key={r.name} className="border-t border-slate-900/10 dark:border-white/10">
-              <th className="py-1.5 text-left font-normal">{r.name}</th>
-              <td className="whitespace-nowrap pl-1.5">{r.prev}</td>
-              <td className="whitespace-nowrap pl-1.5">{r.cur}</td>
-              <td className="whitespace-nowrap pl-1.5 font-bold">{r.change}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <p className={`pt-2.5 ${SUB}`}>
-        하루 평균은 기록이 있는 날({year - 1}년 {compare.prevDays}일, {year}년 {compare.curDays}
-        일)로 나눴습니다. 이름을 붙이지 않은 방문은 장소별 횟수에 들어가지 않습니다.
-      </p>
-    </>
-  );
 }
 
 interface YearStatsProps {
@@ -122,15 +97,7 @@ export function YearStats({ stays, year, today }: YearStatsProps) {
     <>
       {summary.length > 0 && (
         <Card title={`${year}년 요약`}>
-          <ul className="flex flex-col gap-2.5">
-            {summary.map((line, i) => (
-              <li key={i}>
-                {line.map((part, j) =>
-                  part.bold ? <b key={j}>{part.text}</b> : <span key={j}>{part.text}</span>,
-                )}
-              </li>
-            ))}
-          </ul>
+          <SummaryLines lines={summary} className="gap-2.5" />
         </Card>
       )}
 
@@ -219,7 +186,17 @@ export function YearStats({ stays, year, today }: YearStatsProps) {
         }
       >
         {stats.compare ? (
-          <CompareTable year={year} compare={stats.compare} />
+          <>
+            <CompareTable
+              heads={[`${year - 1}년`, `${year}년`, '변화']}
+              rows={compareRows(stats.compare)}
+            />
+            <p className={`pt-2.5 ${SUB}`}>
+              하루 평균은 기록이 있는 날({year - 1}년 {stats.compare.prevDays}일, {year}년{' '}
+              {stats.compare.curDays}일)로 나눴습니다. 이름을 붙이지 않은 방문은 장소별 횟수에 들어가지
+              않습니다.
+            </p>
+          </>
         ) : (
           <p className={SUB}>두 해 모두 기록이 30일 이상 있으면 보여줍니다.</p>
         )}

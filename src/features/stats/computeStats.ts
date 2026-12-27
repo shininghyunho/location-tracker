@@ -1,20 +1,18 @@
 import type { Stay } from '../../db/stays';
 import { DEFAULT_STAY_PARAMS } from '../stays/stayParams';
 import { haversineM } from '../../lib/geo';
-import { addDaysStr, dayStartTs } from '../../lib/date';
+import { addDaysStr, dayStartTs, HOUR_MS } from '../../lib/date';
 
 // 라벨이 실제로 이 문구와 같아도 한 묶음으로 보이는 것뿐이라 개인용 MVP에선 허용
 export const UNLABELED = '이름 없는 장소';
 
 // 3시간 초과 간격은 수집 공백(앱 꺼짐)으로 보고 이동에서 제외 — 실사용하며 조정할 설정값(설계 §3)
-export const MOVE_MAX_GAP_MS = 3 * 3_600_000;
+export const MOVE_MAX_GAP_MS = 3 * HOUR_MS;
 
 // 같은 장소를 이보다 짧게 비운 것은 새 방문으로 세지 않는다. 넓은 장소 안에서 움직이면 떠난 적이
 // 없어도 체류가 둘로 저장되는데, 실데이터(2026-12-27)에서 이런 조각의 간격이 대부분 10분 이내였고
 // 10분 이내 간격 18건 중 400m 넘게 벗어난 경우는 없었다
 export const REVISIT_MIN_GAP_MS = 10 * 60_000;
-
-const HOUR_MS = 3_600_000;
 
 export interface PlaceStat {
   key: string;

@@ -1,17 +1,20 @@
 import { useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { SelectionMarker } from '../../components/SelectionMarker';
-import { toDate } from '../../lib/date';
+import { dayNo, toDate, WEEKDAYS_FROM_SUN } from '../../lib/date';
 import { buildMonthGrid } from '../calendar/monthGrid';
-import type { DayHistory } from './computeDayStats';
+import { compareRow, fmtTenth, tenth, tenthRow } from './compareRows';
+import type { CompareRow } from './compareRows';
+import { CompareTable } from './CompareTable';
 import { computeMonthStats } from './computeMonthStats';
 import type { MonthCompare, MonthDay, MonthStatsResult } from './computeMonthStats';
 import { UNLABELED } from './computeStats';
+import type { DayHistory } from './dayHistory';
 import { Card, SUB } from './StatsCard';
+import { pct, TRACK } from './statsFormat';
+import { SummaryCard } from './SummaryLines';
 import { fmtMonthDay } from './yearSummary';
 
-const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
-const TRACK = 'bg-slate-900/[0.07] dark:bg-white/10';
 const LIST = 'divide-y divide-slate-200 dark:divide-slate-700';
 const ITEM = 'py-2 first:pt-0 last:pb-0';
 const ROW = 'flex items-baseline justify-between gap-2';
@@ -27,8 +30,7 @@ const SLEEP_COLORS = [
 ];
 const ETC_COLOR = 'bg-slate-400 text-slate-900';
 
-const fmtDay = (date: string) => `${fmtMonthDay(date)} (${WEEKDAYS[toDate(date).getDay()]})`;
-const dayNo = (date: string) => Number(date.slice(8, 10));
+const fmtDay = (date: string) => `${fmtMonthDay(date)} (${WEEKDAYS_FROM_SUN[toDate(date).getDay()]})`;
 const fmtGap = (days: number) => `${Number(days.toFixed(1))}일`;
 
 function dayDetail(d: MonthDay): string {
@@ -48,7 +50,7 @@ function SleepCalendar({ stats, month }: { stats: MonthStatsResult; month: strin
   return (
     <>
       <div className="relative grid grid-cols-7 gap-[3px] text-center">
-        {WEEKDAYS.map((w) => (
+        {WEEKDAYS_FROM_SUN.map((w) => (
           <span key={w} className="text-[10px] text-slate-600 dark:text-slate-300">
             {w}
           </span>
@@ -99,70 +101,28 @@ function SleepCalendar({ stats, month }: { stats: MonthStatsResult; month: strin
   );
 }
 
-interface CompareRow {
-  name: string;
-  prev: number;
-  cur: number;
-  format: (v: number) => string;
-  diffFormat?: (v: number) => string; // 변화 칸의 단위가 다를 때만
-}
-
-function CompareTable({ compare }: { compare: MonthCompare }) {
-  const { cur, prev, places } = compare;
-  // 표시 단위로 먼저 반올림해야 두 값의 차이와 변화 칸이 어긋나지 않는다
-  const tenth = (v: number) => Math.round(v * 10);
-  const fmt = (unit: string) => (v: number) => `${(v / 10).toFixed(1)}${unit}`;
-  const rows: CompareRow[] = [
-    {
-      name: '하루 이동 거리',
-      prev: tenth(prev.distanceM / 1000),
-      cur: tenth(cur.distanceM / 1000),
-      format: fmt('km'),
-    },
-    { name: '하루 이동 횟수', prev: tenth(prev.moves), cur: tenth(cur.moves), format: fmt('회') },
-    { name: '하루 들른 곳', prev: tenth(prev.places), cur: tenth(cur.places), format: fmt('곳') },
-    {
-      name: '외출한 날 비율',
-      prev: Math.round(prev.outRatio * 100),
-      cur: Math.round(cur.outRatio * 100),
-      format: (v: number) => `${v}%`,
-      diffFormat: (v: number) => `${v}%p`,
-    },
-    ...places.map((p) => ({
-      name: p.key,
-      prev: tenth(p.prev),
-      cur: tenth(p.cur),
-      format: (v: number) => `주 ${(v / 10).toFixed(1)}일`,
-      diffFormat: fmt('일'),
-    })),
+function compareRows({ cur, prev, places }: MonthCompare): CompareRow[] {
+  return [
+    tenthRow('하루 이동 거리', prev.distanceM / 1000, cur.distanceM / 1000, 'km'),
+    tenthRow('하루 이동 횟수', prev.moves, cur.moves, '회'),
+    tenthRow('하루 들른 곳', prev.places, cur.places, '곳'),
+    compareRow(
+      '외출한 날 비율',
+      Math.round(prev.outRatio * 100),
+      Math.round(cur.outRatio * 100),
+      (v) => `${v}%`,
+      (v) => `${v}%p`,
+    ),
+    ...places.map((p) =>
+      compareRow(
+        p.key,
+        tenth(p.prev),
+        tenth(p.cur),
+        (v) => `주 ${fmtTenth('일')(v)}`,
+        fmtTenth('일'),
+      ),
+    ),
   ];
-  return (
-    <table className="w-full text-right text-[13px] tabular-nums">
-      <thead className={SUB}>
-        <tr>
-          <th />
-          <th className="pb-1.5 font-normal">지난달</th>
-          <th className="pb-1.5 font-normal">이 달</th>
-          <th className="pb-1.5 font-normal">변화</th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map(({ name, prev: a, cur: b, format, diffFormat }) => {
-          const fmtDiff = diffFormat ?? format;
-          return (
-            <tr key={name} className="border-t border-slate-900/10 dark:border-white/10">
-              <th className="py-1.5 text-left font-normal">{name}</th>
-              <td className="whitespace-nowrap pl-1.5">{format(a)}</td>
-              <td className="whitespace-nowrap pl-1.5">{format(b)}</td>
-              <td className="whitespace-nowrap pl-1.5 font-bold">
-                {a === b ? '같음' : `${b > a ? '+' : '−'}${fmtDiff(Math.abs(b - a))}`}
-              </td>
-            </tr>
-          );
-        })}
-      </tbody>
-    </table>
-  );
 }
 
 interface MonthStatsProps {
@@ -184,17 +144,7 @@ export function MonthStats({ history, month, today, places }: MonthStatsProps) {
 
   return (
     <>
-      <section className="glass-card break-keep rounded-[22px] p-4 text-sm text-slate-900 dark:text-slate-100">
-        <h3 className="pb-2 text-xl font-bold">{stats.type}</h3>
-        <ul className="flex flex-col gap-2">
-          {stats.summary.map((line, i) => (
-            <li key={i}>
-              {line.map((part, j) =>
-                part.bold ? <b key={j}>{part.text}</b> : <span key={j}>{part.text}</span>,
-              )}
-            </li>
-          ))}
-        </ul>
+      <SummaryCard type={stats.type} lines={stats.summary}>
         {isCurrent && (
           <p className={`pt-2.5 ${SUB}`}>
             {fmtMonthDay(today)}까지의 기록입니다. 달이 끝나면 달라질 수 있습니다.
@@ -205,7 +155,7 @@ export function MonthStats({ history, month, today, places }: MonthStatsProps) {
             {stats.elapsedDays}일 중 {stats.recordedDays}일만 기록되어 있습니다.
           </p>
         )}
-      </section>
+      </SummaryCard>
 
       {places}
 
@@ -250,7 +200,7 @@ export function MonthStats({ history, month, today, places }: MonthStatsProps) {
               <div className={`mt-2 h-2 rounded-r ${TRACK}`}>
                 <div
                   className="h-2 rounded-r bg-blue-600"
-                  style={{ width: `${(r.count / routes[0].count) * 100}%` }}
+                  style={{ width: pct(r.count, routes[0].count) }}
                 />
               </div>
             </li>
@@ -355,7 +305,7 @@ export function MonthStats({ history, month, today, places }: MonthStatsProps) {
         }
       >
         {compare ? (
-          <CompareTable compare={compare} />
+          <CompareTable heads={['지난달', '이 달', '변화']} rows={compareRows(compare)} />
         ) : (
           <p className={SUB}>두 달 모두 기록이 10일 이상 있으면 보여줍니다.</p>
         )}

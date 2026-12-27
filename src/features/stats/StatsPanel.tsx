@@ -13,7 +13,7 @@ import { addDaysStr, dayStartTs, todayStr } from '../../lib/date';
 import { slideClass } from '../../lib/slide';
 import type { SlideDir } from '../../lib/slide';
 import { computeStats, UNLABELED } from './computeStats';
-import { buildDayHistory } from './computeDayStats';
+import { buildDayHistory } from './dayHistory';
 import { DayStats } from './DayStats';
 import { MonthStats } from './MonthStats';
 import { Heatmap, PlaceList } from './PlaceList';

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { ChevronDown } from '../../components/icons';
-import { fmtDuration } from '../../lib/date';
+import { fmtDuration, WEEKDAYS_FROM_MON } from '../../lib/date';
 import { UNLABELED } from './computeStats';
 import type { PlaceStat } from './computeStats';
 import { PlaceCalendar } from './PlaceCalendar';
@@ -9,16 +9,14 @@ import { finishTapHint, shouldShowTapHint } from './placeTapHint';
 import { Card, SUB } from './StatsCard';
 import { TapHint } from './TapHint';
 
-const WEEKDAYS = ['월', '화', '수', '목', '금', '토', '일'];
-
 // 요일별 시간대 표 — 주·월·연에서 장소를 펼치면 나온다
 export function Heatmap({ grid }: { grid: number[][] }) {
   const maxCell = Math.max(1, ...grid.flat());
   return (
     <div className="mt-2 flex flex-col gap-0.5">
       {grid.map((row, w) => (
-        <div key={WEEKDAYS[w]} className="flex items-center gap-0.5">
-          <span className="w-4 text-[10px] text-slate-600 dark:text-slate-400">{WEEKDAYS[w]}</span>
+        <div key={WEEKDAYS_FROM_MON[w]} className="flex items-center gap-0.5">
+          <span className="w-4 text-[10px] text-slate-600 dark:text-slate-400">{WEEKDAYS_FROM_MON[w]}</span>
           {row.map((ms, h) => (
             <div
               key={h}
