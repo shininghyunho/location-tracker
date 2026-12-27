@@ -5,6 +5,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { footprintRadius } from './computeFootprints';
 import type { Footprint } from './computeFootprints';
+import { SelectionMarker } from '../../components/SelectionMarker';
 
 interface LatLng {
   lat: number;
@@ -248,13 +249,15 @@ export function MapView({
       <div ref={containerRef} className="h-64 w-full rounded-[28px]" />
       {/* left-[60px]: leaflet 기본 줌 컨트롤(좌상단, 여백 포함 50px)을 가리지 않는 위치 */}
       <div className="glass absolute left-[60px] top-2.5 z-[1000] flex h-10 gap-0.5 rounded-full p-1">
+        <SelectionMarker className="rounded-full bg-blue-600" />
         {(['day', 'all'] as const).map((m) => (
           <button
             key={m}
             type="button"
+            data-selected={mode === m || undefined}
             onClick={() => onModeChange(m)}
-            className={`rounded-full px-3 text-xs font-semibold ${
-              mode === m ? 'bg-blue-600 text-white' : 'text-slate-900 dark:text-slate-100'
+            className={`relative rounded-full px-3 text-xs font-semibold transition-colors duration-200 motion-reduce:transition-none ${
+              mode === m ? 'text-white' : 'text-slate-900 dark:text-slate-100'
             }`}
           >
             {m === 'day' ? '하루' : '전체'}

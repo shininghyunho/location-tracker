@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Tab } from '../lib/tab';
+import { useSwipe } from '../lib/useSwipe';
+import { SelectionMarker } from './SelectionMarker';
 
 const TABS: { tab: Tab; label: string; icon: ReactNode }[] = [
   {
@@ -39,12 +41,23 @@ interface BottomNavProps {
 // 목록을 가리지 않도록 화면 위에 띄우지 않고 스크롤 칸 아래의 전용 칸에 둔다.
 // overflow-hidden은 막대 그림자가 위쪽 목록으로 번지는 것을 막는다
 export function BottomNav({ current, importHint, onSelect }: BottomNavProps) {
+  // 통계 본문과 같은 방향: 왼쪽으로 쓸면 홈→통계→검색→설정→홈, 오른쪽으로 쓸면 반대로 돈다
+  const turn = (delta: number) => {
+    const i = TABS.findIndex((t) => t.tab === current);
+    onSelect(TABS[(i + delta + TABS.length) % TABS.length].tab);
+  };
+  const swipe = useSwipe(
+    () => turn(1),
+    () => turn(-1),
+  );
   return (
     <nav
+      {...swipe}
       aria-label="주요 화면"
       className="shrink-0 overflow-hidden border-t border-[color:var(--glass-edge)] px-4 pb-6 pt-2"
     >
-      <div className="glass-nav flex h-16 items-center rounded-[32px] p-1">
+      <div className="glass-nav relative flex h-16 items-center rounded-[32px] p-1">
+        <SelectionMarker className="rounded-[28px] bg-blue-700/[0.12] dark:bg-blue-300/[0.18]" />
         {TABS.map(({ tab, label, icon }) => {
           const active = tab === current;
           const hint = tab === 'settings' && importHint;
@@ -53,12 +66,11 @@ export function BottomNav({ current, importHint, onSelect }: BottomNavProps) {
               key={tab}
               type="button"
               aria-label={hint ? `${label} (가져오기 안내 있음)` : undefined}
+              data-selected={active || undefined}
               aria-current={active ? 'page' : undefined}
               onClick={() => onSelect(tab)}
-              className={`flex h-14 flex-1 flex-col items-center justify-center gap-[3px] rounded-[28px] ${
-                active
-                  ? 'bg-blue-700/[0.12] text-blue-700 dark:bg-blue-300/[0.18] dark:text-blue-300'
-                  : 'text-slate-600 dark:text-slate-300'
+              className={`relative flex h-14 flex-1 flex-col items-center justify-center gap-[3px] rounded-[28px] transition-colors duration-200 motion-reduce:transition-none ${
+                active ? 'text-blue-700 dark:text-blue-300' : 'text-slate-600 dark:text-slate-300'
               }`}
             >
               <span className="relative">

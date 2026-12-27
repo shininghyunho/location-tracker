@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { SelectionMarker } from '../../components/SelectionMarker';
 
 const WIDTH = 312;
 const LEFT = 32;
@@ -63,64 +64,66 @@ export function MonthlyDistanceChart({ year, monthlyM, prevMonthlyM }: Props) {
           {year}년{valueText(cur[selected ?? 0])}
         </span>
       </div>
-      <svg viewBox={`0 0 ${WIDTH} 160`} className="block w-full" aria-label="월별 이동 거리">
-        {ticks.map((t) => (
-          <g key={t}>
-            <line
-              x1={LEFT}
-              x2={WIDTH}
-              y1={y(t)}
-              y2={y(t)}
-              className="stroke-slate-900/10 dark:stroke-white/10"
-            />
-            <text
-              x={LEFT - 5}
-              y={y(t) + 3}
-              textAnchor="end"
-              className="fill-slate-600 text-[10px] dark:fill-slate-300"
-            >
-              {t.toLocaleString()}
-            </text>
-          </g>
-        ))}
-        {cur.map((v, i) => {
-          const x = LEFT + i * slot;
-          const center = x + slot / 2;
-          return (
-            <g key={i} onClick={() => setSelected(selected === i ? null : i)}>
-              <rect
-                x={x}
-                y={0}
-                width={slot}
-                height={160}
-                className={
-                  selected === i ? 'fill-slate-900/5 dark:fill-white/10' : 'fill-transparent'
-                }
+      <div className="relative">
+        <SelectionMarker className="bg-slate-900/5 dark:bg-white/10" />
+        <svg viewBox={`0 0 ${WIDTH} 160`} className="relative block w-full" aria-label="월별 이동 거리">
+          {ticks.map((t) => (
+            <g key={t}>
+              <line
+                x1={LEFT}
+                x2={WIDTH}
+                y1={y(t)}
+                y2={y(t)}
+                className="stroke-slate-900/10 dark:stroke-white/10"
               />
-              {prev && bar(center - BAR_W - 1, prev[i], 'fill-slate-400 dark:fill-slate-500')}
-              {bar(prev ? center + 1 : center - BAR_W / 2, v, 'fill-blue-600 dark:fill-blue-500')}
               <text
-                x={center}
-                y={BASE + 14}
-                textAnchor="middle"
+                x={LEFT - 5}
+                y={y(t) + 3}
+                textAnchor="end"
                 className="fill-slate-600 text-[10px] dark:fill-slate-300"
               >
-                {i + 1}
+                {t.toLocaleString()}
               </text>
             </g>
-          );
-        })}
-        {cur[maxIdx] > 0 && (
-          <text
-            x={Math.min(WIDTH, LEFT + maxIdx * slot + slot / 2 + 16)}
-            y={y(cur[maxIdx]) - 5}
-            textAnchor="end"
-            className="pointer-events-none fill-slate-900 text-[10px] font-bold dark:fill-slate-100"
-          >
-            {cur[maxIdx].toLocaleString()}
-          </text>
-        )}
-      </svg>
+          ))}
+          {cur.map((v, i) => {
+            const x = LEFT + i * slot;
+            const center = x + slot / 2;
+            return (
+              <g key={i} onClick={() => setSelected(selected === i ? null : i)}>
+                <rect
+                  x={x}
+                  y={0}
+                  width={slot}
+                  height={160}
+                  data-selected={selected === i || undefined}
+                  className="fill-transparent"
+                />
+                {prev && bar(center - BAR_W - 1, prev[i], 'fill-slate-400 dark:fill-slate-500')}
+                {bar(prev ? center + 1 : center - BAR_W / 2, v, 'fill-blue-600 dark:fill-blue-500')}
+                <text
+                  x={center}
+                  y={BASE + 14}
+                  textAnchor="middle"
+                  className="fill-slate-600 text-[10px] dark:fill-slate-300"
+                >
+                  {i + 1}
+                </text>
+              </g>
+            );
+          })}
+          {cur[maxIdx] > 0 && (
+            <text
+              x={Math.min(WIDTH, LEFT + maxIdx * slot + slot / 2 + 16)}
+              y={y(cur[maxIdx]) - 5}
+              textAnchor="end"
+              className="pointer-events-none fill-slate-900 text-[10px] font-bold dark:fill-slate-100"
+            >
+              {cur[maxIdx].toLocaleString()}
+            </text>
+          )}
+        </svg>
+      </div>
       <details className="pt-2 text-xs text-slate-600 dark:text-slate-300">
         <summary>표로 보기</summary>
         <table className="mt-2 w-full text-right tabular-nums text-slate-900 dark:text-slate-100">

@@ -44,7 +44,40 @@
   --glass-fill: rgba(255, 255, 255, 0.09);
 }
 
+/* 선택 표시가 옮겨 가는 시간과 속도 곡선 — 끝에서 살짝 지나쳤다가 붙는다 */
+:root {
+  --selection-move: 380ms cubic-bezier(0.45, 0, 0.2, 1.15);
+}
+
 @layer components {
+  .selection-marker {
+    position: absolute;
+    left: 0;
+    top: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      transform var(--selection-move),
+      width var(--selection-move),
+      height var(--selection-move),
+      opacity 160ms ease;
+  }
+  /* 선택하면 펼쳐지는 칸 — 선택 표시와 같은 시간과 곡선으로 높이가 바뀐다 */
+  .selection-fold {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows var(--selection-move);
+  }
+  .selection-fold[data-open] {
+    grid-template-rows: 1fr;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .selection-marker,
+    .selection-fold {
+      transition: none;
+    }
+  }
+
   /* 유리 뒤로 비칠 배경. background-attachment: fixed는 모바일에서 스크롤이 끊겨 고정 레이어로 대신한다 */
   .glass-page {
     isolation: isolate;

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
+import { SelectionMarker } from '../../components/SelectionMarker';
 import { fmtDuration } from '../../lib/date';
 import type { DayHistory } from './computeDayStats';
 import { computeWeekStats, WEEKDAYS } from './computeWeekStats';
@@ -54,18 +55,17 @@ function WeekTimeline({ days, topPlaces, colorOf, etcColor }: { days: WeekDay[] 
   ];
   return (
     <>
-      <div className="flex flex-col gap-1">
+      <div className="relative flex flex-col gap-1">
         {days.map((d, i) => (
           <button
             key={d.date}
             type="button"
             disabled={d.isFuture}
             aria-label={`${WEEKDAYS[i]}요일`}
+            data-selected={selected === i || undefined}
             aria-pressed={selected === i}
             onClick={() => setSelected(selected === i ? null : i)}
-            className={`flex items-center gap-1.5 rounded text-xs disabled:opacity-40 ${
-              selected === i ? 'outline outline-2 outline-slate-900 dark:outline-slate-100' : ''
-            }`}
+            className="flex items-center gap-1.5 rounded text-xs disabled:opacity-40"
           >
             <span className="w-5 shrink-0">{WEEKDAYS[i]}</span>
             <span className={`relative block h-5 flex-1 overflow-hidden rounded ${TRACK}`}>
@@ -81,6 +81,7 @@ function WeekTimeline({ days, topPlaces, colorOf, etcColor }: { days: WeekDay[] 
             </span>
           </button>
         ))}
+        <SelectionMarker className="rounded outline outline-2 outline-slate-900 dark:outline-slate-100" />
       </div>
       <HourAxis hours={[0, 6, 12, 18, 24]} className="pl-[26px]" />
       {selected !== null && (
