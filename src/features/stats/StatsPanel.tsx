@@ -170,7 +170,7 @@ export function StatsPanel({ onClose }: { onClose: () => void }) {
         {/* key로 remount → 기간이 바뀔 때마다 이동 방향의 slide-in이 한 번 재생된다 */}
         <div key={`${unit}-${anchor}`} className={`flex flex-col gap-3 ${slideClass(slideDir)}`}>
           {unit === 'year' ? (
-            <YearStats stays={stays} fromTs={fromTs} toTs={toTs} />
+            <YearStats stays={stays} year={Number(anchor.slice(0, 4))} today={today} />
           ) : (
             <>
               <section className="rounded-lg bg-white p-3 shadow-sm dark:bg-slate-900">
