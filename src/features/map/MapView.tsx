@@ -244,17 +244,17 @@ export function MapView({
 
   return (
     // 페인트 격리 — Android WebView가 leaflet 변환 레이어 탓에 스크롤 밖 영역을 백화시키는 문제 방지
-    <div className="relative [contain:paint] [transform:translateZ(0)]">
-      <div ref={containerRef} className="h-64 w-full rounded-xl" />
-      {/* left-12: leaflet 기본 줌 컨트롤(좌상단, 폭 ~44px)을 가리지 않는 위치 */}
-      <div className="absolute left-12 top-2 z-[1000] flex gap-0.5 rounded-full bg-white p-1 shadow-md dark:bg-slate-800">
+    <div className="glass-map relative [contain:paint] [transform:translateZ(0)]">
+      <div ref={containerRef} className="h-64 w-full rounded-[28px]" />
+      {/* left-[60px]: leaflet 기본 줌 컨트롤(좌상단, 여백 포함 50px)을 가리지 않는 위치 */}
+      <div className="glass absolute left-[60px] top-2.5 z-[1000] flex h-10 gap-0.5 rounded-full p-1">
         {(['day', 'all'] as const).map((m) => (
           <button
             key={m}
             type="button"
             onClick={() => onModeChange(m)}
-            className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${
-              mode === m ? 'bg-blue-600 text-white' : 'text-slate-500 dark:text-slate-400'
+            className={`rounded-full px-3 text-xs font-semibold ${
+              mode === m ? 'bg-blue-600 text-white' : 'text-slate-900 dark:text-slate-100'
             }`}
           >
             {m === 'day' ? '하루' : '전체'}
@@ -266,7 +266,7 @@ export function MapView({
         onClick={onMyLocation}
         disabled={locating}
         aria-label="내 위치"
-        className={`absolute right-2 top-2 z-[1000] rounded-full bg-white p-2.5 text-slate-700 shadow-md disabled:text-slate-300 dark:bg-slate-800 dark:text-slate-200 dark:disabled:text-slate-600 ${
+        className={`glass glass-press absolute right-2.5 top-2.5 z-[1000] rounded-full p-2.5 text-slate-900 disabled:text-slate-400 dark:text-slate-100 dark:disabled:text-slate-500 ${
           locating ? 'animate-pulse' : ''
         }`}
       >

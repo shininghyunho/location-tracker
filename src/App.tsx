@@ -20,6 +20,7 @@ import { StayList } from './features/stays/StayList';
 import { StatsPanel } from './features/stats/StatsPanel';
 import { SearchPanel } from './features/search/SearchPanel';
 import { CalendarSheet } from './features/calendar/CalendarSheet';
+import { ChevronLeft, ChevronRight } from './components/icons';
 import { useSwipe } from './lib/useSwipe';
 import type { SlideDir } from './lib/slide';
 import { importTimeline } from './features/import/importTimeline';
@@ -272,7 +273,7 @@ function App() {
   }, [selected, ongoingSelected, ongoing, snapCoord]);
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-md flex-col gap-3 bg-slate-50 p-4 dark:bg-slate-950">
+    <div className="mx-auto flex min-h-screen max-w-md flex-col gap-3 p-4 text-slate-900 glass-page dark:text-slate-100">
       <header className="flex items-center justify-between pt-6">
         <h1>
           <button
@@ -283,15 +284,15 @@ function App() {
             위치트래커
           </button>
         </h1>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
           {/* 상태 표시만 — 시작/중지 행동은 시트 안(CollectorSheet)으로. 꺼짐은 amber로 시선 유도 */}
           <button
             type="button"
             onClick={() => setOverlay('collector')}
-            className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${
+            className={`glass glass-press h-10 whitespace-nowrap rounded-full px-3 text-xs font-semibold ${
               isCollecting
-                ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
-                : 'border-amber-300 bg-amber-50 text-amber-700 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-300'
+                ? 'text-emerald-800 dark:text-emerald-300'
+                : 'text-amber-800 dark:text-amber-300'
             }`}
           >
             {isCollecting ? '● 수집 중' : '○ 수집 꺼짐'}
@@ -303,7 +304,7 @@ function App() {
               setSearchLabel(null);
               setOverlay('search');
             }}
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-600 dark:border-slate-600 dark:text-slate-300"
+            className="glass glass-press flex h-10 w-10 items-center justify-center rounded-full"
           >
             <svg
               viewBox="0 0 16 16"
@@ -321,7 +322,7 @@ function App() {
             type="button"
             aria-label="통계"
             onClick={() => setOverlay('stats')}
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-600 dark:border-slate-600 dark:text-slate-300"
+            className="glass glass-press flex h-10 w-10 items-center justify-center rounded-full"
           >
             <svg viewBox="0 0 16 16" className="h-5 w-5" fill="currentColor" aria-hidden="true">
               <rect x="1.5" y="8" width="3" height="6.5" rx="0.75" />
@@ -334,48 +335,52 @@ function App() {
               type="button"
               aria-label="메뉴"
               onClick={() => setOverlay(overlay === 'menu' ? null : 'menu')}
-              className="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-600 dark:border-slate-600 dark:text-slate-300"
+              className="glass glass-press flex h-10 w-10 items-center justify-center rounded-full"
             >
-              ⚙
+              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                <path d="M4 7h9M19 7h1M4 17h1M11 17h9" />
+                <circle cx="16" cy="7" r="2.6" />
+                <circle cx="8" cy="17" r="2.6" />
+              </svg>
             </button>
             {overlay === 'menu' && (
               <>
                 {/* 지도(leaflet z-index ~1000)보다 위 — 바깥 탭으로 닫기 */}
                 <div className="fixed inset-0 z-[1040]" onClick={() => setOverlay(null)} />
-                <div className="absolute right-0 z-[1050] mt-1 w-36 rounded-lg border border-slate-200 bg-white py-1 shadow-lg dark:border-slate-700 dark:bg-slate-800">
+                <div className="absolute right-0 z-[1050] mt-2 w-40 rounded-[22px] p-2 glass-panel">
                   <button
                     type="button"
                     onClick={() => setOverlay('importGuide')}
                     disabled={importing !== null}
-                    className="block w-full px-4 py-2 text-left text-sm text-slate-700 disabled:text-slate-300 dark:text-slate-200 dark:disabled:text-slate-600"
+                    className="glass-press block w-full rounded-[14px] px-3 py-2.5 text-left text-sm disabled:opacity-40"
                   >
                     {importing ? '가져오는 중…' : '가져오기'}
                   </button>
                   <button
                     type="button"
                     onClick={() => setOverlay('backup')}
-                    className="block w-full px-4 py-2 text-left text-sm text-slate-700 dark:text-slate-200"
+                    className="glass-press block w-full rounded-[14px] px-3 py-2.5 text-left text-sm"
                   >
                     내보내기
                   </button>
                   <button
                     type="button"
                     onClick={() => setOverlay('storage')}
-                    className="block w-full px-4 py-2 text-left text-sm text-slate-700 dark:text-slate-200"
+                    className="glass-press block w-full rounded-[14px] px-3 py-2.5 text-left text-sm"
                   >
                     저장 용량
                   </button>
                   <button
                     type="button"
                     onClick={() => setOverlay('theme')}
-                    className="block w-full px-4 py-2 text-left text-sm text-slate-700 dark:text-slate-200"
+                    className="glass-press block w-full rounded-[14px] px-3 py-2.5 text-left text-sm"
                   >
                     테마
                   </button>
                   <button
                     type="button"
                     onClick={() => setOverlay('about')}
-                    className="block w-full px-4 py-2 text-left text-sm text-slate-700 dark:text-slate-200"
+                    className="glass-press block w-full rounded-[14px] px-3 py-2.5 text-left text-sm"
                   >
                     앱 정보
                   </button>
@@ -387,7 +392,7 @@ function App() {
       </header>
 
       {error && (
-        <p className="rounded-lg bg-red-100 p-3 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+        <p className="rounded-[18px] bg-red-100 p-3 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
           {error}
         </p>
       )}
@@ -397,7 +402,7 @@ function App() {
         (permStatus === AuthorizationStatus.WhenInUse ||
           permStatus === AuthorizationStatus.Denied ||
           permStatus === AuthorizationStatus.Restricted) && (
-          <div className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800 dark:bg-amber-950 dark:text-amber-200">
+          <div className="rounded-[18px] bg-amber-50 p-3 text-sm text-amber-800 dark:bg-amber-950 dark:text-amber-200">
             <p>
               {permStatus === AuthorizationStatus.WhenInUse
                 ? '‘앱 사용 중에만 허용’ 상태예요. 앱이 꺼지면 기록이 끊깁니다.'
@@ -406,7 +411,7 @@ function App() {
             <button
               type="button"
               onClick={() => void start()}
-              className="mt-2 rounded-md bg-amber-500 px-3 py-1.5 text-xs font-semibold text-white"
+              className="mt-2 rounded-full bg-amber-500 px-3 py-1.5 text-xs font-semibold text-white"
             >
               권한 다시 요청
             </button>
@@ -417,7 +422,7 @@ function App() {
         )}
 
       {importing && (
-        <p className="rounded-lg bg-blue-100 p-3 text-sm text-blue-700 dark:bg-blue-950 dark:text-blue-300">
+        <p className="rounded-[18px] bg-blue-100 p-3 text-sm text-blue-700 dark:bg-blue-950 dark:text-blue-300">
           가져오는 중…{' '}
           {importing.total > 0 && `${Math.round((importing.done / importing.total) * 100)}%`}
         </p>
@@ -425,30 +430,32 @@ function App() {
 
       <div
         {...swipeDate}
-        className="flex items-center justify-between rounded-lg bg-white p-2 shadow-sm dark:bg-slate-900"
+        className="flex items-center justify-between rounded-full glass"
       >
         <button
           type="button"
           onClick={() => changeDate(addDaysStr(date, -1))}
-          className="px-4 py-1 text-lg text-slate-600 dark:text-slate-300"
+          aria-label="전날"
+          className="px-4 py-3"
         >
-          ◀
+          <ChevronLeft />
         </button>
         <button
           type="button"
           onClick={() => setOverlay('calendar')}
-          className="text-sm font-semibold text-slate-900 dark:text-slate-100"
+          className="grow self-stretch text-sm font-semibold"
         >
           {fmtDateWithDay(date)}
-          {date === today && <span className="ml-1 text-blue-600 dark:text-blue-400">(오늘)</span>}
+          {date === today && <span className="ml-1 text-blue-700 dark:text-blue-300">(오늘)</span>}
         </button>
         <button
           type="button"
           onClick={() => changeDate(addDaysStr(date, 1))}
           disabled={date >= today}
-          className="px-4 py-1 text-lg text-slate-600 disabled:text-slate-300 dark:text-slate-300 dark:disabled:text-slate-600"
+          aria-label="다음날"
+          className="px-4 py-3 disabled:opacity-35"
         >
-          ▶
+          <ChevronRight />
         </button>
       </div>
 

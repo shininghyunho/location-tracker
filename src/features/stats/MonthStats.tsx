@@ -9,7 +9,7 @@ import { Card, SUB } from './StatsCard';
 import { fmtMonthDay } from './yearSummary';
 
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
-const TRACK = 'bg-slate-100 dark:bg-slate-800';
+const TRACK = 'bg-slate-900/[0.07] dark:bg-white/10';
 const LIST = 'divide-y divide-slate-200 dark:divide-slate-700';
 const ITEM = 'py-2 first:pt-0 last:pb-0';
 const ROW = 'flex items-baseline justify-between gap-2';
@@ -47,15 +47,15 @@ function SleepCalendar({ stats, month }: { stats: MonthStatsResult; month: strin
     <>
       <div className="grid grid-cols-7 gap-[3px] text-center">
         {WEEKDAYS.map((w) => (
-          <span key={w} className="text-[10px] text-slate-500 dark:text-slate-400">
+          <span key={w} className="text-[10px] text-slate-600 dark:text-slate-300">
             {w}
           </span>
         ))}
         {buildMonthGrid(month).cells.map((date, i) => {
           const day = date === null ? undefined : byDate.get(date);
           if (!day) return <span key={`b${i}`} />;
-          let look = `${NO_RECORD} text-slate-500 dark:text-slate-400`;
-          if (day.isFuture) look = 'text-slate-300 dark:text-slate-600';
+          let look = `${NO_RECORD} text-slate-600 dark:text-slate-300`;
+          if (day.isFuture) look = 'text-slate-400 dark:text-slate-500';
           else if (day.sleep !== null) look = colorOf(day.sleep);
           return (
             <button
@@ -150,7 +150,7 @@ function CompareTable({ compare }: { compare: MonthCompare }) {
         {rows.map(({ name, prev: a, cur: b, format, diffFormat }) => {
           const fmtDiff = diffFormat ?? format;
           return (
-            <tr key={name} className="border-t border-slate-200 dark:border-slate-700">
+            <tr key={name} className="border-t border-slate-900/10 dark:border-white/10">
               <th className="py-1.5 text-left font-normal">{name}</th>
               <td className="whitespace-nowrap pl-1.5">{format(a)}</td>
               <td className="whitespace-nowrap pl-1.5">{format(b)}</td>
@@ -183,7 +183,7 @@ export function MonthStats({ history, month, today }: MonthStatsProps) {
 
   return (
     <>
-      <section className="break-keep rounded-lg bg-white p-3 text-sm text-slate-900 shadow-sm dark:bg-slate-900 dark:text-slate-100">
+      <section className="glass-card break-keep rounded-[22px] p-4 text-sm text-slate-900 dark:text-slate-100">
         <h3 className="pb-2 text-xl font-bold">{stats.type}</h3>
         <ul className="flex flex-col gap-2">
           {stats.summary.map((line, i) => (

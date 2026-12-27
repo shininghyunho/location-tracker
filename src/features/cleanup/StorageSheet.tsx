@@ -42,18 +42,18 @@ export function StorageSheet({ onClose }: StorageSheetProps) {
   return (
     <BottomSheet onClose={onClose}>
       <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">저장 용량</h2>
-      <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+      <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
         현재 사용량 {used === undefined ? '확인 중…' : fmtBytes(used)}
       </p>
       <OptionList options={OPTIONS} value={limit} onSelect={(v) => void select(v)} />
-      <p className="mt-2.5 text-xs text-slate-400 dark:text-slate-500">
+      <p className="mt-2.5 text-xs text-slate-600 dark:text-slate-400">
         앱을 열 때 하루 한 번 확인해요. 위치를 지운 날은 지도에 이동 경로가 나오지 않지만, 머문 장소와
         통계는 남아요.
       </p>
       <button
         type="button"
         onClick={onClose}
-        className="mt-5 w-full rounded-lg border border-slate-300 py-2.5 text-sm font-semibold text-slate-600 dark:border-slate-600 dark:text-slate-300"
+        className="mt-5 w-full glass-button glass-press rounded-full py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-200"
       >
         닫기
       </button>

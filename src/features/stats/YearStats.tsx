@@ -67,7 +67,7 @@ function CompareTable({ year, compare }: { year: number; compare: YearCompare })
         </thead>
         <tbody>
           {rows.map((r) => (
-            <tr key={r.name} className="border-t border-slate-200 dark:border-slate-700">
+            <tr key={r.name} className="border-t border-slate-900/10 dark:border-white/10">
               <th className="py-1.5 text-left font-normal">{r.name}</th>
               <td className="whitespace-nowrap pl-1.5">{r.prev}</td>
               <td className="whitespace-nowrap pl-1.5">{r.cur}</td>
@@ -106,7 +106,7 @@ export function YearStats({ stays, year, today }: YearStatsProps) {
   if (!stats) return null;
   if (stays.length === 0) {
     return (
-      <p className="rounded-lg bg-white p-4 text-center text-sm text-slate-400 shadow-sm dark:bg-slate-900 dark:text-slate-500">
+      <p className="glass-card rounded-[22px] p-4 text-center text-sm text-slate-600 dark:text-slate-400">
         이 기간의 체류 기록이 없습니다
       </p>
     );
@@ -147,7 +147,7 @@ export function YearStats({ stays, year, today }: YearStatsProps) {
                   {p.visitCount.toLocaleString()}회
                 </span>
               </div>
-              <div className="mt-1 h-2 rounded-r bg-slate-100 dark:bg-slate-800">
+              <div className="mt-1 h-2 rounded-r bg-slate-900/[0.07] dark:bg-white/10">
                 <div
                   className={`h-2 rounded-r ${RANK_COLORS[i]}`}
                   style={{ width: `${(p.visitCount / topVisits) * 100}%` }}

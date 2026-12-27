@@ -88,7 +88,7 @@ export function StayList({
       )}
 
       {stays.length === 0 && !ongoing && (
-        <li className="p-6 text-center text-sm text-slate-400 dark:text-slate-500">
+        <li className="p-6 text-center text-sm text-slate-600 dark:text-slate-300">
           이 날짜의 체류 기록이 없습니다
         </li>
       )}

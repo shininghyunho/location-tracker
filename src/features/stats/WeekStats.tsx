@@ -7,7 +7,7 @@ import { Card, SUB } from './StatsCard';
 import { fmtMonthDay } from './yearSummary';
 
 const MOVE_COLOR = 'bg-pink-500';
-const TRACK = 'bg-slate-100 dark:bg-slate-800';
+const TRACK = 'bg-slate-900/[0.07] dark:bg-white/10';
 const FIRST_OUT_FROM_H = 4; // 첫 외출은 새벽 4시부터 센다
 
 const pct = (part: number, whole: number) => `${(part / whole) * 100}%`;
@@ -20,7 +20,7 @@ function fmtClock(hour: number): string {
 function HourAxis({ hours, className }: { hours: number[]; className: string }) {
   return (
     <div
-      className={`mt-1 flex justify-between text-[10px] text-slate-400 dark:text-slate-500 ${className}`}
+      className={`mt-1 flex justify-between text-[10px] text-slate-600 dark:text-slate-400 ${className}`}
     >
       {hours.map((h) => (
         <span key={h}>{h}시</span>
@@ -135,7 +135,7 @@ function CompareTable({ heads, rows }: { heads: string[]; rows: CompareRow[] }) 
       </thead>
       <tbody>
         {rows.map(({ name, before, after, format }) => (
-          <tr key={name} className="border-t border-slate-200 dark:border-slate-700">
+          <tr key={name} className="border-t border-slate-900/10 dark:border-white/10">
             <th className="whitespace-nowrap py-1.5 text-left font-normal">{name}</th>
             <td className="whitespace-nowrap pl-1.5">{format(before)}</td>
             <td className="whitespace-nowrap pl-1.5">{format(after)}</td>
@@ -165,7 +165,7 @@ function FirstOuts({ days }: { days: WeekDay[] }) {
         {days.map((d, i) => (
           <li key={d.date} className="flex items-center gap-1.5">
             <span className="w-5 shrink-0">{WEEKDAYS[i]}</span>
-            <div className="relative h-0.5 flex-1 bg-slate-200 dark:bg-slate-700">
+            <div className="relative h-0.5 flex-1 bg-slate-900/15 dark:bg-white/20">
               {d.firstOutH !== null && (
                 <div
                   className="absolute -top-1 -ml-[5px] h-2.5 w-2.5 rounded-full bg-blue-600"
@@ -175,7 +175,7 @@ function FirstOuts({ days }: { days: WeekDay[] }) {
             </div>
             <span
               className={`w-12 shrink-0 whitespace-nowrap text-right tabular-nums ${
-                d.firstOutH === null ? 'text-slate-500 dark:text-slate-400' : 'font-bold'
+                d.firstOutH === null ? 'text-slate-600 dark:text-slate-300' : 'font-bold'
               }`}
             >
               {firstOutText(d)}
@@ -207,11 +207,11 @@ function Habits({ habits }: { habits: WeekStatsResult['habits'] }) {
                 return (
                   <div
                     key={i}
-                    className={`flex-1 ${isThis ? 'font-bold' : 'text-slate-500 dark:text-slate-400'}`}
+                    className={`flex-1 ${isThis ? 'font-bold' : 'text-slate-600 dark:text-slate-300'}`}
                   >
                     {n}일
                     <div
-                      className={`my-0.5 rounded-t-sm ${isThis ? 'bg-blue-600' : 'bg-slate-300 dark:bg-slate-600'}`}
+                      className={`my-0.5 rounded-t-sm ${isThis ? 'bg-blue-600' : 'bg-slate-400 dark:bg-slate-500'}`}
                       style={{ height: n > 0 ? (n / 7) * 36 : 1 }}
                     />
                     {isThis ? '이번 주' : `${h.prevDays.length - i}주 전`}
@@ -243,7 +243,7 @@ export function WeekStats({ history, week, today, ...colors }: WeekStatsProps) {
 
   return (
     <>
-      <section className="break-keep rounded-lg bg-white p-3 text-sm text-slate-900 shadow-sm dark:bg-slate-900 dark:text-slate-100">
+      <section className="glass-card break-keep rounded-[22px] p-4 text-sm text-slate-900 dark:text-slate-100">
         <h3 className="pb-2 text-xl font-bold">{stats.type}</h3>
         <ul className="flex flex-col gap-2">
           {stats.summary.map((line, i) => (

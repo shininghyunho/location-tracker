@@ -21,27 +21,27 @@ export function AboutSheet({ onClose }: AboutSheetProps) {
       <div className="mt-3 space-y-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
         <p>
           <b className="text-slate-900 dark:text-slate-100">위치트래커</b>는 내가 하루 중{' '}
-          <b className="text-blue-600 dark:text-blue-400">어디에 가장 오래 머무는지 기록</b>하고{' '}
-          <b className="text-blue-600 dark:text-blue-400">통계</b>로 보여주는 앱이에요.
+          <b className="text-blue-700 dark:text-blue-300">어디에 가장 오래 머무는지 기록</b>하고{' '}
+          <b className="text-blue-700 dark:text-blue-300">통계</b>로 보여주는 앱이에요.
         </p>
         <p>
           모든 기록은 서버 없이{' '}
-          <b className="text-emerald-600 dark:text-emerald-400">내 폰 안에만 저장</b>돼요. 밖으로
+          <b className="text-emerald-700 dark:text-emerald-300">내 폰 안에만 저장</b>돼요. 밖으로
           나가는 데이터가 하나도 없어서{' '}
-          <b className="text-emerald-600 dark:text-emerald-400">보안 걱정은 안 하셔도 됩니다</b>.
+          <b className="text-emerald-700 dark:text-emerald-300">보안 걱정은 안 하셔도 됩니다</b>.
         </p>
         <p>
-          <b className="text-blue-600 dark:text-blue-400">구글 지도의 타임라인</b> 기록을 가져와서
+          <b className="text-blue-700 dark:text-blue-300">구글 지도의 타임라인</b> 기록을 가져와서
           이어볼 수도 있어요.
         </p>
       </div>
-      <div className="mt-4 border-t border-slate-100 pt-3 text-xs text-slate-400 dark:border-slate-800 dark:text-slate-500">
+      <div className="mt-4 border-t border-slate-900/10 pt-3 text-xs text-slate-600 dark:border-white/10 dark:text-slate-400">
         <p>버전 {version}</p>
         <a
           href="https://github.com/shininghyunho/location-tracker"
           target="_blank"
           rel="noreferrer"
-          className="mt-1 inline-block text-blue-500 underline dark:text-blue-400"
+          className="mt-1 inline-block text-blue-700 underline dark:text-blue-300"
         >
           github.com/shininghyunho/location-tracker
         </a>
@@ -49,7 +49,7 @@ export function AboutSheet({ onClose }: AboutSheetProps) {
       <button
         type="button"
         onClick={onClose}
-        className="mt-5 w-full rounded-lg border border-slate-300 py-2.5 text-sm font-semibold text-slate-600 dark:border-slate-600 dark:text-slate-300"
+        className="mt-5 w-full glass-button glass-press rounded-full py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-200"
       >
         닫기
       </button>
