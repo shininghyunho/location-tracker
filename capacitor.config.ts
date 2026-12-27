@@ -4,6 +4,9 @@ const config: CapacitorConfig = {
   appId: 'com.choi.locationtracker',
   appName: '위치트래커',
   webDir: 'dist',
+  // 기본값(debug)은 디버그 빌드에서 DB 조회 결과(장소 이름·좌표)를 logcat에 그대로 출력한다.
+  // 디버그 APK로 배포하므로 끈다. console 출력(appLog 포함)도 logcat에 나오지 않는다
+  loggingBehavior: 'none',
   android: {
     // background-geolocation 요구사항: 없으면 백그라운드 5분 뒤 위치 갱신이 멈춘다
     // https://github.com/capacitor-community/background-geolocation/issues/89

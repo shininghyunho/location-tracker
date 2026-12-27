@@ -100,8 +100,8 @@ export function useCollector(onPointSaved: () => void) {
           priority: NotificationPriority.Min,
         },
       },
-      // 플러그인 네이티브 로그(서비스 생존·권한·위치 요청 내부)를 SQLite에 남긴다 — 로그 화면에서 공유 가능
-      logger: { logLevel: LogLevel.Verbose, logMaxDays: 3 },
+      // 플러그인은 logcat과 자체 로그 DB에 함께 기록한다. Info 이상 자세한 단계에는 좌표가 들어가므로 경고·오류만 남긴다
+      logger: { logLevel: LogLevel.Warning, logMaxDays: 3 },
     };
     // ready()의 기본 동작(reset: true)은 설정을 기본값으로 되돌린 뒤 다시 적용한다. 그 사이에 위치가
     // 저장되면 기본 보관 기간 1일로 정리가 돌아 백로그가 삭제된다. 저장된 설정을 유지한 채 켜고 덮어쓴다.
