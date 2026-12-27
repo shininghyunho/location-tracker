@@ -5,7 +5,6 @@ import { fmtDateWithDay, fmtDuration, HOUR_MS, todayStr } from '../../lib/date';
 import { computePlaceSummary } from './placeSummary';
 import { getSearchHistory, pushSearchHistory, removeSearchHistory } from './searchHistory';
 
-
 // 연간 하이라이트와 같은 표기 — 총량은 분까지 쓰면 길어 시간으로 반올림
 function fmtTotal(ms: number): string {
   return ms < HOUR_MS ? fmtDuration(ms) : `${Math.round(ms / HOUR_MS).toLocaleString()}시간`;
