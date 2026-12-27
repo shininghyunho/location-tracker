@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { App as CapApp } from '@capacitor/app';
+import { Capacitor } from '@capacitor/core';
 import { BottomSheet } from '../../components/BottomSheet';
+import { UpdateButton } from '../update/UpdateButton';
 
 interface AboutSheetProps {
   onClose: () => void;
@@ -36,7 +38,7 @@ export function AboutSheet({ onClose }: AboutSheetProps) {
         </p>
       </div>
       <div className="mt-4 border-t border-slate-900/10 pt-3 text-xs text-slate-600 dark:border-white/10 dark:text-slate-400">
-        <p>버전 {version}</p>
+        {Capacitor.isNativePlatform() ? <UpdateButton version={version} /> : <p>버전 {version}</p>}
         <a
           href="https://github.com/shininghyunho/location-tracker"
           target="_blank"
