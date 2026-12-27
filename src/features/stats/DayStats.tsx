@@ -1,18 +1,20 @@
 import { useMemo } from 'react';
-import { fmtDuration } from '../../lib/date';
+import { fmtDuration, HOUR_MS } from '../../lib/date';
 import { computeDayStats } from './computeDayStats';
-import type { DayHistory, DayStatsResult, DayTotals, UsualDiff } from './computeDayStats';
+import type { DayStatsResult, DayTotals, UsualDiff } from './computeDayStats';
+import { compareRow, fmtTenth, timeRow } from './compareRows';
+import type { CompareRow } from './compareRows';
+import { CompareTable } from './CompareTable';
 import { UNLABELED } from './computeStats';
+import type { DayHistory } from './dayHistory';
 import { PlaceList } from './PlaceList';
 import { Card, SUB } from './StatsCard';
+import { pct, TRACK } from './statsFormat';
+import { SummaryCard } from './SummaryLines';
 
-const HOUR_MS = 3_600_000;
 const PLACE_COLORS = ['bg-blue-500', 'bg-emerald-500', 'bg-amber-500', 'bg-violet-500'];
 const ETC_COLOR = 'bg-slate-400';
 const MOVE_COLOR = 'bg-pink-500';
-const TRACK = 'bg-slate-900/[0.07] dark:bg-white/10';
-
-const pct = (part: number, whole: number) => `${(part / whole) * 100}%`;
 
 function HourAxis({ hours }: { hours: number[] }) {
   return (
@@ -102,62 +104,14 @@ function UsualRow({ diff }: { diff: UsualDiff }) {
   );
 }
 
-const COMPARE_ROWS: { name: string; value: (t: DayTotals) => number; format: (v: number) => string }[] =
-  [
-    // 표시 단위로 먼저 반올림해야 두 값의 차이와 변화 칸이 어긋나지 않는다
-    {
-      name: '이동 거리',
-      value: (t) => Math.round(t.distanceM / 100),
-      format: (v) => `${(v / 10).toFixed(1)}km`,
-    },
-    {
-      name: '이동 시간',
-      value: (t) => Math.round(t.moveMs / 60_000),
-      format: (v) => fmtDuration(v * 60_000),
-    },
-    { name: '이동 횟수', value: (t) => t.moves, format: (v) => `${v}회` },
-    { name: '들른 곳', value: (t) => t.places, format: (v) => `${v}곳` },
+function compareRows(cur: DayTotals, prev: DayTotals | null): CompareRow[] {
+  const km = (t: DayTotals) => Math.round(t.distanceM / 100);
+  return [
+    compareRow('이동 거리', prev && km(prev), km(cur), fmtTenth('km')),
+    timeRow('이동 시간', prev && prev.moveMs, cur.moveMs),
+    compareRow('이동 횟수', prev && prev.moves, cur.moves, (v) => `${v}회`),
+    compareRow('들른 곳', prev && prev.places, cur.places, (v) => `${v}곳`),
   ];
-
-function CompareTable({
-  cur,
-  prev,
-  isToday,
-}: {
-  cur: DayTotals;
-  prev: DayTotals | null;
-  isToday: boolean;
-}) {
-  const change = (diff: number, format: (v: number) => string) =>
-    diff === 0 ? '같음' : `${diff > 0 ? '+' : '−'}${format(Math.abs(diff))}`;
-  return (
-    <table className="w-full text-right text-[13px] tabular-nums">
-      {prev && (
-        <thead className={SUB}>
-          <tr>
-            <th />
-            <th className="pb-1.5 font-normal">{isToday ? '어제' : '전날'}</th>
-            <th className="pb-1.5 font-normal">{isToday ? '오늘' : '이날'}</th>
-            <th className="pb-1.5 font-normal">변화</th>
-          </tr>
-        </thead>
-      )}
-      <tbody>
-        {COMPARE_ROWS.map(({ name, value, format }) => (
-          <tr key={name} className="border-t border-slate-900/10 dark:border-white/10">
-            <th className="py-1.5 text-left font-normal">{name}</th>
-            {prev && <td className="whitespace-nowrap pl-1.5">{format(value(prev))}</td>}
-            <td className="whitespace-nowrap pl-1.5">{format(value(cur))}</td>
-            {prev && (
-              <td className="whitespace-nowrap pl-1.5 font-bold">
-                {change(value(cur) - value(prev), format)}
-              </td>
-            )}
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
 }
 
 interface DayStatsProps {
@@ -184,23 +138,13 @@ export function DayStats({ history, date, today }: DayStatsProps) {
 
   return (
     <>
-      <section className="glass-card break-keep rounded-[22px] p-4 text-sm text-slate-900 dark:text-slate-100">
-        <h3 className="pb-2 text-xl font-bold">{stats.type}</h3>
-        <ul className="flex flex-col gap-2">
-          {stats.summary.map((line, i) => (
-            <li key={i}>
-              {line.map((part, j) =>
-                part.bold ? <b key={j}>{part.text}</b> : <span key={j}>{part.text}</span>,
-              )}
-            </li>
-          ))}
-        </ul>
+      <SummaryCard type={stats.type} lines={stats.summary}>
         {stats.cutoff && (
           <p className={`pt-2.5 ${SUB}`}>
             {stats.cutoff}까지의 기록입니다. 하루가 끝나면 달라질 수 있습니다.
           </p>
         )}
-      </section>
+      </SummaryCard>
 
       <PlaceList
         places={stats.places}
@@ -254,7 +198,10 @@ export function DayStats({ history, date, today }: DayStatsProps) {
               : undefined
         }
       >
-        <CompareTable cur={stats.totals} prev={stats.prevTotals} isToday={isToday} />
+        <CompareTable
+          heads={stats.prevTotals && (isToday ? ['어제', '오늘', '변화'] : ['전날', '이날', '변화'])}
+          rows={compareRows(stats.totals, stats.prevTotals)}
+        />
       </Card>
     </>
   );

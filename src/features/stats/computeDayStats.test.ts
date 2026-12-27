@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { Stay } from '../../db/stays';
 import { addDaysStr } from '../../lib/date';
-import { buildDayHistory, computeDayStats } from './computeDayStats';
+import { computeDayStats } from './computeDayStats';
+import { buildDayHistory } from './dayHistory';
 
 const HOME = { lat: 37.4048, lng: 126.6789 };
 const FAR = { lat: 37.5, lng: 126.9 }; // HOME에서 약 22km
