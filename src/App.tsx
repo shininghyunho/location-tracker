@@ -25,6 +25,7 @@ import { useSwipe } from './lib/useSwipe';
 import type { SlideDir } from './lib/slide';
 import { importTimeline } from './features/import/importTimeline';
 import { ImportGuideSheet } from './features/import/ImportGuideSheet';
+import { useImportHint } from './features/import/importHint';
 import { AboutSheet } from './features/about/AboutSheet';
 import { ThemeSheet } from './features/theme/ThemeSheet';
 import { BackupSheet } from './features/backup/BackupSheet';
@@ -47,6 +48,7 @@ function App() {
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ['timeline'] });
   const { isCollecting, error, permStatus, start, stop } = useCollector(invalidate);
   useAutoCleanup(invalidate);
+  const importHint = useImportHint();
 
   const { data } = useDayTimeline(date);
   const stays = useMemo(() => data?.stays ?? [], [data]);
@@ -333,10 +335,13 @@ function App() {
           <div className="relative">
             <button
               type="button"
-              aria-label="메뉴"
+              aria-label={importHint.show ? '메뉴 (가져오기 안내 있음)' : '메뉴'}
               onClick={() => setOverlay(overlay === 'menu' ? null : 'menu')}
-              className="glass glass-press flex h-10 w-10 items-center justify-center rounded-full"
+              className="glass glass-press relative flex h-10 w-10 items-center justify-center rounded-full"
             >
+              {importHint.show && (
+                <span className="absolute right-0 top-0 h-2.5 w-2.5 rounded-full bg-red-500" aria-hidden="true" />
+              )}
               <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
                 <path d="M4 7h9M19 7h1M4 17h1M11 17h9" />
                 <circle cx="16" cy="7" r="2.6" />
@@ -350,11 +355,17 @@ function App() {
                 <div className="absolute right-0 z-[1050] mt-2 w-40 rounded-[22px] p-2 glass-panel">
                   <button
                     type="button"
-                    onClick={() => setOverlay('importGuide')}
+                    onClick={() => {
+                      importHint.dismiss();
+                      setOverlay('importGuide');
+                    }}
                     disabled={importing !== null}
-                    className="glass-press block w-full rounded-[14px] px-3 py-2.5 text-left text-sm disabled:opacity-40"
+                    className="glass-press flex w-full items-center justify-between rounded-[14px] px-3 py-2.5 text-left text-sm disabled:opacity-40"
                   >
                     {importing ? '가져오는 중…' : '가져오기'}
+                    {importHint.show && (
+                      <span className="h-2.5 w-2.5 rounded-full bg-red-500" aria-hidden="true" />
+                    )}
                   </button>
                   <button
                     type="button"
