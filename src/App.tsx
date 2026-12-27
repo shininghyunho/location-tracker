@@ -28,7 +28,7 @@ import { ImportGuideSheet } from './features/import/ImportGuideSheet';
 import { useImportHint } from './features/import/importHint';
 import { AboutSheet } from './features/about/AboutSheet';
 import { ThemeSheet } from './features/theme/ThemeSheet';
-import { UpdateSheet } from './features/update/UpdateSheet';
+import { UpdateDialog } from './features/update/UpdateDialog';
 import { useUpdateProposal } from './features/update/proposal';
 import { BackupSheet } from './features/backup/BackupSheet';
 import type { ImportProgress } from './features/import/importTimeline';
@@ -590,7 +590,7 @@ function App() {
           }}
         />
       )}
-      {showProposal && <UpdateSheet proposal={proposal} onClose={dismissProposal} />}
+      {showProposal && <UpdateDialog proposal={proposal} onClose={dismissProposal} />}
       {labelTarget && <LabelSheet stay={labelTarget} onClose={() => setLabelTarget(null)} />}
     </div>
   );
