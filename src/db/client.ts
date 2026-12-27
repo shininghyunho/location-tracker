@@ -54,6 +54,17 @@ export function getDb(): Promise<SQLiteDBConnection> {
   return dbPromise;
 }
 
+// 실제로 데이터가 차지하는 크기 — 파일 크기에는 지운 뒤 남은 빈 공간(freelist)이 섞여 있어 뺀다
+export async function getUsedBytes(): Promise<number> {
+  if (!Capacitor.isNativePlatform()) return 0;
+  const db = await getDb();
+  const res = await db.query(
+    `SELECT (page_count - freelist_count) * page_size AS used
+     FROM pragma_page_count, pragma_freelist_count, pragma_page_size`,
+  );
+  return res.values![0].used as number;
+}
+
 // 행을 지워도 파일 크기는 그대로라, 파일을 새로 써서 빈 공간을 없앤다.
 // VACUUM은 트랜잭션 안에서 실행할 수 없어 플러그인의 자동 트랜잭션을 끈다(두 번째 인자)
 export async function compactDb(): Promise<void> {

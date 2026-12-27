@@ -83,8 +83,9 @@ export function useCollector(onPointSaved: () => void) {
         // geolocation 섹션에도 타입은 있지만 네이티브가 읽는 곳은 activity뿐이다
         disableStopDetection: true,
       },
-      // 기본 1일이라 앱을 하루 안 열면 미회수 백로그가 삭제된다 (하루 ~0.9MB, 90일 최대 ~78MB)
-      persistence: { maxDaysToPersist: 90 },
+      // 앱을 오래 안 열어도 미회수 백로그를 지우지 않는다 (하루 ~0.9MB, 앱을 열면 회수하며 비워진다).
+      // 플러그인에 '무제한' 값이 없어 100년으로 둔다 — 0은 저장 자체를 끄고, 음수는 잘못된 삭제 SQL이 된다
+      persistence: { maxDaysToPersist: 36_500 },
       app: {
         heartbeatInterval: SAVE_INTERVAL_MS / 1000,
         stopOnTerminate: false, // 앱을 스와이프로 꺼도 수집 유지

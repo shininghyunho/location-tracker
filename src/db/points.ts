@@ -93,6 +93,20 @@ export async function deletePoints(ids: number[]): Promise<number> {
   return removed;
 }
 
+// 저장 용량 제한용 — beforeTs 이전 좌표를 오래된 것부터 최대 limit개 지운다. 반환값은 지운 행 수
+export async function deleteOldestPoints(beforeTs: string, limit: number): Promise<number> {
+  if (!isNative) {
+    const oldest = (await getAllPoints()).filter((p) => p.ts < beforeTs).slice(0, limit);
+    return deletePoints(oldest.map((p) => p.id));
+  }
+  const db = await getDb();
+  const res = await db.run(
+    'DELETE FROM points WHERE id IN (SELECT id FROM points WHERE ts < ? ORDER BY ts LIMIT ?)',
+    [beforeTs, limit],
+  );
+  return res.changes?.changes ?? 0;
+}
+
 // ts가 로컬 오프셋 ISO 문자열이라 날짜는 앞 10자리 비교로 충분하다 (SQLite date()는 UTC 변환이라 부적합)
 export async function getPointsByDate(date: string): Promise<Point[]> {
   if (!isNative) {
