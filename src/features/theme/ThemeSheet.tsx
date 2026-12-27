@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { BottomSheet } from '../../components/BottomSheet';
+import { OptionList } from '../../components/OptionList';
 import { getThemeMode, setThemeMode } from '../../lib/theme';
 import type { ThemeMode } from '../../lib/theme';
 
@@ -24,34 +25,7 @@ export function ThemeSheet({ onClose }: ThemeSheetProps) {
   return (
     <BottomSheet onClose={onClose}>
       <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">테마</h2>
-      <div className="mt-3 space-y-2">
-        {OPTIONS.map((opt) => (
-          <button
-            key={opt.value}
-            type="button"
-            onClick={() => select(opt.value)}
-            className={`flex w-full items-center justify-between rounded-lg border px-4 py-3 text-left ${
-              mode === opt.value
-                ? 'border-blue-500 bg-blue-50 dark:border-blue-400 dark:bg-blue-950'
-                : 'border-slate-200 dark:border-slate-700'
-            }`}
-          >
-            <span>
-              <span className="block text-sm font-semibold text-slate-900 dark:text-slate-100">
-                {opt.label}
-              </span>
-              <span className="mt-0.5 block text-xs text-slate-500 dark:text-slate-400">
-                {opt.desc}
-              </span>
-            </span>
-            {mode === opt.value && (
-              <span className="text-blue-500 dark:text-blue-400" aria-hidden="true">
-                ✓
-              </span>
-            )}
-          </button>
-        ))}
-      </div>
+      <OptionList options={OPTIONS} value={mode} onSelect={select} />
       <button
         type="button"
         onClick={onClose}

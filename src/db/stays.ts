@@ -50,6 +50,17 @@ export async function getLastCollectorStayEnd(): Promise<string | null> {
   return (res.values?.[0]?.last ?? null) as string | null;
 }
 
+// 구글 기록 가져오기의 기준 시각용 — 첫 수집 체류의 시작(삭제분 포함)
+export async function getFirstCollectorStayStart(): Promise<string | null> {
+  if (!isNative) {
+    const starts = webStays.filter((s) => s.source === 'collector').map((s) => s.start_ts);
+    return starts.length ? starts.sort()[0] : null;
+  }
+  const db = await getDb();
+  const res = await db.query("SELECT MIN(start_ts) AS first FROM stays WHERE source = 'collector'");
+  return (res.values?.[0]?.first ?? null) as string | null;
+}
+
 // 블랙아웃 이어붙이기용 — end_ts가 가장 늦은 collector 체류(삭제분 포함, 커서와 일치시키려고).
 // 이어붙일지는 호출부가 deleted를 보고 판단한다 — 지운 체류를 되살려선 안 된다.
 export async function getLastCollectorStay(): Promise<Stay | null> {

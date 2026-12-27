@@ -1,5 +1,5 @@
 import { batchInsertPoints, getFirstCollectorPointTs } from '../../db/points';
-import { batchInsertStays, getAllStays } from '../../db/stays';
+import { batchInsertStays, getAllStays, getFirstCollectorStayStart } from '../../db/stays';
 import type { NewStay } from '../../db/stays';
 import { DEFAULT_STAY_PARAMS } from '../stays/stayParams';
 import { nearestLabelIn } from '../stays/nearestLabel';
@@ -58,6 +58,13 @@ async function restoreBackup(
   return { pointCount, stayCount };
 }
 
+// 수집을 시작한 시각. 저장 용량 제한이 오래된 좌표를 지우면 첫 좌표가 뒤로 밀리므로 지우지 않는 체류도 함께 본다 —
+// 좌표만 보면 이미 수집한 기간에 구글 체류가 겹쳐 들어온다
+export async function getImportCutoff(): Promise<string | null> {
+  const firsts = [await getFirstCollectorPointTs(), await getFirstCollectorStayStart()];
+  return firsts.filter((ts) => ts !== null).sort()[0] ?? null;
+}
+
 export async function importTimeline(
   file: File,
   onProgress: (p: ImportProgress) => void,
@@ -72,7 +79,7 @@ export async function importTimeline(
   }
 
   // 설치 이전만 백필 — 설치 순간에 걸친 stay는 collector stay와 겹쳐 보이므로 통째로 버린다
-  const cutoff = await getFirstCollectorPointTs();
+  const cutoff = await getImportCutoff();
   const points = cutoff ? parsed.points.filter((p) => p.ts < cutoff) : parsed.points;
   const mergedStays = mergeContiguousStays(parsed.stays);
   const stays = cutoff ? mergedStays.filter((s) => s.end_ts <= cutoff) : mergedStays;

@@ -7,7 +7,8 @@ import { AuthorizationStatus } from '@transistorsoft/background-geolocation-type
 import { useCollector } from './features/collector/useCollector';
 import { PermissionSheet } from './features/collector/PermissionSheet';
 import { CollectorSheet } from './features/collector/CollectorSheet';
-import { useAutoThin } from './features/cleanup/useAutoThin';
+import { StorageSheet } from './features/cleanup/StorageSheet';
+import { useAutoCleanup } from './features/cleanup/useAutoCleanup';
 import { useDayTimeline } from './features/stays/useDayTimeline';
 import { MapView } from './features/map/MapView';
 import type { MapMode } from './features/map/MapView';
@@ -44,7 +45,7 @@ function App() {
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ['timeline'] });
   const { isCollecting, error, permStatus, start, stop } = useCollector(invalidate);
-  useAutoThin(invalidate);
+  useAutoCleanup(invalidate);
 
   const { data } = useDayTimeline(date);
   const stays = useMemo(() => data?.stays ?? [], [data]);
@@ -114,6 +115,7 @@ function App() {
     | 'collector'
     | 'about'
     | 'theme'
+    | 'storage'
     | 'stats'
     | 'search'
     | 'menu'
@@ -358,6 +360,13 @@ function App() {
                   </button>
                   <button
                     type="button"
+                    onClick={() => setOverlay('storage')}
+                    className="block w-full px-4 py-2 text-left text-sm text-slate-700 dark:text-slate-200"
+                  >
+                    저장 용량
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => setOverlay('theme')}
                     className="block w-full px-4 py-2 text-left text-sm text-slate-700 dark:text-slate-200"
                   >
@@ -540,6 +549,7 @@ function App() {
       )}
       {overlay === 'backup' && <BackupSheet onClose={() => setOverlay(null)} />}
       {overlay === 'about' && <AboutSheet onClose={() => setOverlay(null)} />}
+      {overlay === 'storage' && <StorageSheet onClose={() => setOverlay(null)} />}
       {overlay === 'theme' && <ThemeSheet onClose={() => setOverlay(null)} />}
       {overlay === 'stats' && <StatsPanel onClose={() => setOverlay(null)} />}
       {overlay === 'search' && (
