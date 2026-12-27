@@ -1,0 +1,147 @@
+import { useState } from 'react';
+
+const WIDTH = 312;
+const LEFT = 32;
+const BASE = 142;
+const PLOT_H = 124;
+const BAR_W = 8;
+
+const km = (m: number) => Math.round(m / 1000);
+
+// 눈금이 2~4개가 되도록 1·2·5 단위로 고른다
+function tickStep(max: number): number {
+  const pow = 10 ** Math.floor(Math.log10(max));
+  return [0.2, 0.5, 1, 2, 5].map((n) => n * pow).find((step) => max / step <= 4) ?? pow;
+}
+
+interface Props {
+  year: number;
+  monthlyM: number[];
+  prevMonthlyM: number[] | null;
+}
+
+export function MonthlyDistanceChart({ year, monthlyM, prevMonthlyM }: Props) {
+  const [selected, setSelected] = useState<number | null>(null);
+  const cur = monthlyM.map(km);
+  const prev = prevMonthlyM?.map(km) ?? null;
+  const max = Math.max(1, ...cur, ...(prev ?? []));
+  const step = Math.max(1, tickStep(max));
+  const ticks = Array.from({ length: Math.floor(max / step) + 1 }, (_, i) => i * step);
+  const slot = (WIDTH - LEFT) / 12;
+  const y = (v: number) => BASE - (v / max) * PLOT_H;
+
+  // 위쪽 모서리만 둥근 막대 — 바닥은 기준선에 붙는다
+  const bar = (x: number, v: number, className: string) => {
+    if (v === 0) return null;
+    const r = Math.min(4, BASE - y(v));
+    return (
+      <path
+        className={className}
+        d={`M${x} ${BASE}V${y(v) + r}q0 ${-r} ${r} ${-r}h${BAR_W - 2 * r}q${r} 0 ${r} ${r}V${BASE}z`}
+      />
+    );
+  };
+
+  const maxIdx = cur.indexOf(Math.max(...cur));
+  const valueText = (v: number) => (selected === null ? '' : ` ${v.toLocaleString()}km`);
+
+  return (
+    <>
+      {/* 월을 누르면 범례 자리에 그 달의 값이 나온다 — 손가락에 가리지 않는다 */}
+      <div className="flex gap-3 pb-1 text-xs tabular-nums text-slate-500 dark:text-slate-400">
+        {selected !== null && (
+          <span className="font-bold text-slate-900 dark:text-slate-100">{selected + 1}월</span>
+        )}
+        {prev && (
+          <span className="flex items-center gap-1">
+            <span className="h-2.5 w-2.5 rounded-sm bg-slate-400 dark:bg-slate-500" />
+            {year - 1}년{valueText(prev[selected ?? 0])}
+          </span>
+        )}
+        <span className="flex items-center gap-1">
+          <span className="h-2.5 w-2.5 rounded-sm bg-blue-600 dark:bg-blue-500" />
+          {year}년{valueText(cur[selected ?? 0])}
+        </span>
+      </div>
+      <svg viewBox={`0 0 ${WIDTH} 160`} className="block w-full" aria-label="월별 이동 거리">
+        {ticks.map((t) => (
+          <g key={t}>
+            <line
+              x1={LEFT}
+              x2={WIDTH}
+              y1={y(t)}
+              y2={y(t)}
+              className="stroke-slate-200 dark:stroke-slate-700"
+            />
+            <text
+              x={LEFT - 5}
+              y={y(t) + 3}
+              textAnchor="end"
+              className="fill-slate-500 text-[10px] dark:fill-slate-400"
+            >
+              {t.toLocaleString()}
+            </text>
+          </g>
+        ))}
+        {cur.map((v, i) => {
+          const x = LEFT + i * slot;
+          const center = x + slot / 2;
+          return (
+            <g key={i} onClick={() => setSelected(selected === i ? null : i)}>
+              <rect
+                x={x}
+                y={0}
+                width={slot}
+                height={160}
+                className={
+                  selected === i ? 'fill-slate-900/5 dark:fill-white/10' : 'fill-transparent'
+                }
+              />
+              {prev && bar(center - BAR_W - 1, prev[i], 'fill-slate-400 dark:fill-slate-500')}
+              {bar(prev ? center + 1 : center - BAR_W / 2, v, 'fill-blue-600 dark:fill-blue-500')}
+              <text
+                x={center}
+                y={BASE + 14}
+                textAnchor="middle"
+                className="fill-slate-500 text-[10px] dark:fill-slate-400"
+              >
+                {i + 1}
+              </text>
+            </g>
+          );
+        })}
+        {cur[maxIdx] > 0 && (
+          <text
+            x={Math.min(WIDTH, LEFT + maxIdx * slot + slot / 2 + 16)}
+            y={y(cur[maxIdx]) - 5}
+            textAnchor="end"
+            className="pointer-events-none fill-slate-900 text-[10px] font-bold dark:fill-slate-100"
+          >
+            {cur[maxIdx].toLocaleString()}
+          </text>
+        )}
+      </svg>
+      <details className="pt-2 text-xs text-slate-500 dark:text-slate-400">
+        <summary>표로 보기</summary>
+        <table className="mt-2 w-full text-right tabular-nums text-slate-900 dark:text-slate-100">
+          <thead className="text-slate-500 dark:text-slate-400">
+            <tr>
+              <th className="text-left font-normal">월</th>
+              {prev && <th className="font-normal">{year - 1}년</th>}
+              <th className="font-normal">{year}년</th>
+            </tr>
+          </thead>
+          <tbody>
+            {cur.map((v, i) => (
+              <tr key={i} className="border-t border-slate-200 dark:border-slate-700">
+                <th className="py-1.5 text-left font-normal">{i + 1}월</th>
+                {prev && <td>{prev[i].toLocaleString()}</td>}
+                <td>{v.toLocaleString()}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </details>
+    </>
+  );
+}
