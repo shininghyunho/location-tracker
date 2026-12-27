@@ -185,6 +185,24 @@ describe('설정', () => {
     expect(heading(title)).not.toBeNull();
   });
 
+  it('내보내기 시트는 닫기 버튼으로 닫힌다', async () => {
+    await openApp();
+    openTab('설정');
+    tap('내보내기');
+    tap('닫기');
+    expect(heading('데이터 백업')).toBeNull();
+  });
+
+  it.each([1, 2, 3, 4, 5])('가져오기 안내는 %i단계에서 닫기 버튼으로 닫힌다', async (step) => {
+    await openApp();
+    openTab('설정');
+    tap('가져오기');
+    for (let i = 1; i < step; i++) tap('다음');
+    expect(screen.getByText(`${step}/5`)).toBeTruthy();
+    tap('닫기');
+    expect(heading('구글 타임라인 가져오기')).toBeNull();
+  });
+
   it('빨간 점은 설정 탭과 가져오기 항목에 나오고, 가져오기 안내를 열면 사라진다', async () => {
     store.set('importHint', 'show');
     await openApp();

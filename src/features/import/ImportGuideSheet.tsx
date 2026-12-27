@@ -103,6 +103,13 @@ export function ImportGuideSheet({ onPickFile, onClose }: ImportGuideSheetProps)
           </button>
         )}
       </div>
+      <button
+        type="button"
+        onClick={onClose}
+        className="mt-2 w-full glass-button glass-press rounded-full py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-200"
+      >
+        닫기
+      </button>
     </BottomSheet>
   );
 }
