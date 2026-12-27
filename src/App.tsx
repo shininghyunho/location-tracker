@@ -5,6 +5,7 @@ import { App as CapApp } from '@capacitor/app';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { AuthorizationStatus } from '@transistorsoft/background-geolocation-types';
 import { useCollector } from './features/collector/useCollector';
+import { PermissionNotice } from './features/collector/PermissionNotice';
 import { PermissionSheet } from './features/collector/PermissionSheet';
 import { CollectorSheet } from './features/collector/CollectorSheet';
 import { StorageSheet } from './features/cleanup/StorageSheet';
@@ -20,8 +21,10 @@ import { StayList } from './features/stays/StayList';
 import { StatsPanel } from './features/stats/StatsPanel';
 import { SearchPanel } from './features/search/SearchPanel';
 import { CalendarSheet } from './features/calendar/CalendarSheet';
+import { AppHeader } from './components/AppHeader';
 import { ChevronLeft, ChevronRight } from './components/icons';
 import { useSwipe } from './lib/useSwipe';
+import type { Overlay } from './lib/overlay';
 import type { SlideDir } from './lib/slide';
 import { importTimeline } from './features/import/importTimeline';
 import { ImportGuideSheet } from './features/import/ImportGuideSheet';
@@ -111,22 +114,9 @@ function App() {
   });
   const dataDaySet = useMemo(() => new Set(dataDays), [dataDays]);
 
-  // 오버레이는 설계상 한 번에 하나만 — union 하나로 동시 열림을 타입 수준에서 차단.
+  // 한 번에 하나만 열린다(Overlay 참고).
   // labelTarget은 열림 여부가 아니라 대상 Stay를 담으므로 별도 유지
-  const [overlay, setOverlay] = useState<
-    | 'calendar'
-    | 'importGuide'
-    | 'backup'
-    | 'permRationale'
-    | 'collector'
-    | 'about'
-    | 'theme'
-    | 'storage'
-    | 'stats'
-    | 'search'
-    | 'menu'
-    | null
-  >(null);
+  const [overlay, setOverlay] = useState<Overlay>(null);
   const [labelTarget, setLabelTarget] = useState<Stay | null>(null);
   const [selected, setSelected] = useState<Stay | null>(null);
   const [ongoingSelected, setOngoingSelected] = useState(false);
@@ -286,131 +276,18 @@ function App() {
 
   return (
     <div className="mx-auto flex min-h-screen max-w-md flex-col gap-3 p-4 text-slate-900 glass-page dark:text-slate-100">
-      <header className="flex items-center justify-between pt-6">
-        <h1>
-          <button
-            type="button"
-            onClick={() => changeDate(today)}
-            className="text-xl font-bold text-slate-900 dark:text-slate-100"
-          >
-            위치트래커
-          </button>
-        </h1>
-        <div className="flex items-center gap-1.5">
-          {/* 상태 표시만 — 시작/중지 행동은 시트 안(CollectorSheet)으로. 꺼짐은 amber로 시선 유도 */}
-          <button
-            type="button"
-            onClick={() => setOverlay('collector')}
-            className={`glass glass-press h-10 whitespace-nowrap rounded-full px-3 text-xs font-semibold ${
-              isCollecting
-                ? 'text-emerald-800 dark:text-emerald-300'
-                : 'text-amber-800 dark:text-amber-300'
-            }`}
-          >
-            {isCollecting ? '● 수집 중' : '○ 수집 꺼짐'}
-          </button>
-          <button
-            type="button"
-            aria-label="장소 검색"
-            onClick={() => {
-              setSearchLabel(null);
-              setOverlay('search');
-            }}
-            className="glass glass-press flex h-10 w-10 items-center justify-center rounded-full"
-          >
-            <svg
-              viewBox="0 0 16 16"
-              className="h-5 w-5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              aria-hidden="true"
-            >
-              <circle cx="7" cy="7" r="4.5" />
-              <line x1="10.5" y1="10.5" x2="14" y2="14" strokeLinecap="round" />
-            </svg>
-          </button>
-          <button
-            type="button"
-            aria-label="통계"
-            onClick={() => setOverlay('stats')}
-            className="glass glass-press flex h-10 w-10 items-center justify-center rounded-full"
-          >
-            <svg viewBox="0 0 16 16" className="h-5 w-5" fill="currentColor" aria-hidden="true">
-              <rect x="1.5" y="8" width="3" height="6.5" rx="0.75" />
-              <rect x="6.5" y="4" width="3" height="10.5" rx="0.75" />
-              <rect x="11.5" y="1.5" width="3" height="13" rx="0.75" />
-            </svg>
-          </button>
-          <div className="relative">
-            <button
-              type="button"
-              aria-label={importHint.show ? '메뉴 (가져오기 안내 있음)' : '메뉴'}
-              onClick={() => setOverlay(overlay === 'menu' ? null : 'menu')}
-              className="glass glass-press relative flex h-10 w-10 items-center justify-center rounded-full"
-            >
-              {importHint.show && (
-                <span className="absolute right-0 top-0 h-2.5 w-2.5 rounded-full bg-red-500" aria-hidden="true" />
-              )}
-              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-                <path d="M4 7h9M19 7h1M4 17h1M11 17h9" />
-                <circle cx="16" cy="7" r="2.6" />
-                <circle cx="8" cy="17" r="2.6" />
-              </svg>
-            </button>
-            {overlay === 'menu' && (
-              <>
-                {/* 지도(leaflet z-index ~1000)보다 위 — 바깥 탭으로 닫기 */}
-                <div className="fixed inset-0 z-[1040]" onClick={() => setOverlay(null)} />
-                <div className="absolute right-0 z-[1050] mt-2 w-40 rounded-[22px] p-2 glass-panel">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      importHint.dismiss();
-                      setOverlay('importGuide');
-                    }}
-                    disabled={importing !== null}
-                    className="glass-press flex w-full items-center justify-between rounded-[14px] px-3 py-2.5 text-left text-sm disabled:opacity-40"
-                  >
-                    {importing ? '가져오는 중…' : '가져오기'}
-                    {importHint.show && (
-                      <span className="h-2.5 w-2.5 rounded-full bg-red-500" aria-hidden="true" />
-                    )}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setOverlay('backup')}
-                    className="glass-press block w-full rounded-[14px] px-3 py-2.5 text-left text-sm"
-                  >
-                    내보내기
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setOverlay('storage')}
-                    className="glass-press block w-full rounded-[14px] px-3 py-2.5 text-left text-sm"
-                  >
-                    저장 용량
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setOverlay('theme')}
-                    className="glass-press block w-full rounded-[14px] px-3 py-2.5 text-left text-sm"
-                  >
-                    테마
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setOverlay('about')}
-                    className="glass-press block w-full rounded-[14px] px-3 py-2.5 text-left text-sm"
-                  >
-                    앱 정보
-                  </button>
-                </div>
-              </>
-            )}
-          </div>
-        </div>
-      </header>
+      <AppHeader
+        isCollecting={isCollecting}
+        onTitleTap={() => changeDate(today)}
+        onSearch={() => {
+          setSearchLabel(null);
+          setOverlay('search');
+        }}
+        overlay={overlay}
+        onOverlayChange={setOverlay}
+        importing={importing !== null}
+        importHint={importHint}
+      />
 
       {error && (
         <p className="rounded-[18px] bg-red-100 p-3 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
@@ -418,29 +295,11 @@ function App() {
         </p>
       )}
 
-      {/* 권한 미흡 안내 — 수집 안 켜진 상태에서 '앱 사용 중만'/'거부'면 승격을 유도 */}
-      {!isCollecting &&
-        (permStatus === AuthorizationStatus.WhenInUse ||
-          permStatus === AuthorizationStatus.Denied ||
-          permStatus === AuthorizationStatus.Restricted) && (
-          <div className="rounded-[18px] bg-amber-50 p-3 text-sm text-amber-800 dark:bg-amber-950 dark:text-amber-200">
-            <p>
-              {permStatus === AuthorizationStatus.WhenInUse
-                ? '‘앱 사용 중에만 허용’ 상태예요. 앱이 꺼지면 기록이 끊깁니다.'
-                : '위치 권한이 꺼져 있어 기록할 수 없어요.'}
-            </p>
-            <button
-              type="button"
-              onClick={() => void start()}
-              className="mt-2 rounded-full bg-amber-500 px-3 py-1.5 text-xs font-semibold text-white"
-            >
-              권한 다시 요청
-            </button>
-            <p className="mt-1.5 text-xs text-amber-600 dark:text-amber-400">
-              창이 안 뜨면 설정 &gt; 앱 &gt; 위치트래커 &gt; 권한 &gt; 위치에서 ‘항상 허용’으로 바꿔주세요.
-            </p>
-          </div>
-        )}
+      <PermissionNotice
+        isCollecting={isCollecting}
+        permStatus={permStatus}
+        onRequest={() => void start()}
+      />
 
       {importing && (
         <p className="rounded-[18px] bg-blue-100 p-3 text-sm text-blue-700 dark:bg-blue-950 dark:text-blue-300">
