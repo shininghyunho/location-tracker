@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { countStaysByLabel, insertStay, relabelByName } from './stays';
+import { countStaysByLabel, relabelByName } from './labels';
+import { insertStay } from './stays';
 
 // 스크린샷 재현: 좌표가 다른 두 '맥날' 체류를 한 번에 '스카'로 통일한다.
 // 기존 relabelNearbyUnlabeled는 라벨 있는 것을 건너뛰어 1건만 바뀌던 버그.

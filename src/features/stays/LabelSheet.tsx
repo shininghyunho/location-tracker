@@ -8,7 +8,7 @@ import {
   relabelByName,
   relabelNearbyUnlabeled,
   updateStayLabel,
-} from '../../db/stays';
+} from '../../db/labels';
 import { appLog } from '../../lib/appLog';
 import { BottomSheet } from '../../components/BottomSheet';
 import { fetchNearbyPlaces, hasKakaoKey } from '../places/kakaoPlaces';

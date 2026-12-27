@@ -1,4 +1,4 @@
-import type { Stay } from '../../db/stays';
+import type { Stay } from '../../db/stay';
 import { haversineM } from '../../lib/geo';
 import { DEFAULT_STAY_PARAMS } from './stayParams';
 

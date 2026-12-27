@@ -1,11 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { getLabelVisitCounts, getStaysByLabel } from '../../db/stays';
-import { fmtDateWithDay, fmtDuration, todayStr } from '../../lib/date';
+import { getLabelVisitCounts, getStaysByLabel } from '../../db/labels';
+import { fmtDateWithDay, fmtDuration, HOUR_MS, todayStr } from '../../lib/date';
 import { computePlaceSummary } from './placeSummary';
 import { getSearchHistory, pushSearchHistory, removeSearchHistory } from './searchHistory';
-
-const HOUR_MS = 3_600_000;
 
 // 연간 하이라이트와 같은 표기 — 총량은 분까지 쓰면 길어 시간으로 반올림
 function fmtTotal(ms: number): string {

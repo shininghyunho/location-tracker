@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { getVisitDaysByLabel, insertStay } from './stays';
+import { getVisitDaysByLabel } from './labels';
+import { insertStay } from './stays';
 
 const MAY = { from: '2026-05-01T00:00:00.000+09:00', to: '2026-06-01T00:00:00.000+09:00' };
 
