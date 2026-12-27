@@ -9,16 +9,18 @@ import {
   startOfPeriod,
 } from './period';
 import type { PeriodUnit } from './period';
-import { fmtDuration, todayStr } from '../../lib/date';
+import { addDaysStr, dayStartTs, fmtDuration, todayStr } from '../../lib/date';
 import { slideClass } from '../../lib/slide';
 import type { SlideDir } from '../../lib/slide';
 import { computeStats, UNLABELED } from './computeStats';
+import { buildDayHistory } from './computeDayStats';
+import { DayStats } from './DayStats';
 import { PlaceCalendar } from './PlaceCalendar';
 import { YearStats } from './YearStats';
 import { useSwipe } from '../../lib/useSwipe';
 
 const WEEKDAYS = ['월', '화', '수', '목', '금', '토', '일'];
-const UNIT_LABELS: Record<PeriodUnit, string> = { week: '주', month: '월', year: '연' };
+const UNIT_LABELS: Record<PeriodUnit, string> = { day: '일', week: '주', month: '월', year: '연' };
 
 // 랭킹 상위 4곳은 고정 색, 나머지는 회색 '기타'(설계 §2)
 const PLACE_COLORS = ['bg-blue-500', 'bg-emerald-500', 'bg-amber-500', 'bg-violet-500'];
@@ -84,7 +86,16 @@ export function StatsPanel({ onClose }: { onClose: () => void }) {
   const { data: stays = [] } = useQuery({
     queryKey: ['stats', fromTs, toTs],
     queryFn: () => getStaysByRange(fromTs, toTs),
+    enabled: unit !== 'day',
   });
+  // 일 통계는 처음 간 곳·몇 번째 방문처럼 과거 전체가 필요하다. 날짜를 넘겨도 다시 읽지 않게 여기서 한 번만 읽는다
+  const historyToTs = dayStartTs(addDaysStr(today, 1));
+  const { data: allStays } = useQuery({
+    queryKey: ['stats', '', historyToTs],
+    queryFn: () => getStaysByRange('', historyToTs),
+    enabled: unit === 'day',
+  });
+  const history = useMemo(() => (allStays ? buildDayHistory(allStays) : null), [allStays]);
   const stats = useMemo(() => computeStats(stays, fromTs, toTs), [stays, fromTs, toTs]);
 
   // 색·요일 상위 자리는 라벨된 장소에만 — 이름 없는 장소(합산 묶음)는 회색·'기타' 취급
@@ -131,12 +142,12 @@ export function StatsPanel({ onClose }: { onClose: () => void }) {
 
       <div className="flex items-center justify-between rounded-lg bg-white p-2 shadow-sm dark:bg-slate-900">
         <div className="flex gap-1">
-          {(['week', 'month', 'year'] as const).map((u) => (
+          {(['day', 'week', 'month', 'year'] as const).map((u) => (
             <button
               key={u}
               type="button"
               onClick={() => changeUnit(u)}
-              className={`rounded-md px-3 py-1 text-sm font-semibold ${
+              className={`rounded-md px-2 py-1 text-sm font-semibold ${
                 unit === u ? 'bg-blue-600 text-white' : 'text-slate-600 dark:text-slate-300'
               }`}
             >
@@ -148,18 +159,18 @@ export function StatsPanel({ onClose }: { onClose: () => void }) {
           <button
             type="button"
             onClick={() => moveBy(-1)}
-            className="px-3 py-1 text-lg text-slate-600 dark:text-slate-300"
+            className="px-2 py-1 text-lg text-slate-600 dark:text-slate-300"
           >
             ◀
           </button>
-          <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+          <span className="whitespace-nowrap text-[13px] font-semibold tabular-nums text-slate-900 dark:text-slate-100">
             {periodLabel(unit, anchor)}
           </span>
           <button
             type="button"
             onClick={() => moveBy(1)}
             disabled={isCurrentPeriod(unit, anchor, today)}
-            className="px-3 py-1 text-lg text-slate-600 disabled:text-slate-300 dark:text-slate-300 dark:disabled:text-slate-600"
+            className="px-2 py-1 text-lg text-slate-600 disabled:text-slate-300 dark:text-slate-300 dark:disabled:text-slate-600"
           >
             ▶
           </button>
@@ -169,7 +180,9 @@ export function StatsPanel({ onClose }: { onClose: () => void }) {
       <div {...swipePeriod} className="mt-3 flex flex-col overflow-x-hidden overflow-y-auto pb-4">
         {/* key로 remount → 기간이 바뀔 때마다 이동 방향의 slide-in이 한 번 재생된다 */}
         <div key={`${unit}-${anchor}`} className={`flex flex-col gap-3 ${slideClass(slideDir)}`}>
-          {unit === 'year' ? (
+          {unit === 'day' ? (
+            history && <DayStats history={history} date={anchor} today={today} />
+          ) : unit === 'year' ? (
             <YearStats stays={stays} year={Number(anchor.slice(0, 4))} today={today} />
           ) : (
             <>

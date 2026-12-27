@@ -40,7 +40,7 @@ function weekdayIdx(dateStr: string): number {
 }
 
 // 직전 체류에서 떠나지 않고 이어진 조각인지 — 시간은 합산하되 방문 횟수는 늘리지 않는다
-function continuesVisit(prev: Stay | undefined, next: Stay): boolean {
+export function continuesVisit(prev: Stay | undefined, next: Stay): boolean {
   if (!prev || prev.label !== next.label) return false;
   if (Date.parse(next.start_ts) - Date.parse(prev.end_ts) > REVISIT_MIN_GAP_MS) return false;
   // 이름이 없으면 서로 다른 장소일 수 있어 거리로 확인한다

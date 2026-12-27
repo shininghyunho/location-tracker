@@ -1,5 +1,4 @@
 import { useMemo } from 'react';
-import type { ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { Stay } from '../../db/stays';
 import { getStaysByRange } from '../../db/stays';
@@ -7,6 +6,7 @@ import { computeYearStats } from './computeYearStats';
 import type { YearCompare } from './computeYearStats';
 import { MonthlyDistanceChart } from './MonthlyDistanceChart';
 import { periodRange } from './period';
+import { Card, SUB } from './StatsCard';
 import { changePct, fmtMonthDay, yearSummary } from './yearSummary';
 
 const HOUR_MS = 3_600_000;
@@ -24,18 +24,6 @@ const RANK_COLORS = [
   'bg-lime-500',
   'bg-yellow-700',
 ];
-
-const SUB = 'text-xs text-slate-500 dark:text-slate-400';
-
-function Card({ title, desc, children }: { title: string; desc?: string; children: ReactNode }) {
-  return (
-    <section className="break-keep rounded-lg bg-white p-3 text-sm text-slate-900 shadow-sm dark:bg-slate-900 dark:text-slate-100">
-      <h3 className="font-bold">{title}</h3>
-      {desc && <p className={SUB}>{desc}</p>}
-      <div className="pt-2.5">{children}</div>
-    </section>
-  );
-}
 
 const signed = (n: number, unit: string) =>
   `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n).toLocaleString()}${unit}`;

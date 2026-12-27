@@ -12,9 +12,10 @@ import { useSwipe } from '../../lib/useSwipe';
 
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 
-export function PlaceCalendar({ label }: { label: string }) {
+// date가 든 달부터 보여준다 — 지난 날의 일 통계에서 펼치면 그날이 든 달이 나온다
+export function PlaceCalendar({ label, date }: { label: string; date?: string }) {
   const today = todayStr();
-  const [viewMonth, setViewMonth] = useState(() => startOfPeriod('month', today)); // 'YYYY-MM-01'
+  const [viewMonth, setViewMonth] = useState(() => startOfPeriod('month', date ?? today)); // 'YYYY-MM-01'
   // 이동 방향의 slide-in을 한 번 재생 (열릴 땐 없음)
   const [slideDir, setSlideDir] = useState<SlideDir>(null);
   const { fromTs, toTs } = periodRange('month', viewMonth);
