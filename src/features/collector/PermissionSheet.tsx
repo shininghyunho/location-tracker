@@ -18,7 +18,8 @@ export function PermissionSheet({ onConfirm, onClose }: PermissionSheetProps) {
         켜야 해요. 안드로이드는 먼저 ‘앱 사용 중 허용’을 물은 뒤 ‘항상 허용’을 한 번 더 확인합니다.
       </p>
       <p className="mt-2 text-xs text-slate-600 dark:text-slate-400">
-        위치 데이터는 이 기기에만 저장되고 어디에도 전송되지 않아요.
+        위치 기록은 이 기기에만 저장돼요. 다만 지도를 볼 때는 보고 있는 지역이 OpenStreetMap에, 주변 장소
+        추천을 누르면 그 장소의 좌표가 카카오에 전달돼요.
       </p>
       <div className="mt-5 flex gap-2">
         <button
