@@ -67,6 +67,13 @@ export function BackupSheet({ onClose }: BackupSheetProps) {
       <p className="mt-2.5 text-center text-xs text-slate-600 dark:text-slate-400">
         드라이브나 메신저로 보내 보관하세요. &lsquo;가져오기&rsquo;로 언제든 복원할 수 있어요.
       </p>
+      <button
+        type="button"
+        onClick={onClose}
+        className="mt-5 w-full glass-button glass-press rounded-full py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-200"
+      >
+        닫기
+      </button>
     </BottomSheet>
   );
 }
