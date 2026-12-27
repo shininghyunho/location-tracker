@@ -12,6 +12,7 @@ const ITEMS: { overlay: Overlay; label: string }[] = [
   { overlay: 'backup', label: '내보내기' },
   { overlay: 'storage', label: '저장 용량' },
   { overlay: 'theme', label: '테마' },
+  { overlay: 'report', label: '버그 신고' },
   { overlay: 'about', label: '앱 정보' },
 ];
 

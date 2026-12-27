@@ -34,6 +34,8 @@ import { AboutSheet } from './features/about/AboutSheet';
 import { ThemeSheet } from './features/theme/ThemeSheet';
 import { UpdateDialog } from './features/update/UpdateDialog';
 import { useUpdateProposal } from './features/update/proposal';
+import { ReportSheet } from './features/report/ReportSheet';
+import { EMPTY_DRAFT } from './features/report/report';
 import { BackupSheet } from './features/backup/BackupSheet';
 import { addDaysStr, fmtDateWithDay, todayStr } from './lib/date';
 import { deleteStay, findNearestLabel, getDatesWithData, getLabelCoords, getLabeledStays, insertStay } from './db/stays';
@@ -118,6 +120,7 @@ function App() {
   // labelTarget은 열림 여부가 아니라 대상 Stay를 담으므로 별도 유지
   const [overlay, setOverlay] = useState<Overlay>(null);
   const [labelTarget, setLabelTarget] = useState<Stay | null>(null);
+  const [reportDraft, setReportDraft] = useState(EMPTY_DRAFT);
   const [selected, setSelected] = useState<Stay | null>(null);
   const [ongoingSelected, setOngoingSelected] = useState(false);
   const [mapMode, setMapMode] = useState<MapMode>('day');
@@ -437,6 +440,9 @@ function App() {
       {overlay === 'about' && <AboutSheet onClose={() => setOverlay(null)} />}
       {overlay === 'storage' && <StorageSheet onClose={() => setOverlay(null)} />}
       {overlay === 'theme' && <ThemeSheet onClose={() => setOverlay(null)} />}
+      {overlay === 'report' && (
+        <ReportSheet draft={reportDraft} onDraftChange={setReportDraft} onClose={() => setOverlay(null)} />
+      )}
       {showProposal && <UpdateDialog proposal={proposal} onClose={dismissProposal} />}
       {labelTarget && <LabelSheet stay={labelTarget} onClose={() => setLabelTarget(null)} />}
     </div>
