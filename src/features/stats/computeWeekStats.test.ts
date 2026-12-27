@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Stay } from '../../db/stays';
 import { addDaysStr } from '../../lib/date';
-import { buildDayHistory } from './computeDayStats';
+import { buildDayHistory } from './dayHistory';
 import { computeWeekStats } from './computeWeekStats';
 
 const HOME = { lat: 37.5665, lng: 126.978 };

@@ -1,16 +1,13 @@
 import type { Stay } from '../../db/stays';
-import { addDaysStr, dayStartTs, fmtDuration } from '../../lib/date';
+import { addDaysStr, dayStartTs, fmtDuration, HOUR_MS, WEEKDAYS_FROM_MON } from '../../lib/date';
 import { haversineM } from '../../lib/geo';
+import { median } from '../../lib/median';
 import { DEFAULT_STAY_PARAMS } from '../stays/stayParams';
-import { median } from './computeDayStats';
-import type { DayFacts, DayHistory, TimeSpan } from './computeDayStats';
 import { countSleeps, HOME_MIN_TOTAL_NIGHTS, SLEEP_TIME, sleepStayByDate } from './computeMonthStats';
 import { MOVE_MAX_GAP_MS, UNLABELED } from './computeStats';
 import type { MoveSegment } from './computeStats';
+import type { DayFacts, DayHistory, TimeSpan } from './dayHistory';
 import type { TextPart } from './yearSummary';
-
-export const WEEKDAYS = ['월', '화', '수', '목', '금', '토', '일'];
-const HOUR_MS = 3_600_000;
 
 // 아래 기준값은 실데이터(2026-12-27)로 결과를 보고 정했다 — 실사용하며 조정할 설정값
 const PREV_WEEKS = 4; // '평소'를 구하는 직전 주 수
@@ -207,7 +204,7 @@ function weekType(
 function summarize(days: WeekDay[]): TextPart[][] {
   const lines: TextPart[][] = [];
   const recorded = days.filter((d) => d.recorded);
-  const nameOf = (d: WeekDay) => `${WEEKDAYS[days.indexOf(d)]}요일`;
+  const nameOf = (d: WeekDay) => `${WEEKDAYS_FROM_MON[days.indexOf(d)]}요일`;
   const [longest] = [...recorded].sort((a, b) => b.outMs - a.outMs);
   if (longest.outMs >= HOUR_MS) {
     lines.push([
@@ -341,7 +338,7 @@ export function computeWeekStats(
     const isDayOver = lastTs >= nextDay;
     elapsedMs = Date.parse(isDayOver ? nextDay : lastTs) - weekStartMs;
     cutoff = {
-      weekday: WEEKDAYS[elapsed.length - 1],
+      weekday: WEEKDAYS_FROM_MON[elapsed.length - 1],
       time: isDayOver ? '24:00' : lastTs.slice(11, 16),
     };
   }

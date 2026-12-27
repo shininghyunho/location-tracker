@@ -1,7 +1,5 @@
 import type { Stay } from '../../db/stays';
-import { toDate } from '../../lib/date';
-
-const DAY_MS = 86_400_000;
+import { DAY_MS, toDate } from '../../lib/date';
 
 export interface PlaceSummary {
   visitCount: number;

@@ -1,5 +1,5 @@
 import type { Stay } from '../../db/stays';
-import { addDaysStr, dayStartTs, toDate } from '../../lib/date';
+import { addDaysStr, DAY_MS, dayStartTs, toDate } from '../../lib/date';
 import { computeStats, moveSegments, UNLABELED } from './computeStats';
 import type { PlaceStat } from './computeStats';
 
@@ -12,8 +12,6 @@ const GONE_DAYS = 90; // 이보다 오래 안 갔으면 '발길이 끊긴 곳'
 const MIN_COMPARE_DAYS = 30; // 기록이 이보다 적은 기간은 비교 대상으로 쓰지 않는다
 const SPARSE_MISSING_DAYS = 10; // 한 달에 이만큼 이상 비면 거리가 실제보다 적다고 알린다
 const COMPARE_PLACE_COUNT = 4;
-
-const DAY_MS = 86_400_000;
 
 export interface RisingPlace {
   key: string;

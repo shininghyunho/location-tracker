@@ -1,13 +1,12 @@
 import { useState } from 'react';
 import { BottomSheet } from '../../components/BottomSheet';
 import { ChevronLeft, ChevronRight } from '../../components/icons';
+import { WEEKDAYS_FROM_SUN } from '../../lib/date';
 import { slideClass } from '../../lib/slide';
 import type { SlideDir } from '../../lib/slide';
 import { useSwipe } from '../../lib/useSwipe';
 import { shiftPeriod, startOfPeriod } from '../stats/period';
 import { buildMonthGrid } from './monthGrid';
-
-const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 
 interface CalendarSheetProps {
   value: string; // 현재 선택 날짜 YYYY-MM-DD
@@ -64,7 +63,7 @@ export function CalendarSheet({ value, today, dataDays, onPick, onClose }: Calen
       </div>
       <div {...swipeMonth} className="overflow-x-hidden">
         <div className="grid grid-cols-7 gap-1 pb-1 text-center text-xs text-slate-600 dark:text-slate-400">
-          {WEEKDAYS.map((w) => (
+          {WEEKDAYS_FROM_SUN.map((w) => (
             <div key={w} className="py-1">
               {w}
             </div>

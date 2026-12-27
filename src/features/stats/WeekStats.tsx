@@ -1,18 +1,19 @@
 import { useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { SelectionMarker } from '../../components/SelectionMarker';
-import { fmtDuration } from '../../lib/date';
-import type { DayHistory } from './computeDayStats';
-import { computeWeekStats, WEEKDAYS } from './computeWeekStats';
+import { fmtDuration, WEEKDAYS_FROM_MON } from '../../lib/date';
+import { tenthRow, timeRow } from './compareRows';
+import { CompareTable } from './CompareTable';
+import { computeWeekStats } from './computeWeekStats';
 import type { WeekDay, WeekStatsResult } from './computeWeekStats';
+import type { DayHistory } from './dayHistory';
 import { Card, SUB } from './StatsCard';
+import { pct, TRACK } from './statsFormat';
+import { SummaryCard } from './SummaryLines';
 import { fmtMonthDay } from './yearSummary';
 
 const MOVE_COLOR = 'bg-pink-500';
-const TRACK = 'bg-slate-900/[0.07] dark:bg-white/10';
 const FIRST_OUT_FROM_H = 4; // 첫 외출은 새벽 4시부터 센다
-
-const pct = (part: number, whole: number) => `${(part / whole) * 100}%`;
 
 function fmtClock(hour: number): string {
   const min = Math.round(hour * 60);
@@ -61,13 +62,13 @@ function WeekTimeline({ days, topPlaces, colorOf, etcColor }: { days: WeekDay[] 
             key={d.date}
             type="button"
             disabled={d.isFuture}
-            aria-label={`${WEEKDAYS[i]}요일`}
+            aria-label={`${WEEKDAYS_FROM_MON[i]}요일`}
             data-selected={selected === i || undefined}
             aria-pressed={selected === i}
             onClick={() => setSelected(selected === i ? null : i)}
             className="flex items-center gap-1.5 rounded text-xs disabled:opacity-40"
           >
-            <span className="w-5 shrink-0">{WEEKDAYS[i]}</span>
+            <span className="w-5 shrink-0">{WEEKDAYS_FROM_MON[i]}</span>
             <span className={`relative block h-5 flex-1 overflow-hidden rounded ${TRACK}`}>
               {d.spans.map((s, j) => (
                 <span
@@ -86,7 +87,7 @@ function WeekTimeline({ days, topPlaces, colorOf, etcColor }: { days: WeekDay[] 
       <HourAxis hours={[0, 6, 12, 18, 24]} className="pl-[26px]" />
       {selected !== null && (
         <p className="pt-2.5 text-[13px]">
-          {fmtMonthDay(days[selected].date)} ({WEEKDAYS[selected]}): {dayDetail(days[selected])}
+          {fmtMonthDay(days[selected].date)} ({WEEKDAYS_FROM_MON[selected]}): {dayDetail(days[selected])}
         </p>
       )}
       <div className={`flex flex-wrap gap-x-3 gap-y-1 pt-2.5 ${SUB}`}>
@@ -98,58 +99,6 @@ function WeekTimeline({ days, topPlaces, colorOf, etcColor }: { days: WeekDay[] 
         ))}
       </div>
     </>
-  );
-}
-
-interface CompareRow {
-  name: string;
-  before: number;
-  after: number;
-  format: (v: number) => string;
-}
-
-// 표시 단위로 먼저 반올림해야 두 값의 차이와 변화 칸이 어긋나지 않는다
-const tenthRow = (name: string, before: number, after: number, unit: string): CompareRow => ({
-  name,
-  before: Math.round(before * 10),
-  after: Math.round(after * 10),
-  format: (v) => `${(v / 10).toFixed(1)}${unit}`,
-});
-const timeRow = (name: string, beforeMs: number, afterMs: number): CompareRow => ({
-  name,
-  before: Math.round(beforeMs / 60_000),
-  after: Math.round(afterMs / 60_000),
-  format: (v) => fmtDuration(v * 60_000),
-});
-
-function CompareTable({ heads, rows }: { heads: string[]; rows: CompareRow[] }) {
-  return (
-    <table className="w-full text-right text-[13px] tabular-nums">
-      <thead className={SUB}>
-        <tr>
-          <th />
-          {heads.map((h) => (
-            <th key={h} className="pb-1.5 font-normal">
-              {h}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map(({ name, before, after, format }) => (
-          <tr key={name} className="border-t border-slate-900/10 dark:border-white/10">
-            <th className="whitespace-nowrap py-1.5 text-left font-normal">{name}</th>
-            <td className="whitespace-nowrap pl-1.5">{format(before)}</td>
-            <td className="whitespace-nowrap pl-1.5">{format(after)}</td>
-            <td className="whitespace-nowrap pl-1.5 font-bold">
-              {before === after
-                ? '같음'
-                : `${after > before ? '+' : '−'}${format(Math.abs(after - before))}`}
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
   );
 }
 
@@ -166,7 +115,7 @@ function FirstOuts({ days }: { days: WeekDay[] }) {
       <ul className="flex flex-col gap-2 text-xs">
         {days.map((d, i) => (
           <li key={d.date} className="flex items-center gap-1.5">
-            <span className="w-5 shrink-0">{WEEKDAYS[i]}</span>
+            <span className="w-5 shrink-0">{WEEKDAYS_FROM_MON[i]}</span>
             <div className="relative h-0.5 flex-1 bg-slate-900/15 dark:bg-white/20">
               {d.firstOutH !== null && (
                 <div
@@ -246,17 +195,7 @@ export function WeekStats({ history, week, today, places, ...colors }: WeekStats
 
   return (
     <>
-      <section className="glass-card break-keep rounded-[22px] p-4 text-sm text-slate-900 dark:text-slate-100">
-        <h3 className="pb-2 text-xl font-bold">{stats.type}</h3>
-        <ul className="flex flex-col gap-2">
-          {stats.summary.map((line, i) => (
-            <li key={i}>
-              {line.map((part, j) =>
-                part.bold ? <b key={j}>{part.text}</b> : <span key={j}>{part.text}</span>,
-              )}
-            </li>
-          ))}
-        </ul>
+      <SummaryCard type={stats.type} lines={stats.summary}>
         {cutText && (
           <p className={`pt-2.5 ${SUB}`}>
             {cutText}의 기록입니다. 한 주가 끝나면 달라질 수 있습니다.
@@ -267,7 +206,7 @@ export function WeekStats({ history, week, today, places, ...colors }: WeekStats
             {stats.elapsedDays}일 중 {stats.recordedDays}일만 기록되어 있습니다.
           </p>
         )}
-      </section>
+      </SummaryCard>
 
       {places}
 
@@ -279,6 +218,7 @@ export function WeekStats({ history, week, today, places, ...colors }: WeekStats
         {split ? (
           <>
             <CompareTable
+              nowrapName
               heads={['평일', '주말', '차이']}
               rows={[
                 timeRow('외출 시간', split.weekday.outMs, split.weekend.outMs),
@@ -330,6 +270,7 @@ export function WeekStats({ history, week, today, places, ...colors }: WeekStats
         {compare ? (
           <>
             <CompareTable
+              nowrapName
               heads={['4주 평균', '이번 주', '변화']}
               rows={[
                 tenthRow('이동 거리', compare.prev.distanceM / 1000, compare.cur.distanceM / 1000, 'km'),

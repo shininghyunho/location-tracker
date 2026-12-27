@@ -5,13 +5,11 @@ import { useQuery } from '@tanstack/react-query';
 import { getVisitDaysByLabel } from '../../db/stays';
 import { buildMonthGrid } from '../calendar/monthGrid';
 import { periodRange, shiftPeriod, startOfPeriod } from './period';
-import { todayStr } from '../../lib/date';
+import { todayStr, WEEKDAYS_FROM_SUN } from '../../lib/date';
 import { slideClass } from '../../lib/slide';
 import type { SlideDir } from '../../lib/slide';
 import { longestStreak } from './attendance';
 import { useSwipe } from '../../lib/useSwipe';
-
-const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 
 // date가 든 달부터 보여준다 — 지난 날의 일 통계에서 펼치면 그날이 든 달이 나온다
 export function PlaceCalendar({ label, date }: { label: string; date?: string }) {
@@ -82,7 +80,7 @@ export function PlaceCalendar({ label, date }: { label: string; date?: string })
         </button>
       </div>
       <div className="grid grid-cols-7 gap-1 pb-1 text-center text-[10px] text-slate-600 dark:text-slate-400">
-        {WEEKDAYS.map((w) => (
+        {WEEKDAYS_FROM_SUN.map((w) => (
           <div key={w}>{w}</div>
         ))}
       </div>

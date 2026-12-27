@@ -1,8 +1,9 @@
 import type { Stay } from '../../db/stays';
-import { addDaysStr } from '../../lib/date';
-import { findNewPlaces, HISTORY_MIN_DAYS, median } from './computeDayStats';
-import type { DayFacts, DayHistory } from './computeDayStats';
+import { addDaysStr, dayNo } from '../../lib/date';
+import { median } from '../../lib/median';
 import { MOVE_MAX_GAP_MS, UNLABELED } from './computeStats';
+import { findNewPlaces, HISTORY_MIN_DAYS } from './dayHistory';
+import type { DayFacts, DayHistory } from './dayHistory';
 import { shiftPeriod } from './period';
 import { josa } from './yearSummary';
 import type { TextPart } from './yearSummary';
@@ -117,7 +118,6 @@ interface MonthData {
   enough: boolean;
 }
 
-const dayNo = (date: string) => Number(date.slice(8, 10));
 const sumDistance = (days: DayFacts[]) => days.reduce((sum, d) => sum + d.distanceM, 0);
 
 function monthDates(month: string): string[] {
