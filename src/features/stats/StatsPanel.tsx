@@ -89,7 +89,7 @@ export function StatsPanel({ onClose }: { onClose: () => void }) {
 
   // 색·요일 상위 자리는 라벨된 장소에만 — 이름 없는 장소(합산 묶음)는 회색·'기타' 취급
   const labeled = stats.places.filter((p) => p.key !== UNLABELED);
-  const topDuration = stats.places.reduce((max, p) => Math.max(max, p.durationMs), 0);
+  const topVisits = stats.places.reduce((max, p) => Math.max(max, p.visitCount), 1);
   const colorOf = (key: string) => {
     if (key === UNLABELED) return ETC_COLOR;
     const idx = labeled.findIndex((p) => p.key === key);
@@ -197,7 +197,7 @@ export function StatsPanel({ onClose }: { onClose: () => void }) {
                       <div className="mt-1 h-2 rounded bg-slate-100 dark:bg-slate-800">
                         <div
                           className={`h-2 rounded ${colorOf(p.key)}`}
-                          style={{ width: `${(p.durationMs / topDuration) * 100}%` }}
+                          style={{ width: `${(p.visitCount / topVisits) * 100}%` }}
                         />
                       </div>
                       {expanded === p.key && (

@@ -9,6 +9,11 @@ export const UNLABELED = '이름 없는 장소';
 // 3시간 초과 간격은 수집 공백(앱 꺼짐)으로 보고 이동에서 제외 — 실사용하며 조정할 설정값(설계 §3)
 export const MOVE_MAX_GAP_MS = 3 * 3_600_000;
 
+// 같은 장소를 이보다 짧게 비운 것은 새 방문으로 세지 않는다. 넓은 장소 안에서 움직이면 떠난 적이
+// 없어도 체류가 둘로 저장되는데, 실데이터(2026-12-27)에서 이런 조각의 간격이 대부분 10분 이내였고
+// 10분 이내 간격 18건 중 400m 넘게 벗어난 경우는 없었다
+export const REVISIT_MIN_GAP_MS = 10 * 60_000;
+
 const HOUR_MS = 3_600_000;
 
 export interface PlaceStat {
@@ -24,7 +29,7 @@ export interface MoveStat {
 }
 
 export interface StatsResult {
-  places: PlaceStat[]; // durationMs 내림차순
+  places: PlaceStat[]; // visitCount 내림차순, 같으면 durationMs 내림차순
   weekdayByPlace: Record<string, number[]>; // key → 요일별 ms (0=월 … 6=일)
   heatmap: Record<string, number[][]>; // key → [요일7][시간대24] ms
   move: MoveStat;
@@ -32,6 +37,17 @@ export interface StatsResult {
 
 function weekdayIdx(dateStr: string): number {
   return (new Date(`${dateStr}T12:00:00`).getDay() + 6) % 7;
+}
+
+// 직전 체류에서 떠나지 않고 이어진 조각인지 — 시간은 합산하되 방문 횟수는 늘리지 않는다
+function continuesVisit(prev: Stay | undefined, next: Stay): boolean {
+  if (!prev || prev.label !== next.label) return false;
+  if (Date.parse(next.start_ts) - Date.parse(prev.end_ts) > REVISIT_MIN_GAP_MS) return false;
+  // 이름이 없으면 서로 다른 장소일 수 있어 거리로 확인한다
+  return (
+    next.label !== null ||
+    haversineM(prev.lat, prev.lng, next.lat, next.lng) <= DEFAULT_STAY_PARAMS.radiusM
+  );
 }
 
 export interface MoveSegment {
@@ -61,14 +77,14 @@ export function computeStats(stays: Stay[], fromTs: string, toTs: string): Stats
   const weekdayByPlace: Record<string, number[]> = {};
   const heatmap: Record<string, number[][]> = {};
 
-  for (const s of stays) {
+  for (const [i, s] of stays.entries()) {
     const key = s.label ?? UNLABELED;
     // 경계에 걸친 stay는 기간 안쪽만 합산 — 밤샘 체류 이중 집계 방지(설계 §3 클리핑)
     const start = s.start_ts > fromTs ? s.start_ts : fromTs;
     const end = s.end_ts < toTs ? s.end_ts : toTs;
 
     const stat = acc.get(key) ?? { key, durationMs: 0, visitCount: 0 };
-    stat.visitCount++;
+    if (!continuesVisit(stays[i - 1], s)) stat.visitCount++;
     stat.durationMs += Date.parse(end) - Date.parse(start);
     acc.set(key, stat);
 
@@ -106,7 +122,9 @@ export function computeStats(stays: Stay[], fromTs: string, toTs: string): Stats
     // 이름 없는 장소는 여러 장소의 합산이라 순위가 과장됨 — 항상 맨 아래 고정
     places: [...acc.values()].sort(
       (a, b) =>
-        Number(a.key === UNLABELED) - Number(b.key === UNLABELED) || b.durationMs - a.durationMs,
+        Number(a.key === UNLABELED) - Number(b.key === UNLABELED) ||
+        b.visitCount - a.visitCount ||
+        b.durationMs - a.durationMs,
     ),
     weekdayByPlace,
     heatmap,

@@ -60,16 +60,50 @@ describe('computeStats — 자정 분할과 히트맵 배분', () => {
 });
 
 describe('computeStats — 장소 랭킹', () => {
-  it('체류 시간 내림차순으로 정렬하고 방문 횟수를 센다', () => {
+  it('체류 시간이 짧아도 방문 횟수가 많은 장소가 앞에 온다', () => {
     const stays = [
       stay('2026-07-13T09:00:00+09:00', '2026-07-13T10:00:00+09:00', FAR, '회사'),
       stay('2026-07-13T12:00:00+09:00', '2026-07-13T15:00:00+09:00', HOME, '집'),
       stay('2026-07-14T09:00:00+09:00', '2026-07-14T10:00:00+09:00', FAR, '회사'),
     ];
     const { places } = computeStats(stays, FROM, TO);
-    expect(places.map((p) => p.key)).toEqual(['집', '회사']);
-    expect(places[1].visitCount).toBe(2);
-    expect(places[1].durationMs).toBe(2 * HOUR);
+    expect(places.map((p) => p.key)).toEqual(['회사', '집']);
+    expect(places[0].visitCount).toBe(2);
+    expect(places[0].durationMs).toBe(2 * HOUR);
+  });
+
+  it('방문 횟수가 같으면 체류 시간이 긴 순이다', () => {
+    const stays = [
+      stay('2026-07-13T09:00:00+09:00', '2026-07-13T10:00:00+09:00', FAR, '회사'),
+      stay('2026-07-13T12:00:00+09:00', '2026-07-13T15:00:00+09:00', HOME, '집'),
+    ];
+    expect(computeStats(stays, FROM, TO).places.map((p) => p.key)).toEqual(['집', '회사']);
+  });
+
+  it('같은 장소가 10분 이내 간격으로 쪼개져 있으면 1회로 세고 시간은 모두 더한다', () => {
+    const stays = [
+      stay('2026-07-13T10:50:00+09:00', '2026-07-13T11:10:00+09:00', HOME, '집'),
+      stay('2026-07-13T11:16:00+09:00', '2026-07-13T11:56:00+09:00', HOME, '집'),
+    ];
+    const { places } = computeStats(stays, FROM, TO);
+    expect(places[0].visitCount).toBe(1);
+    expect(places[0].durationMs).toBe(1 * HOUR);
+  });
+
+  it('10분 넘게 비웠다 돌아오면 새 방문으로 센다', () => {
+    const stays = [
+      stay('2026-07-13T09:00:00+09:00', '2026-07-13T11:00:00+09:00', HOME, '집'),
+      stay('2026-07-13T11:18:00+09:00', '2026-07-13T12:00:00+09:00', HOME, '집'),
+    ];
+    expect(computeStats(stays, FROM, TO).places[0].visitCount).toBe(2);
+  });
+
+  it('이름 없는 체류는 간격이 짧아도 위치가 다르면 각각 센다', () => {
+    const stays = [
+      stay('2026-07-13T09:00:00+09:00', '2026-07-13T10:00:00+09:00', HOME, null),
+      stay('2026-07-13T10:06:00+09:00', '2026-07-13T11:00:00+09:00', FAR, null),
+    ];
+    expect(computeStats(stays, FROM, TO).places[0].visitCount).toBe(2);
   });
 
   it('이름 없는 장소는 시간이 가장 길어도 맨 아래로 고정된다', () => {
