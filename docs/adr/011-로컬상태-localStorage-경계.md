@@ -40,3 +40,4 @@
 | `featureHints` | 빨간 점이 남은 2단계 기능 목록(2단계 전이면 키 없음) | `src/features/hints/hints.ts` |
 | `update.dismissed` | 미룬 업데이트 버전과 그 뒤 앱을 연 횟수 | `src/features/update/proposal.ts` |
 | `placeTapHint` | 통계 머문 곳 클릭 안내를 끝냈는지(`done`) | `src/features/stats/placeTapHint.ts` |
+| `errorLog` | 최근 경고·오류 최대 20건(좌표·장소 이름·시각은 지우고 저장) | `src/lib/errorLog.ts` |
