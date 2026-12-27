@@ -2,7 +2,7 @@ import { ChevronLeft, ChevronRight } from '../../components/icons';
 import { useState } from 'react';
 import type { TouchEvent } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { getVisitDaysByLabel } from '../../db/stays';
+import { getVisitDaysByLabel } from '../../db/labels';
 import { buildMonthGrid } from '../calendar/monthGrid';
 import { periodRange, shiftPeriod, startOfPeriod } from './period';
 import { todayStr } from '../../lib/date';

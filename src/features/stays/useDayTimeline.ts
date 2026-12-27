@@ -1,13 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { getCollectorPointsAfter, getPointsByDate } from '../../db/points';
 import type { Point } from '../../db/points';
-import {
-  findNearestLabel,
-  getLastCollectorStay,
-  getStaysByDate,
-  insertStay,
-  updateStayEnd,
-} from '../../db/stays';
+import { findNearestLabel } from '../../db/labels';
+import { getLastCollectorStay, getStaysByDate, insertStay, updateStayEnd } from '../../db/stays';
 import type { Stay } from '../../db/stays';
 import { detectStays } from './detectStays';
 import type { StayDraft } from './detectStays';

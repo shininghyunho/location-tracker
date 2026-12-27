@@ -1,5 +1,6 @@
 import { getCollectorPointsAfter, insertPoint } from '../db/points';
-import { findNearestLabel, getLastCollectorStayEnd, insertStay } from '../db/stays';
+import { findNearestLabel } from '../db/labels';
+import { getLastCollectorStayEnd, insertStay } from '../db/stays';
 import { detectStays } from '../features/stays/detectStays';
 
 // README 캡처 전용 데모 데이터(웹 ?demo) — 라벨 붙은 2주치 + 최근 3일 이동 궤적.

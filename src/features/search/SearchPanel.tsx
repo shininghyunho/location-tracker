@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { getLabelVisitCounts, getStaysByLabel } from '../../db/stays';
+import { getLabelVisitCounts, getStaysByLabel } from '../../db/labels';
 import { fmtDateWithDay, fmtDuration, todayStr } from '../../lib/date';
 import { computePlaceSummary } from './placeSummary';
 import { getSearchHistory, pushSearchHistory, removeSearchHistory } from './searchHistory';

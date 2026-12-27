@@ -38,7 +38,8 @@ import { ReportSheet } from './features/report/ReportSheet';
 import { EMPTY_DRAFT } from './features/report/report';
 import { BackupSheet } from './features/backup/BackupSheet';
 import { addDaysStr, fmtDateWithDay, todayStr } from './lib/date';
-import { deleteStay, findNearestLabel, getDatesWithData, getLabelCoords, getLabeledStays, insertStay } from './db/stays';
+import { findNearestLabel, getLabelCoords, getLabeledStays } from './db/labels';
+import { deleteStay, getDatesWithData, insertStay } from './db/stays';
 import type { Stay } from './db/stays';
 import { countPoints } from './db/points';
 
