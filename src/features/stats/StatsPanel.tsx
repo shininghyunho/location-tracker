@@ -47,12 +47,12 @@ export function StatsPanel({ onClose }: { onClose: () => void }) {
     setAnchor(shiftPeriod(unit, anchor, delta));
   };
 
-  // 본문을 오른쪽으로 쓸면 일→주→월→연→일, 왼쪽으로 쓸면 반대로 돈다. 새 화면은 손가락이 움직인 쪽으로 들어온다
+  // 본문을 왼쪽으로 쓸면 일→주→월→연→일, 오른쪽으로 쓸면 반대로 돈다. 새 화면은 손가락이 움직인 쪽으로 들어온다
   const turnUnit = (delta: number, dir: SlideDir) =>
     changeUnit(UNITS[(UNITS.indexOf(unit) + delta + UNITS.length) % UNITS.length], dir);
   const swipeUnit = useSwipe(
-    () => turnUnit(-1, 'next'),
-    () => turnUnit(1, 'prev'),
+    () => turnUnit(1, 'next'),
+    () => turnUnit(-1, 'prev'),
   );
   // 날짜 위에서만 기간을 넘긴다. 왼쪽 스와이프 = 다음 기간(미래는 ▶ 버튼과 동일하게 차단), 오른쪽 스와이프 = 이전 기간
   const swipePeriod = useSwipe(
