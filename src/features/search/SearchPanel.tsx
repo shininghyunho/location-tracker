@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { getLabelVisitCounts, getStaysByLabel } from '../../db/stays';
-import { ChevronLeft } from '../../components/icons';
 import { fmtDateWithDay, fmtDuration, todayStr } from '../../lib/date';
 import { computePlaceSummary } from './placeSummary';
 import { getSearchHistory, pushSearchHistory, removeSearchHistory } from './searchHistory';
@@ -20,13 +19,12 @@ function fmtDaysAgo(days: number): string {
 }
 
 interface SearchPanelProps {
-  onClose: () => void;
   onPickDate: (date: string) => void;
   // 발자국 지도의 원 탭 → 그 장소 상세로 바로 진입 (열 때마다 remount라 초기값으로 충분)
   initialQuery?: string;
 }
 
-export function SearchPanel({ onClose, onPickDate, initialQuery }: SearchPanelProps) {
+export function SearchPanel({ onPickDate, initialQuery }: SearchPanelProps) {
   const [query, setQuery] = useState(initialQuery ?? '');
   const [history, setHistory] = useState(getSearchHistory);
   const { data: places = [] } = useQuery({
@@ -54,18 +52,8 @@ export function SearchPanel({ onClose, onPickDate, initialQuery }: SearchPanelPr
   const summary = useMemo(() => computePlaceSummary(visits, todayStr()), [visits]);
 
   return (
-    <div className="fixed inset-0 z-[1100] glass-page flex flex-col p-4">
-      <header className="flex items-center gap-3 pb-3 pt-6">
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="뒤로"
-          className="glass glass-press flex h-10 w-10 items-center justify-center rounded-full text-slate-900 dark:text-slate-100"
-        >
-          <ChevronLeft />
-        </button>
-        <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">장소 검색</h2>
-      </header>
+    <div className="absolute inset-0 flex flex-col px-4 pt-10">
+      <h1 className="pb-3 text-xl font-bold leading-[44px] text-slate-900 dark:text-slate-100">장소 검색</h1>
 
       <div className="flex items-center gap-2 rounded-full px-4 py-3 glass">
         <svg
@@ -87,7 +75,7 @@ export function SearchPanel({ onClose, onPickDate, initialQuery }: SearchPanelPr
         />
       </div>
 
-      <div className="mt-3 flex flex-col gap-3 overflow-y-auto pb-4">
+      <div className="mt-3 flex flex-col gap-3 overflow-y-auto overscroll-contain pb-3">
         {selected === null ? (
           <>
             {q === '' && recent.length > 0 && (

@@ -29,7 +29,7 @@ const UNIT_LABELS: Record<PeriodUnit, string> = { day: '일', week: '주', month
 const PLACE_COLORS = ['bg-blue-500', 'bg-emerald-500', 'bg-amber-500', 'bg-violet-500'];
 const ETC_COLOR = 'bg-slate-400';
 
-export function StatsPanel({ onClose }: { onClose: () => void }) {
+export function StatsPanel() {
   const today = todayStr();
   const [unit, setUnit] = useState<PeriodUnit>('week');
   const [anchor, setAnchor] = useState(() => startOfPeriod('week', today));
@@ -108,18 +108,8 @@ export function StatsPanel({ onClose }: { onClose: () => void }) {
   );
 
   return (
-    <div className="fixed inset-0 z-[1100] glass-page flex flex-col p-4">
-      <header className="flex items-center gap-3 pb-3 pt-6">
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="뒤로"
-          className="glass glass-press flex h-10 w-10 items-center justify-center rounded-full text-slate-900 dark:text-slate-100"
-        >
-          <ChevronLeft />
-        </button>
-        <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">통계</h2>
-      </header>
+    <div className="absolute inset-0 flex flex-col px-4 pt-10">
+      <h1 className="pb-3 text-xl font-bold leading-[44px] text-slate-900 dark:text-slate-100">통계</h1>
 
       <div className="flex items-center justify-between rounded-full p-1 glass">
         <div className="flex gap-0.5">
@@ -160,7 +150,7 @@ export function StatsPanel({ onClose }: { onClose: () => void }) {
         </div>
       </div>
 
-      <div {...swipeUnit} className="mt-3 flex grow flex-col overflow-x-hidden overflow-y-auto pb-4">
+      <div {...swipeUnit} className="mt-3 flex grow flex-col overflow-x-hidden overflow-y-auto overscroll-contain pb-3">
         {/* key로 remount → 기간이 바뀔 때마다 이동 방향의 slide-in이 한 번 재생된다 */}
         <div key={`${unit}-${anchor}`} className={`flex flex-col gap-3 ${slideClass(slideDir)}`}>
           {unit === 'day' ? (

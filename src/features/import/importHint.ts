@@ -20,7 +20,7 @@ export function dismissImportHint() {
   localStorage.setItem(KEY, 'done');
 }
 
-// 메뉴 버튼 → '가져오기' 항목으로 이어지는 빨간 점의 표시 여부. 가져오기 안내를 한 번 열면 끝난다
+// 설정 탭 → '가져오기' 항목으로 이어지는 빨간 점의 표시 여부. 가져오기 안내를 한 번 열면 끝난다
 export function useImportHint() {
   const [show, setShow] = useState(false);
   useEffect(() => {
