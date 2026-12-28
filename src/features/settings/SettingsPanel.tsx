@@ -29,7 +29,7 @@ export function SettingsPanel({ importing, hints, onOpen }: SettingsPanelProps) 
       ? ` ${Math.round((importing.done / importing.total) * 100)}%`
       : '';
   return (
-    <div className="absolute inset-0 overflow-y-auto overscroll-contain px-4 pb-3 pt-10 text-slate-900 dark:text-slate-100">
+    <div className="absolute inset-0 mx-auto max-w-[40rem] overflow-y-auto overscroll-contain px-4 pb-3 pt-10 short:pt-2 wide:pt-4 text-slate-900 dark:text-slate-100">
       <h1 className="text-xl font-bold leading-[44px]">설정</h1>
       <div className="glass-card mt-3 overflow-hidden rounded-[22px] py-1.5">
         <button

@@ -48,7 +48,7 @@ export function SearchPanel({ onPickDate }: SearchPanelProps) {
   const summary = useMemo(() => computePlaceSummary(visits, todayStr()), [visits]);
 
   return (
-    <div className="absolute inset-0 flex flex-col px-4 pt-10">
+    <div className="absolute inset-0 mx-auto flex max-w-[40rem] flex-col px-4 pt-10 short:pt-2 wide:pt-4">
       <h1 className="pb-3 text-xl font-bold leading-[44px] text-slate-900 dark:text-slate-100">장소 검색</h1>
 
       <div className="flex items-center gap-2 rounded-full px-4 py-3 glass">

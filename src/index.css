@@ -100,6 +100,41 @@
       radial-gradient(90% 45% at 100% 100%, #2f3c78, transparent), #141924;
   }
 
+  @media screen(wide) {
+    /* 왼쪽 칸은 지도, 나머지는 원래 순서대로 오른쪽 칸. 안내가 없는 줄에 간격이 남지 않게 row-gap 대신 margin을 쓴다 */
+    .home-layout {
+      grid-template-columns: minmax(0, 1fr) minmax(280px, 42%);
+      grid-template-rows: repeat(5, auto) 1fr;
+    }
+    .home-layout > * {
+      grid-column: 2;
+      min-width: 0;
+      margin-bottom: 12px;
+    }
+    .home-layout > :last-child {
+      grid-row: 6;
+      margin-bottom: 0;
+    }
+    .home-layout > .home-map {
+      grid-area: 1 / 1 / -1 / 2;
+      position: sticky;
+      top: 16px;
+      align-self: start;
+      margin-bottom: 0;
+    }
+    /* 홀수 카드는 왼쪽, 짝수 카드는 오른쪽. CSS columns는 카드를 펼칠 때 다른 카드가 옆 칸으로 옮겨 가서 쓰지 않는다 */
+    .stats-cards > * {
+      float: left;
+      clear: left;
+      width: calc(50% - 6px);
+      margin-bottom: 12px;
+    }
+    .stats-cards > :nth-child(even) {
+      float: right;
+      clear: right;
+    }
+  }
+
   .glass,
   .glass-card,
   .glass-nav,

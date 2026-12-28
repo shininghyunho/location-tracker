@@ -74,6 +74,12 @@ export function MapView({
     }).addTo(map);
     layerRef.current = L.layerGroup().addTo(map);
     mapRef.current = map;
+    // 폴드를 접고 펴거나 폰을 돌려 지도 너비가 바뀌면 하루 전체 범위를 다시 맞춘다.
+    // 높이만 바뀔 때(키보드)와 장소를 골라 보는 중에는 카메라를 그대로 둔다
+    map.on('resize', (e: L.ResizeEvent) => {
+      if (e.newSize.x !== e.oldSize.x && boundsRef.current && !hadFocusRef.current)
+        map.fitBounds(boundsRef.current, { ...FIT_OPTS, animate: false });
+    });
     return () => {
       map.remove();
       mapRef.current = null;
@@ -189,8 +195,8 @@ export function MapView({
 
   return (
     // 페인트 격리 — Android WebView가 leaflet 변환 레이어 탓에 스크롤 밖 영역을 백화시키는 문제 방지
-    <div className="glass-map relative [contain:paint] [transform:translateZ(0)]">
-      <div ref={containerRef} className="h-64 w-full rounded-[28px]" />
+    <div className="home-map glass-map relative [contain:paint] [transform:translateZ(0)]">
+      <div ref={containerRef} className="h-64 w-full rounded-[28px] short:h-36 tall:h-[42cqh] wide:h-[calc(100cqh-1.75rem)]" />
       <button
         type="button"
         onClick={onMyLocation}

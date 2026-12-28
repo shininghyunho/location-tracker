@@ -6,7 +6,7 @@ interface AppHeaderProps {
 
 export function AppHeader({ isCollecting, onTitleTap, onStatusTap }: AppHeaderProps) {
   return (
-    <header className="flex items-center justify-between pt-6">
+    <header className="flex items-center justify-between pt-6 short:pt-0 wide:pt-0">
       <h1>
         <button
           type="button"

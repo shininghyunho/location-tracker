@@ -120,10 +120,10 @@ export function StatsPanel({ hints, onSeen }: StatsPanelProps) {
   );
 
   return (
-    <div className="absolute inset-0 flex flex-col px-4 pt-10">
+    <div className="absolute inset-0 flex flex-col px-4 pt-10 short:pt-2 wide:pt-4">
       <h1 className="pb-3 text-xl font-bold leading-[44px] text-slate-900 dark:text-slate-100">통계</h1>
 
-      <div className="flex items-center justify-between rounded-full p-1 glass">
+      <div className="flex flex-wrap items-center justify-between rounded-[26px] p-1 glass">
         <div className="relative flex gap-0.5">
           <SelectionMarker className="rounded-full bg-blue-600" />
           {UNITS.map((u) => (
@@ -174,7 +174,7 @@ export function StatsPanel({ hints, onSeen }: StatsPanelProps) {
 
       <div {...swipeUnit} className="mt-3 flex grow flex-col overflow-x-hidden overflow-y-auto overscroll-contain pb-3">
         {/* key로 remount → 기간이 바뀔 때마다 이동 방향의 slide-in이 한 번 재생된다 */}
-        <div key={`${unit}-${anchor}`} className={`flex flex-col gap-3 ${slideClass(slideDir)}`}>
+        <div key={`${unit}-${anchor}`} className={`stats-cards flex flex-col gap-3 wide:flow-root ${slideClass(slideDir)}`}>
           {unit === 'day' ? (
             history && <DayStats history={history} date={anchor} today={today} />
           ) : unit === 'year' ? (
