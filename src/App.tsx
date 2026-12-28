@@ -9,7 +9,6 @@ import { StorageSheet } from './features/cleanup/StorageSheet';
 import { useAutoCleanup } from './features/cleanup/useAutoCleanup';
 import { useDayTimeline } from './features/stays/useDayTimeline';
 import { MapView } from './features/map/MapView';
-import type { MapMode } from './features/map/MapView';
 import { useMapData } from './features/map/useMapData';
 import { LabelSheet } from './features/stays/LabelSheet';
 import { StayList } from './features/stays/StayList';
@@ -93,16 +92,11 @@ function App() {
   const [labelTarget, setLabelTarget] = useState<Stay | null>(null);
   const [reportDraft, setReportDraft] = useState(EMPTY_DRAFT);
   const [selected, setSelected] = useState<Selection>(null);
-  const [mapMode, setMapMode] = useState<MapMode>('day');
-  // 발자국 원 탭으로 검색을 열 때 그 장소 상세로 바로 진입시키는 초기 검색어
-  const [searchLabel, setSearchLabel] = useState<string | null>(null);
-
-  const { trackPoints, stayMarkers, focus, footprints } = useMapData({
+  const { trackPoints, stayMarkers, focus } = useMapData({
     points: data?.points,
     stays,
     ongoing,
     selected,
-    mode: mapMode,
   });
   // 날짜 변경 방향 — 새 날짜 콘텐츠가 이동 방향에서 밀려 들어오는 애니메이션에 쓴다 (초기 로드엔 없음)
   const [slideDir, setSlideDir] = useState<SlideDir>(null);
@@ -141,12 +135,6 @@ function App() {
     setDate(d);
   };
 
-  // 검색 탭으로 직접 열 때는 발자국에서 넘어온 검색어를 비운다
-  const selectTab = (t: Tab) => {
-    setSearchLabel(null);
-    setTab(t);
-  };
-
   // 설정 항목을 열면 그 항목의 빨간 점을 없앤다
   const openSetting = (o: Overlay) => {
     if (o === 'importGuide') finishImport();
@@ -158,12 +146,6 @@ function App() {
   const openLabel = (s: Stay) => {
     if (!s.label) finishFeature('unnamed');
     setLabelTarget(s);
-  };
-
-  const selectStay = (s: Selection) => {
-    setSelected(s);
-    // 발자국 모드에서 카드를 고르면 하루 모드로 복귀 — 포커스 이동이 하루 궤적 위에서만 의미 있다
-    if (s) setMapMode('day');
   };
 
   // 수집 시작(시트에서 호출): 이미 '항상 허용'이면 바로 시작, 아니면 사전 설명 모달(U9)부터
@@ -187,7 +169,7 @@ function App() {
   const onStayTap = (id: number) => {
     const stay = stays.find((s) => s.id === id);
     if (!stay) return;
-    selectStay(stay);
+    setSelected(stay);
     cardRefs.current.get(id)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   };
 
@@ -304,18 +286,8 @@ function App() {
               trackPoints={trackPoints}
               stays={stayMarkers}
               focus={focus}
-              mode={mapMode}
               fitKey={date}
-              footprints={footprints}
-              onModeChange={(m) => {
-                setMapMode(m);
-                if (m === 'all') selectStay(null);
-              }}
               onStayTap={onStayTap}
-              onFootprintTap={(label) => {
-                setSearchLabel(label);
-                setTab('search');
-              }}
             />
 
             {/* grow로 남는 세로 공간까지 채워 카드 아래 빈 영역도 스와이프 대상이 되게 한다 */}
@@ -331,7 +303,7 @@ function App() {
                 selected={selected}
                 slideDir={slideDir}
                 cardRefs={cardRefs}
-                onSelect={selectStay}
+                onSelect={setSelected}
                 unnamedHint={hints.features.includes('unnamed')}
                 onEdit={openLabel}
                 onDelete={onDelete}
@@ -343,8 +315,6 @@ function App() {
         {tab === 'stats' && <StatsPanel hints={hints.features} onSeen={finishFeature} />}
         {tab === 'search' && (
           <SearchPanel
-            key={searchLabel}
-            initialQuery={searchLabel ?? undefined}
             onPickDate={(d) => {
               changeDate(d);
               setTab('home');
@@ -355,7 +325,7 @@ function App() {
           <SettingsPanel importing={importing} hints={hints} onOpen={openSetting} />
         )}
       </main>
-      <BottomNav current={tab} hints={navHints} onSelect={selectTab} />
+      <BottomNav current={tab} hints={navHints} onSelect={setTab} />
 
       <input
         ref={fileRef}

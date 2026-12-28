@@ -38,11 +38,7 @@ vi.mock('./features/import/importTimeline', () => ({ importTimeline: vi.fn() }))
 vi.mock('./features/map/MapView', () => ({
   MapView: (p: MapProps) => {
     h.map = p;
-    return (
-      <button type="button" onClick={() => p.onFootprintTap('집')}>
-        발자국 원
-      </button>
-    );
+    return null;
   },
 }));
 vi.mock('@capacitor/app', () => ({
@@ -196,12 +192,13 @@ describe('바텀 네비게이션바', () => {
     expect(button(yesterday)).toBeTruthy();
   });
 
-  it('발자국을 누르면 그 장소로 검색 탭이 열리고, 탭으로 다시 열면 검색어가 비워진다', async () => {
+  it('검색 탭을 떠났다가 다시 열면 검색어가 비워진다', async () => {
     const query = () => (screen.getByRole('textbox') as HTMLInputElement).value;
     await openApp();
-    tap('발자국 원');
-    expect(page()).toBe('장소 검색');
+    openTab('검색');
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: '집' } });
     expect(query()).toBe('집');
+    openTab('홈');
     openTab('검색');
     expect(query()).toBe('');
   });
@@ -503,16 +500,6 @@ describe('체류 선택과 지도', () => {
     expect(h.map!.focus).toBeNull();
   });
 
-  it.each([0, 1])('전체 지도로 바꾸면 선택이 풀리고, %i번 카드를 고르면 하루 지도로 돌아온다', async (i) => {
-    await openWithCards();
-    fireEvent.click(cards()[i]);
-    act(() => h.map!.onModeChange('all'));
-    expect(picked()).toEqual([false, false]);
-    expect(h.map!.mode).toBe('all');
-    fireEvent.click(cards()[i]);
-    expect(h.map!.mode).toBe('day');
-  });
-
   it.each([0, 1])('날짜를 옮기면 %i번 카드의 선택이 풀린다', async (i) => {
     await openWithCards();
     fireEvent.click(cards()[i]);
@@ -539,7 +526,7 @@ describe('체류 선택과 지도', () => {
     expect(h.map!.stays).toBe(stays);
   });
 
-  it('같은 이름의 체류는 대표 좌표에 마커를 찍고, 전체 지도에는 이름별로 한 곳만 넘긴다', async () => {
+  it('같은 이름의 체류는 대표 좌표에 마커를 찍는다', async () => {
     const [first] = await getAllStays().then((all) => all.filter((s) => !s.deleted));
     await updateStayLabel(first.id, '카페');
     await insertStay({
@@ -549,9 +536,6 @@ describe('체류 선택과 지도', () => {
     await waitFor(() => expect(cards()).toHaveLength(3));
     await waitFor(() => expect(h.map!.stays[0].lat).toBeCloseTo(37.2001, 6));
     expect(h.map!.stays[1].lat).toBe(h.map!.stays[0].lat);
-    expect(h.map!.footprints).toEqual([]);
-    act(() => h.map!.onModeChange('all'));
-    await waitFor(() => expect(h.map!.footprints.map((f) => f.label)).toEqual(['카페']));
   });
 
   it('체류를 지우면 선택이 풀린다', async () => {

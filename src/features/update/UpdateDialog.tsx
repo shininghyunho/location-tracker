@@ -13,7 +13,7 @@ export function UpdateDialog({ proposal, onClose }: UpdateDialogProps) {
   const busy = state.step === 'checking' || state.step === 'downloading';
   return (
     <div
-      className="fixed inset-0 z-[1100] flex items-center justify-center bg-black/25 p-6 dark:bg-black/45"
+      className="fixed inset-0 z-overlay flex items-center justify-center bg-black/25 p-6 dark:bg-black/45"
       onClick={onClose}
     >
       <div
