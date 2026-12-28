@@ -1,5 +1,22 @@
 apply plugin: 'com.android.application'
 
+// 스토어 제출용 서명 정보(ADR-022). 키와 비밀번호는 저장소 밖에 둔다
+def storeSigningFile = file(System.getenv('STORE_SIGNING_PROPERTIES')
+        ?: "${System.getProperty('user.home')}/keystores/location-tracker/store-signing.properties")
+def storeSigning = new Properties()
+if (storeSigningFile.exists()) {
+    storeSigningFile.withInputStream { storeSigning.load(it) }
+}
+
+// 서명 정보 없이 만든 스토어용 파일은 제출할 수 없으므로 빌드를 시작하기 전에 멈춘다
+gradle.taskGraph.whenReady { graph ->
+    def needsStoreKey = graph.hasTask("${project.path}:signStoreReleaseBundle") ||
+            graph.hasTask("${project.path}:packageStoreRelease")
+    if (needsStoreKey && !storeSigningFile.exists()) {
+        throw new GradleException("스토어용 서명 정보가 없습니다: ${storeSigningFile}")
+    }
+}
+
 android {
     namespace = "com.choi.locationtracker"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -19,6 +36,16 @@ android {
     testOptions {
         unitTests.includeAndroidResources = true
     }
+    signingConfigs {
+        if (storeSigningFile.exists()) {
+            store {
+                storeFile new File(storeSigningFile.parentFile, storeSigning['storeFile'])
+                storePassword storeSigning['storePassword']
+                keyAlias storeSigning['keyAlias']
+                keyPassword storeSigning['keyPassword']
+            }
+        }
+    }
     // 배포처별 앱(ADR-022). github: 앱 내 업데이트 있음, store: 없음. 다른 코드는 같다
     flavorDimensions = ["distribution"]
     productFlavors {
@@ -28,6 +55,9 @@ android {
         }
         store {
             dimension "distribution"
+            if (storeSigningFile.exists()) {
+                signingConfig = signingConfigs.getByName('store')
+            }
         }
     }
     buildTypes {
