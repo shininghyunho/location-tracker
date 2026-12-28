@@ -75,7 +75,7 @@ export function useCollector(onPointSaved: () => void) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // 사전 설명 모달에서 '계속'을 누른 뒤 호출된다(App이 권한 안내 UI를 담당).
+  // 사전 고지에서 '동의하고 계속'을 누른 뒤 호출된다(App이 권한 안내 UI를 담당).
   // 거부 복구용 '권한 다시 요청'도 같은 경로 — 권한 재요청이 OS 흐름을 다시 태운다.
   // 켜졌지만 배터리 최적화 대상이라 제외를 요청해야 하면 true를 돌려준다.
   async function start(): Promise<boolean> {

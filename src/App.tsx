@@ -154,7 +154,7 @@ function App() {
     if (await start()) setOverlay((o) => o ?? 'batteryRationale');
   };
 
-  // 수집 시작(시트에서 호출): 이미 '항상 허용'이면 바로 시작, 아니면 사전 설명 모달(U9)부터
+  // 수집 시작과 권한 다시 요청: 이미 '항상 허용'이면 바로 시작, 아니면 사전 고지(U9)부터
   const handleStartRequest = () => {
     if (permStatus === 'always') {
       setOverlay(null);
@@ -247,7 +247,7 @@ function App() {
             <PermissionNotice
               isCollecting={isCollecting}
               permStatus={permStatus}
-              onRequest={() => void startCollecting()}
+              onRequest={handleStartRequest}
             />
 
             {importing && (

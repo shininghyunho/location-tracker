@@ -336,16 +336,37 @@ describe('2단계 빨간 점', () => {
 describe('권한 안내', () => {
   const WHEN_IN_USE = /‘앱 사용 중에만 허용’ 상태예요/;
   const OFF = /위치 권한이 꺼져 있어/;
+  const DISCLOSURE = '앱을 쓰지 않을 때도 위치를 기록할까요?';
 
   it.each<[string, LocationPermission, RegExp]>([
     ['앱 사용 중만', 'whenInUse', WHEN_IN_USE],
     ['거부', 'denied', OFF],
-  ])('%s 상태면 안내하고, 버튼을 누르면 권한을 다시 요청한다', async (_, status, text) => {
+  ])('%s 상태면 안내하고, 버튼을 누르면 사전 고지에 동의한 뒤 권한을 다시 요청한다', async (_, status, text) => {
     h.collector.permStatus = status;
     await openApp();
     expect(screen.getByText(text)).toBeTruthy();
     tap('권한 다시 요청');
+    expect(heading(DISCLOSURE)).not.toBeNull();
+    expect(h.collector.start).not.toHaveBeenCalled();
+    tap('동의하고 계속');
     expect(h.collector.start).toHaveBeenCalledTimes(1);
+    expect(heading(DISCLOSURE)).toBeNull();
+  });
+
+  it('사전 고지는 심사에 필요한 내용을 담고, 거절하거나 바깥을 누르면 권한을 묻지 않는다', async () => {
+    h.collector.permStatus = 'notDetermined';
+    await openApp();
+    const open = () => {
+      tap('○ 수집 꺼짐');
+      tap('수집 시작');
+      return heading(DISCLOSURE)!.parentElement!;
+    };
+    expect(open().textContent).toContain('앱이 닫혀 있거나 사용 중이 아닐 때도 위치 데이터를 수집');
+    tap('동의 안 함');
+    expect(heading(DISCLOSURE)).toBeNull();
+    fireEvent.click(open().parentElement!);
+    expect(heading(DISCLOSURE)).toBeNull();
+    expect(h.collector.start).not.toHaveBeenCalled();
   });
 
   it.each<[string, LocationPermission | null, boolean]>([
