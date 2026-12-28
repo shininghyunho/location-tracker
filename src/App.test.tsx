@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { existsSync } from 'node:fs';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Capacitor } from '@capacitor/core';
@@ -396,6 +397,15 @@ describe('앱 정보', () => {
     await waitFor(() => expect(screen.getByText('버전 0.0.0')).toBeTruthy());
     expect(screen.queryByRole('button', { name: /업데이트/ }) !== null).toBe(hasUpdate);
     available.mockRestore();
+  });
+
+  it('개인정보처리방침 링크는 저장소에 있는 문서를 가리킨다', async () => {
+    await openApp();
+    openTab('설정');
+    tap('앱 정보');
+    const { href } = screen.getByRole<HTMLAnchorElement>('link', { name: '개인정보처리방침' });
+    const path = decodeURIComponent(href.split('/blob/main/')[1]);
+    expect(existsSync(path)).toBe(true);
   });
 });
 
