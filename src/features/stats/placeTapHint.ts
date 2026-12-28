@@ -1,4 +1,6 @@
+import { readText, writeText } from '../../lib/storage';
+
 const KEY = 'placeTapHint';
 
-export const shouldShowTapHint = () => localStorage.getItem(KEY) !== 'done';
-export const finishTapHint = () => localStorage.setItem(KEY, 'done');
+export const shouldShowTapHint = () => readText(KEY) !== 'done';
+export const finishTapHint = () => writeText(KEY, 'done');

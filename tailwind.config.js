@@ -5,6 +5,12 @@ export default {
   darkMode: 'selector',
   theme: {
     extend: {
+      // 겹치는 순서. 숫자가 클수록 위에 보인다. Leaflet이 지도 안에서 1000까지 쓴다
+      zIndex: {
+        'map-control': '1000', // 지도 위 버튼
+        'map-rim': '1001', // 지도 테두리 빛(index.css)
+        overlay: '1100', // 화면 전체를 덮는 창
+      },
       keyframes: {
         'slide-in-right': {
           from: { transform: 'translateX(100%)' },

@@ -248,7 +248,7 @@ export function MapView({
     <div className="glass-map relative [contain:paint] [transform:translateZ(0)]">
       <div ref={containerRef} className="h-64 w-full rounded-[28px]" />
       {/* left-[60px]: leaflet 기본 줌 컨트롤(좌상단, 여백 포함 50px)을 가리지 않는 위치 */}
-      <div className="glass absolute left-[60px] top-2.5 z-[1000] flex h-10 gap-0.5 rounded-full p-1">
+      <div className="glass absolute left-[60px] top-2.5 z-map-control flex h-10 gap-0.5 rounded-full p-1">
         <SelectionMarker className="rounded-full bg-blue-600" />
         {(['day', 'all'] as const).map((m) => (
           <button
@@ -269,7 +269,7 @@ export function MapView({
         onClick={onMyLocation}
         disabled={locating}
         aria-label="내 위치"
-        className={`glass glass-press absolute right-2.5 top-2.5 z-[1000] rounded-full p-2.5 text-slate-900 disabled:text-slate-400 dark:text-slate-100 dark:disabled:text-slate-500 ${
+        className={`glass glass-press absolute right-2.5 top-2.5 z-map-control rounded-full p-2.5 text-slate-900 disabled:text-slate-400 dark:text-slate-100 dark:disabled:text-slate-500 ${
           locating ? 'animate-pulse' : ''
         }`}
       >

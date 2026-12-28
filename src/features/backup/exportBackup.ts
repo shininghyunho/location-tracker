@@ -4,12 +4,13 @@ import { Share } from '@capacitor/share';
 import { getAllPoints } from '../../db/points';
 import { getAllStaysForBackup } from '../../db/stays';
 import { todayStr } from '../../lib/date';
+import { readText, writeText } from '../../lib/storage';
 import { buildBackup } from './backup';
 
 const LAST_EXPORT_KEY = 'backup.lastExportAt';
 
 export function getLastExportAt(): string | null {
-  return localStorage.getItem(LAST_EXPORT_KEY);
+  return readText(LAST_EXPORT_KEY);
 }
 
 // true = 내보내기 완료, false = 공유 시트에서 사용자가 취소(실패 아님)
@@ -43,6 +44,6 @@ export async function exportBackup(): Promise<boolean> {
     a.click();
     URL.revokeObjectURL(url);
   }
-  localStorage.setItem(LAST_EXPORT_KEY, new Date().toISOString());
+  writeText(LAST_EXPORT_KEY, new Date().toISOString());
   return true;
 }
