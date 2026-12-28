@@ -361,6 +361,23 @@ describe('권한 안내', () => {
   });
 });
 
+describe('앱 정보', () => {
+  it.each([
+    ['GitHub용 앱에는 업데이트 버튼이 있다', true],
+    ['스토어용 앱에는 업데이트 버튼이 없고 버전만 나온다', false],
+  ])('%s', async (_, hasUpdate) => {
+    const available = vi
+      .spyOn(Capacitor, 'isPluginAvailable')
+      .mockImplementation((name) => name === 'AppUpdate' && hasUpdate);
+    await openApp();
+    openTab('설정');
+    tap('앱 정보');
+    await waitFor(() => expect(screen.getByText('버전 0.0.0')).toBeTruthy());
+    expect(screen.queryByRole('button', { name: /업데이트/ }) !== null).toBe(hasUpdate);
+    available.mockRestore();
+  });
+});
+
 describe('배터리 최적화 제외 안내', () => {
   const TITLE = '기록이 끊기지 않게 해 주세요';
 

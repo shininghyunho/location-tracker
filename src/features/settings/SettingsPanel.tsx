@@ -16,7 +16,7 @@ const ITEMS: { overlay: Overlay; label: string; hint?: { key: 'theme' | 'about';
   { overlay: 'storage', label: '저장 용량' },
   { overlay: 'theme', label: '테마', hint: { key: 'theme', text: '밝은 화면과 어두운 화면 고르기' } },
   { overlay: 'report', label: '버그 신고' },
-  { overlay: 'about', label: '앱 정보', hint: { key: 'about', text: '버전 확인과 업데이트' } },
+  { overlay: 'about', label: '앱 정보', hint: { key: 'about', text: '앱 소개와 버전 확인' } },
 ];
 
 const ROW =

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- 앱 정보의 [업데이트]로 받은 APK의 설치 화면을 여는 데 필요. 스토어용 앱에는 넣을 수 없다(ADR-022) -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+</manifest>

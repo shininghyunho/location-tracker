@@ -8,6 +8,7 @@ const config: CapacitorConfig = {
   // 디버그 APK로 배포하므로 끈다. console 출력(appLog 포함)도 logcat에 나오지 않는다
   loggingBehavior: 'none',
   android: {
+    flavor: 'github', // npx cap run이 빌드할 종류 (android/app/build.gradle의 productFlavors)
     // background-geolocation 요구사항: 없으면 백그라운드 5분 뒤 위치 갱신이 멈춘다
     // https://github.com/capacitor-community/background-geolocation/issues/89
     useLegacyBridge: true,

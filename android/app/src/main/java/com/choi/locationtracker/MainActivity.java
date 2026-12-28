@@ -18,7 +18,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(CollectorPlugin.class); // super.onCreate가 브릿지를 만들기 전에 등록해야 한다
         registerPlugin(LocationBacklogPlugin.class);
-        registerPlugin(AppUpdatePlugin.class);
+        DistributionPlugins.register(this);
         super.onCreate(savedInstanceState);
 
         // 프로세스가 죽어도 OS에 영속되는 15분 주기 부활 잡. KEEP이라 이미 등록돼 있으면 그대로 둔다.
