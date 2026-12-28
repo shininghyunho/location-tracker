@@ -218,14 +218,14 @@ function App() {
   };
 
   return (
-    <div className="mx-auto flex h-full max-w-md flex-col text-slate-900 glass-page dark:text-slate-100">
+    <div className="flex h-full flex-col text-slate-900 glass-page dark:text-slate-100">
       {/* 스크롤 칸 — 아래쪽 끝이 네비게이션 칸의 위쪽 끝과 맞닿아 막대가 목록을 가리지 않는다 */}
-      <main className="relative min-h-0 grow">
+      <main className="relative min-h-0 grow [container-type:size]">
         {/* 다른 탭에서도 지도 크기와 스크롤 위치가 남도록 없애지 않고 보이지 않게만 한다 */}
         <div
           className={`absolute inset-0 overflow-y-auto overflow-x-hidden overscroll-contain ${tab === 'home' ? '' : 'invisible'}`}
         >
-          <div className="flex min-h-full flex-col gap-3 px-4 pb-3 pt-4">
+          <div className="home-layout flex min-h-full flex-col gap-3 px-4 pb-3 pt-4 short:pt-2 wide:grid wide:gap-x-4 wide:gap-y-0">
             <AppHeader
               isCollecting={isCollecting}
               onTitleTap={() => changeDate(today)}

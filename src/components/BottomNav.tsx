@@ -55,9 +55,9 @@ export function BottomNav({ current, hints, onSelect }: BottomNavProps) {
     <nav
       {...swipe}
       aria-label="주요 화면"
-      className="shrink-0 overflow-hidden border-t border-[color:var(--glass-edge)] px-4 pb-6 pt-2"
+      className="shrink-0 overflow-hidden border-t border-[color:var(--glass-edge)] px-4 pb-6 pt-2 short:pb-2 wide:pb-3"
     >
-      <div className="glass-nav relative flex h-16 items-center rounded-[32px] p-1">
+      <div className="glass-nav relative mx-auto flex max-w-[30rem] h-16 items-center rounded-[32px] p-1">
         <SelectionMarker className="rounded-[28px] bg-blue-700/[0.12] dark:bg-blue-300/[0.18]" />
         {TABS.map(({ tab, label, icon }) => {
           const active = tab === current;

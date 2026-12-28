@@ -5,6 +5,12 @@ export default {
   darkMode: 'selector',
   theme: {
     extend: {
+      // 폰을 세로로 든 기본 화면이 아닐 때만 배치를 바꾼다 (ADR-020)
+      screens: {
+        wide: { raw: '(min-width: 600px) and (orientation: landscape)' }, // 펼친 폴드·가로로 든 폰: 지도와 목록을 나란히
+        tall: { raw: '(min-width: 600px) and (orientation: portrait)' }, // 세로로 든 펼친 폴드·태블릿: 한 줄, 지도만 크게
+        short: { raw: '(max-width: 599px) and (max-height: 560px)' }, // 플립 커버 화면: 지도와 여백을 줄인다
+      },
       // 겹치는 순서. 숫자가 클수록 위에 보인다. Leaflet이 지도 안에서 1000까지 쓴다
       zIndex: {
         'map-control': '1000', // 지도 위 버튼

@@ -13,7 +13,7 @@ export function BottomSheet({ onClose, compact, children }: BottomSheetProps) {
       onClick={onClose}
     >
       <div
-        className={`glass-panel rounded-[30px] ${compact ? 'p-4' : 'p-5'}`}
+        className={`glass-panel mx-auto max-h-full w-full max-w-[30rem] overflow-y-auto overscroll-contain rounded-[30px] ${compact ? 'p-4' : 'p-5'}`}
         onClick={(e) => e.stopPropagation()}
       >
         {children}
