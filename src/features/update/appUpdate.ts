@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { App as CapApp } from '@capacitor/app';
-import { registerPlugin, type PluginListenerHandle } from '@capacitor/core';
+import { Capacitor, registerPlugin, type PluginListenerHandle } from '@capacitor/core';
 import { appLog } from '../../lib/appLog';
 import { fetchLatestRelease, isNewer } from './release';
 
@@ -14,6 +14,9 @@ interface AppUpdatePlugin {
 }
 
 const AppUpdate = registerPlugin<AppUpdatePlugin>('AppUpdate');
+
+// 스토어용 앱과 웹에는 이 플러그인이 없다. 구글 플레이는 앱이 스스로 업데이트하는 것을 금지한다(ADR-022)
+export const canSelfUpdate = () => Capacitor.isPluginAvailable('AppUpdate');
 
 export type UpdateState =
   | { step: 'idle' | 'checking' | 'latest' }

@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { App as CapApp } from '@capacitor/app';
-import { Capacitor } from '@capacitor/core';
 import { appLog } from '../../lib/appLog';
 import { readJson, writeJson } from '../../lib/storage';
+import { canSelfUpdate } from './appUpdate';
 import { fetchLatestRelease, isNewer } from './release';
 
 const DISMISSED_KEY = 'update.dismissed';
@@ -72,7 +72,7 @@ async function checkProposal(): Promise<Proposal | null> {
 export function useUpdateProposal(): { proposal: Proposal | null; dismiss: () => void } {
   const [proposal, setProposal] = useState<Proposal | null>(null);
   useEffect(() => {
-    if (!Capacitor.isNativePlatform()) return;
+    if (!canSelfUpdate()) return;
     const run = () =>
       void checkProposal().then((p) => {
         if (p) setProposal(p);

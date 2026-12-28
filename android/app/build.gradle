@@ -19,6 +19,17 @@ android {
     testOptions {
         unitTests.includeAndroidResources = true
     }
+    // 배포처별 앱(ADR-022). github: 앱 내 업데이트 있음, store: 없음. 다른 코드는 같다
+    flavorDimensions = ["distribution"]
+    productFlavors {
+        github {
+            dimension "distribution"
+            isDefault = true
+        }
+        store {
+            dimension "distribution"
+        }
+    }
     buildTypes {
         release {
             minifyEnabled false
