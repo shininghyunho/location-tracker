@@ -1,0 +1,42 @@
+name: 버그 신고
+description: 앱이 잘못 동작하거나 화면이 이상할 때
+title: '[버그] '
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        GitHub 로그인 없이 앱의 **설정 → 버그 신고**에서도 제출할 수 있어요. 앱 버전과 기종이 자동으로 들어가요.
+
+        **이 이슈는 누구나 볼 수 있어요.** 집 주소나 이름은 적지 마세요. 화면 사진을 올릴 때는 지도와 장소 이름을 가려 주세요.
+  # 종류는 앱의 신고 화면(src/features/report/report.ts)과 같게 유지한다
+  - type: dropdown
+    id: category
+    attributes:
+      label: 어떤 문제인가요?
+      options:
+        - 기록이 안 되거나 틀려요
+        - 버튼을 눌러도 안 돼요
+        - 화면이 이상해요
+        - 그 밖의 문제
+    validations:
+      required: true
+  - type: textarea
+    id: message
+    attributes:
+      label: 자세히 알려주세요
+      description: 무엇을 눌렀고, 어떻게 됐는지 적어 주세요.
+    validations:
+      required: true
+  - type: input
+    id: app-version
+    attributes:
+      label: 앱 버전
+      description: 앱의 설정 → 앱 정보에서 볼 수 있어요. 모르면 비워 두세요.
+      placeholder: 0.10.0-beta
+  - type: input
+    id: device
+    attributes:
+      label: 폰 기종과 안드로이드 버전
+      description: 모르면 비워 두세요.
+      placeholder: 갤럭시 A54, 안드로이드 16
