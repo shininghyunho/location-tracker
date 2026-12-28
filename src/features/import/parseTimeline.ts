@@ -19,6 +19,22 @@ export interface ParsedTimeline {
   points: NewPoint[];
 }
 
+// 형식은 타임라인이 맞지만 기록이 하나도 없는 파일 — 형식 오류와 안내가 달라야 해서 구분한다
+export class EmptyTimelineError extends Error {
+  constructor() {
+    super('타임라인 파일에 위치 기록이 없음');
+    this.name = 'EmptyTimelineError';
+  }
+}
+
+// 타임라인이 꺼져 있거나 새 폰으로 기록을 옮기지 않으면 구글이 빈 목록만 담아 내보낸다 (이슈 #46).
+// 항목이 있는데 못 읽은 경우는 구글이 형식을 바꾼 것일 수 있으므로 빈 파일로 보지 않는다
+export function isEmptyTimeline(raw: unknown): boolean {
+  const file = raw as TimelineFile | null;
+  const lists = [file?.semanticSegments, file?.rawSignals].filter((l) => l !== undefined);
+  return lists.length > 0 && lists.every((l) => Array.isArray(l) && l.length === 0);
+}
+
 // "37.4058816°, 126.6787599°" → [lat, lng]. 형식·범위가 벗어나면 null
 export function parseLatLng(raw: string): [number, number] | null {
   const parts = raw.split(',').map((p) => p.replace('°', '').trim());

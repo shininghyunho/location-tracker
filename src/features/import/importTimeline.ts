@@ -4,7 +4,7 @@ import type { NewStay } from '../../db/stays';
 import { DEFAULT_STAY_PARAMS } from '../stays/stayParams';
 import { nearestLabelIn } from '../stays/nearestLabel';
 import { haversineM } from '../../lib/geo';
-import { parseTimeline } from './parseTimeline';
+import { EmptyTimelineError, isEmptyTimeline, parseTimeline } from './parseTimeline';
 import { parseBackup } from '../backup/backup';
 import type { Backup } from '../backup/backup';
 
@@ -73,6 +73,7 @@ export async function importTimeline(
   const backup = parseBackup(json);
   if (backup) return restoreBackup(backup, onProgress);
 
+  if (isEmptyTimeline(json)) throw new EmptyTimelineError();
   const parsed = parseTimeline(json);
   if (parsed.stays.length + parsed.points.length === 0) {
     throw new Error('timeline.json 형식이 아니거나 읽을 항목이 없음');

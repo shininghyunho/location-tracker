@@ -3,6 +3,7 @@ import type { ChangeEvent } from 'react';
 import { appLog } from '../../lib/appLog';
 import { importTimeline } from './importTimeline';
 import type { ImportProgress } from './importTimeline';
+import { EmptyTimelineError } from './parseTimeline';
 
 // 고른 파일을 가져오고 결과를 알린다. importing = 진행률(가져오는 중이 아니면 null)
 export function useImportFile(onImported: () => void) {
@@ -21,7 +22,11 @@ export function useImportFile(onImported: () => void) {
       );
     } catch (err) {
       appLog('error', 'import', String(err));
-      window.alert('가져오기 실패 — 파일 형식을 확인해주세요');
+      window.alert(
+        err instanceof EmptyTimelineError
+          ? '이 파일에는 위치 기록이 없어요. 구글 지도의 내 타임라인에 기록이 있는지 확인한 뒤 다시 내보내 주세요.'
+          : '가져오기 실패 — 파일 형식을 확인해주세요',
+      );
     } finally {
       setImporting(null);
     }
