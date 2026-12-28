@@ -7,8 +7,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
 import { importTimeline } from './features/import/importTimeline';
 import type { ImportProgress, ImportResult } from './features/import/importTimeline';
-import { deleteStay, insertStay } from './db/stays';
+import type { MapView } from './features/map/MapView';
+import { updateStayLabel } from './db/labels';
+import { deletePoints, getAllPoints, insertPoint } from './db/points';
+import { deleteStay, getAllStays, insertStay } from './db/stays';
 import { fmtDateWithDay, todayStr, addDaysStr } from './lib/date';
+import { toLocalIso } from './lib/localIso';
+
+type MapProps = Parameters<typeof MapView>[0];
 
 // 기기 기능(위치 수집·뒤로가기·업데이트 확인)과 지도만 대체하고, 나머지 화면은 실제 코드로 띄운다
 const h = vi.hoisted(() => ({
@@ -22,6 +28,7 @@ const h = vi.hoisted(() => ({
   update: { proposal: null as { current: string; latest: string } | null, dismiss: vi.fn() },
   back: null as (() => void) | null,
   minimize: vi.fn(),
+  map: null as MapProps | null, // 지도에 마지막으로 넘긴 값
 }));
 
 vi.mock('./features/collector/useCollector', () => ({ useCollector: () => h.collector }));
@@ -29,7 +36,10 @@ vi.mock('./features/cleanup/useAutoCleanup', () => ({ useAutoCleanup: () => {} }
 vi.mock('./features/update/proposal', () => ({ useUpdateProposal: () => h.update }));
 vi.mock('./features/import/importTimeline', () => ({ importTimeline: vi.fn() }));
 vi.mock('./features/map/MapView', () => ({
-  MapView: () => null,
+  MapView: (p: MapProps) => {
+    h.map = p;
+    return null;
+  },
 }));
 vi.mock('@capacitor/app', () => ({
   App: {
@@ -437,5 +447,112 @@ describe('안드로이드 뒤로가기', () => {
     back();
     expect(h.update.dismiss).toHaveBeenCalledTimes(1);
     expect(h.minimize).not.toHaveBeenCalled();
+  });
+});
+
+describe('체류 선택과 지도', () => {
+  const NOW = new Date(2026, 5, 10, 15, 0).getTime();
+  const ago = (min: number) => toLocalIso(NOW - min * 60_000);
+  const HERE = { lat: 37.5, lng: 127 };
+  const CAFE = { lat: 37.2, lng: 127.2 };
+
+  // 저장된 체류 1개와 지금 머무는 중인 장소 1개를 만든다
+  beforeEach(async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: NOW });
+    Element.prototype.scrollIntoView = vi.fn();
+    await insertStay({ start_ts: ago(180), end_ts: ago(120), ...CAFE, label: null, source: 'import' });
+    for (const min of [20, 10, 0]) {
+      await insertPoint({ ts: ago(min), ...HERE, accuracy_m: 10, source: 'collector' });
+    }
+  });
+  afterEach(async () => {
+    for (const s of await getAllStays()) {
+      await updateStayLabel(s.id, null);
+      await deleteStay(s.id);
+    }
+    await deletePoints((await getAllPoints()).map((p) => p.id));
+    vi.useRealTimers();
+  });
+
+  const cards = () => within(screen.getByRole('main')).getAllByRole('listitem');
+  const picked = () => cards().map((c) => c.hasAttribute('data-selected'));
+  async function openWithCards() {
+    await openApp();
+    await waitFor(() => expect(cards()).toHaveLength(2));
+  }
+
+  it('저장된 체류와 진행 중 체류는 하나만 선택되고, 지도가 그 위치로 간다', async () => {
+    await openWithCards();
+    expect(h.map!.focus).toBeNull();
+    fireEvent.click(cards()[0]);
+    expect(picked()).toEqual([true, false]);
+    expect(h.map!.focus).toEqual(CAFE);
+    fireEvent.click(cards()[1]);
+    expect(picked()).toEqual([false, true]);
+    expect(h.map!.focus).toEqual(HERE);
+    fireEvent.click(cards()[0]);
+    expect(picked()).toEqual([true, false]);
+    fireEvent.click(cards()[0]);
+    expect(picked()).toEqual([false, false]);
+    fireEvent.click(cards()[1]);
+    fireEvent.click(cards()[1]);
+    expect(picked()).toEqual([false, false]);
+    expect(h.map!.focus).toBeNull();
+  });
+
+  it.each([0, 1])('날짜를 옮기면 %i번 카드의 선택이 풀린다', async (i) => {
+    await openWithCards();
+    fireEvent.click(cards()[i]);
+    tap('전날');
+    expect(h.map!.focus).toBeNull();
+    tap('다음날');
+    await waitFor(() => expect(picked()).toEqual([false, false]));
+  });
+
+  it('지도의 마커를 누르면 그 체류가 선택된다', async () => {
+    await openWithCards();
+    fireEvent.click(cards()[1]);
+    act(() => h.map!.onStayTap(h.map!.stays[0].id!));
+    expect(picked()).toEqual([true, false]);
+  });
+
+  it('카드를 골라도 지도에 넘기는 궤적과 마커 배열은 새로 만들어지지 않는다', async () => {
+    await openWithCards();
+    const { trackPoints, stays } = h.map!;
+    expect(trackPoints.length).toBeGreaterThan(0);
+    expect(stays).toHaveLength(2);
+    fireEvent.click(cards()[0]);
+    expect(h.map!.trackPoints).toBe(trackPoints);
+    expect(h.map!.stays).toBe(stays);
+  });
+
+  it('같은 이름의 체류는 대표 좌표에 마커를 찍는다', async () => {
+    const [first] = await getAllStays().then((all) => all.filter((s) => !s.deleted));
+    await updateStayLabel(first.id, '카페');
+    await insertStay({
+      start_ts: ago(100), end_ts: ago(60), lat: 37.2002, lng: 127.2, label: '카페', source: 'import',
+    });
+    await openApp();
+    await waitFor(() => expect(cards()).toHaveLength(3));
+    await waitFor(() => expect(h.map!.stays[0].lat).toBeCloseTo(37.2001, 6));
+    expect(h.map!.stays[1].lat).toBe(h.map!.stays[0].lat);
+  });
+
+  it('체류를 지우면 선택이 풀린다', async () => {
+    window.confirm = vi.fn(() => true);
+    await openWithCards();
+    fireEvent.click(cards()[0]);
+    fireEvent.click(within(cards()[0]).getByRole('button', { name: '삭제' }));
+    await waitFor(() => expect(cards()).toHaveLength(1));
+    expect(h.map!.focus).toBeNull();
+  });
+
+  it('진행 중 체류를 수정하면 저장한 뒤 이름 시트를 열고 선택을 푼다', async () => {
+    await openWithCards();
+    fireEvent.click(cards()[1]);
+    fireEvent.click(within(cards()[1]).getByRole('button', { name: '수정' }));
+    await waitFor(() => expect(heading('장소 이름')).not.toBeNull());
+    expect(h.map!.focus).toBeNull();
+    await waitFor(() => expect(picked()).toEqual([false, false]));
   });
 });

@@ -5,6 +5,7 @@ import { slideClass } from '../../lib/slide';
 import type { SlideDir } from '../../lib/slide';
 import type { StayDraft } from './detectStays';
 import { StayCard } from './StayCard';
+import type { Selection } from './selection';
 
 interface StayListProps {
   viewDate: string;
@@ -12,13 +13,11 @@ interface StayListProps {
   liveStayId: number | null;
   ongoing: StayDraft | null;
   ongoingLabel: string | null;
-  selected: Stay | null;
-  ongoingSelected: boolean;
+  selected: Selection;
   slideDir: SlideDir;
   cardRefs: MutableRefObject<Map<number, HTMLLIElement>>;
   unnamedHint: boolean; // 이름 없는 장소에 빨간 점을 띄울지
-  onSelect: (s: Stay | null) => void;
-  onToggleOngoing: () => void;
+  onSelect: (s: Selection) => void;
   onEdit: (s: Stay) => void;
   onDelete: (s: Stay) => void;
   onEditOngoing: () => void;
@@ -31,16 +30,15 @@ export function StayList({
   ongoing,
   ongoingLabel,
   selected,
-  ongoingSelected,
   slideDir,
   cardRefs,
   unnamedHint,
   onSelect,
-  onToggleOngoing,
   onEdit,
   onDelete,
   onEditOngoing,
 }: StayListProps) {
+  const selectedId = selected === 'ongoing' ? undefined : selected?.id;
   // 이름 없는 장소가 여러 곳이어도 점은 첫 카드 하나에만 띄운다
   const hintId = unnamedHint ? stays.find((s) => !s.label && s.id !== liveStayId)?.id : undefined;
   return (
@@ -66,8 +64,8 @@ export function StayList({
               endTs={s.end_ts}
               lat={s.lat}
               lng={s.lng}
-              selected={selected?.id === s.id}
-              onClick={() => onSelect(selected?.id === s.id ? null : s)}
+              selected={selectedId === s.id}
+              onClick={() => onSelect(selectedId === s.id ? null : s)}
               onEdit={() => onEdit(s)}
               onDelete={() => onDelete(s)}
               cardRef={(el) => {
@@ -88,8 +86,8 @@ export function StayList({
             endTs={ongoing.endTs}
             lat={ongoing.lat}
             lng={ongoing.lng}
-            selected={ongoingSelected}
-            onClick={onToggleOngoing}
+            selected={selected === 'ongoing'}
+            onClick={() => onSelect(selected === 'ongoing' ? null : 'ongoing')}
             onEdit={onEditOngoing}
           />
         )}

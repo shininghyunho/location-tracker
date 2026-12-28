@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { AuthorizationStatus } from '@transistorsoft/background-geolocation-types';
 import { useCollector } from './features/collector/useCollector';
@@ -9,10 +9,10 @@ import { StorageSheet } from './features/cleanup/StorageSheet';
 import { useAutoCleanup } from './features/cleanup/useAutoCleanup';
 import { useDayTimeline } from './features/stays/useDayTimeline';
 import { MapView } from './features/map/MapView';
-import { dropStaleEchoes } from './features/map/dropStaleEchoes';
-import { collapseStayWindows } from './features/map/collapseStayWindows';
+import { useMapData } from './features/map/useMapData';
 import { LabelSheet } from './features/stays/LabelSheet';
 import { StayList } from './features/stays/StayList';
+import type { Selection } from './features/stays/selection';
 import { StatsPanel } from './features/stats/StatsPanel';
 import { SearchPanel } from './features/search/SearchPanel';
 import { CalendarSheet } from './features/calendar/CalendarSheet';
@@ -23,6 +23,7 @@ import { ChevronLeft, ChevronRight } from './components/icons';
 import { useBackButton } from './lib/useBackButton';
 import { useSwipe } from './lib/useSwipe';
 import type { Overlay } from './lib/overlay';
+import { TIMELINE } from './lib/queryKeys';
 import type { SlideDir } from './lib/slide';
 import type { Tab } from './lib/tab';
 import { ImportGuideSheet } from './features/import/ImportGuideSheet';
@@ -36,21 +37,17 @@ import { ReportSheet } from './features/report/ReportSheet';
 import { EMPTY_DRAFT } from './features/report/report';
 import { BackupSheet } from './features/backup/BackupSheet';
 import { addDaysStr, fmtDateWithDay, todayStr } from './lib/date';
-import { findNearestLabel, getLabelCoords } from './db/labels';
+import { findNearestLabel } from './db/labels';
 import { deleteStay, getDatesWithData, insertStay } from './db/stays';
 import type { Stay } from './db/stays';
 import { countPoints } from './db/points';
-
-// 지도 궤적 전용 필터 — 실내 저품질 픽스(수십~수백 m 튐)가 선을 삐죽하게 만든다.
-// 체류 판정·통계는 원본 그대로 쓰고 표시만 거른다. null = 정보 없음(import 유래)이라 유지
-const TRACK_MAX_ACCURACY_M = 35;
 
 function App() {
   const queryClient = useQueryClient();
   const today = todayStr();
   const [date, setDate] = useState(today);
 
-  const invalidate = () => queryClient.invalidateQueries({ queryKey: ['timeline'] });
+  const invalidate = () => queryClient.invalidateQueries({ queryKey: [TIMELINE] });
   const { isCollecting, error, permStatus, start, stop } = useCollector(invalidate);
   useAutoCleanup(invalidate);
   const { hints, finishImport, finishFeature } = useHints();
@@ -70,46 +67,20 @@ function App() {
 
   // 진행 중 위치가 저장된 장소 반경 안이면 '집(현재 위치)'처럼 이름으로 표기 — F5와 같은 findNearestLabel 재사용
   const { data: ongoingLabel = null } = useQuery({
-    queryKey: ['timeline', 'ongoingLabel', ongoing?.lat, ongoing?.lng],
+    queryKey: [TIMELINE, 'ongoingLabel', ongoing?.lat, ongoing?.lng],
     queryFn: () => findNearestLabel(ongoing!.lat, ongoing!.lng),
     enabled: ongoing !== null,
   });
 
   const { data: total = 0 } = useQuery({
-    queryKey: ['timeline', 'count'],
+    queryKey: [TIMELINE, 'count'],
     queryFn: countPoints,
     refetchInterval: 30_000,
   });
 
-  // 같은 라벨은 항상 대표 좌표 한 점에 표시 — stay별 중심점 산포로 한 장소가 지도에 여러 곳으로 찍히는 것 방지
-  const { data: labelCoords = {} } = useQuery({
-    queryKey: ['timeline', 'labelCoords'],
-    queryFn: getLabelCoords,
-  });
-  const snapCoord = useCallback(
-    (s: Stay): { lat: number; lng: number } =>
-      (s.label ? labelCoords[s.label] : undefined) ?? { lat: s.lat, lng: s.lng },
-    [labelCoords],
-  );
-
-  // 지도 궤적: 정확도 필터 → 메아리 드롭 → 체류 창 접기(창 안 점 대신 마커 좌표 한 점).
-  // useMemo 참조 안정화 — 무관한 리렌더마다 새 배열이면 MapView가 fitBounds를 다시 해버린다
-  const points = useMemo(() => {
-    const usable = dropStaleEchoes(
-      (data?.points ?? []).filter((p) => p.accuracy_m == null || p.accuracy_m <= TRACK_MAX_ACCURACY_M),
-    );
-    const windows = [
-      ...stays.map((s) => ({ startTs: s.start_ts, endTs: s.end_ts, ...snapCoord(s) })),
-      ...(ongoing
-        ? [{ startTs: ongoing.startTs, endTs: ongoing.endTs, lat: ongoing.lat, lng: ongoing.lng }]
-        : []),
-    ];
-    return collapseStayWindows(usable, windows);
-  }, [data, stays, ongoing, snapCoord]);
-
   // 달력 점 표시 — 기록 있는 날 집합
   const { data: dataDays = [] } = useQuery({
-    queryKey: ['timeline', 'dataDays'],
+    queryKey: [TIMELINE, 'dataDays'],
     queryFn: getDatesWithData,
   });
   const dataDaySet = useMemo(() => new Set(dataDays), [dataDays]);
@@ -120,8 +91,13 @@ function App() {
   const [overlay, setOverlay] = useState<Overlay>(null);
   const [labelTarget, setLabelTarget] = useState<Stay | null>(null);
   const [reportDraft, setReportDraft] = useState(EMPTY_DRAFT);
-  const [selected, setSelected] = useState<Stay | null>(null);
-  const [ongoingSelected, setOngoingSelected] = useState(false);
+  const [selected, setSelected] = useState<Selection>(null);
+  const { trackPoints, stayMarkers, focus } = useMapData({
+    points: data?.points,
+    stays,
+    ongoing,
+    selected,
+  });
   // 날짜 변경 방향 — 새 날짜 콘텐츠가 이동 방향에서 밀려 들어오는 애니메이션에 쓴다 (초기 로드엔 없음)
   const [slideDir, setSlideDir] = useState<SlideDir>(null);
   const cardRefs = useRef(new Map<number, HTMLLIElement>());
@@ -156,7 +132,6 @@ function App() {
   const changeDate = (d: string) => {
     setSlideDir(d > date ? 'next' : 'prev');
     setSelected(null);
-    setOngoingSelected(false);
     setDate(d);
   };
 
@@ -171,11 +146,6 @@ function App() {
   const openLabel = (s: Stay) => {
     if (!s.label) finishFeature('unnamed');
     setLabelTarget(s);
-  };
-
-  const selectStay = (s: Stay | null) => {
-    setOngoingSelected(false);
-    setSelected(s);
   };
 
   // 수집 시작(시트에서 호출): 이미 '항상 허용'이면 바로 시작, 아니면 사전 설명 모달(U9)부터
@@ -199,7 +169,7 @@ function App() {
   const onStayTap = (id: number) => {
     const stay = stays.find((s) => s.id === id);
     if (!stay) return;
-    selectStay(stay);
+    setSelected(stay);
     cardRefs.current.get(id)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   };
 
@@ -224,7 +194,7 @@ function App() {
       label,
       source: 'collector',
     });
-    setOngoingSelected(false);
+    setSelected(null);
     openLabel({
       id,
       start_ts: ongoing.startTs,
@@ -246,20 +216,6 @@ function App() {
         ? '새 안내 있음'
         : undefined,
   };
-
-  // 선택으로 리렌더될 때 참조가 바뀌면 MapView가 전체 범위로 다시 fitBounds 해버린다 — memoize 필수
-  const stayMarkers = useMemo(
-    () => [
-      ...stays.map((s) => ({ id: s.id, ...snapCoord(s) })),
-      ...(ongoing ? [{ id: null, lat: ongoing.lat, lng: ongoing.lng }] : []),
-    ],
-    [stays, ongoing, snapCoord],
-  );
-  const focus = useMemo(() => {
-    if (selected) return snapCoord(selected);
-    if (ongoingSelected && ongoing) return { lat: ongoing.lat, lng: ongoing.lng };
-    return null;
-  }, [selected, ongoingSelected, ongoing, snapCoord]);
 
   return (
     <div className="mx-auto flex h-full max-w-md flex-col text-slate-900 glass-page dark:text-slate-100">
@@ -327,7 +283,7 @@ function App() {
             </div>
 
             <MapView
-              trackPoints={points}
+              trackPoints={trackPoints}
               stays={stayMarkers}
               focus={focus}
               fitKey={date}
@@ -345,14 +301,9 @@ function App() {
                 ongoing={ongoing}
                 ongoingLabel={ongoingLabel}
                 selected={selected}
-                ongoingSelected={ongoingSelected}
                 slideDir={slideDir}
                 cardRefs={cardRefs}
-                onSelect={selectStay}
-                onToggleOngoing={() => {
-                  setSelected(null);
-                  setOngoingSelected(!ongoingSelected);
-                }}
+                onSelect={setSelected}
                 unnamedHint={hints.features.includes('unnamed')}
                 onEdit={openLabel}
                 onDelete={onDelete}
