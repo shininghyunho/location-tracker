@@ -18,12 +18,10 @@ function fmtDaysAgo(days: number): string {
 
 interface SearchPanelProps {
   onPickDate: (date: string) => void;
-  // 발자국 지도의 원 탭 → 그 장소 상세로 바로 진입 (열 때마다 remount라 초기값으로 충분)
-  initialQuery?: string;
 }
 
-export function SearchPanel({ onPickDate, initialQuery }: SearchPanelProps) {
-  const [query, setQuery] = useState(initialQuery ?? '');
+export function SearchPanel({ onPickDate }: SearchPanelProps) {
+  const [query, setQuery] = useState('');
   const [history, setHistory] = useState(getSearchHistory);
   const { data: places = [] } = useQuery({
     queryKey: ['search', 'labels'],
@@ -34,7 +32,7 @@ export function SearchPanel({ onPickDate, initialQuery }: SearchPanelProps) {
   const selected = places.some((p) => p.label === q) ? q : null;
   const matches = q === '' ? places : places.filter((p) => p.label.includes(q));
 
-  // 선택되는 순간이 곧 검색 — 진입 경로(타이핑·목록 탭·발자국 원 탭) 구분 없이 기록
+  // 선택되는 순간이 곧 검색 — 진입 경로(타이핑·목록 탭) 구분 없이 기록
   useEffect(() => {
     if (selected !== null) setHistory(pushSearchHistory(selected));
   }, [selected]);

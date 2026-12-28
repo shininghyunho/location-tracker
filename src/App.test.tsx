@@ -29,11 +29,7 @@ vi.mock('./features/cleanup/useAutoCleanup', () => ({ useAutoCleanup: () => {} }
 vi.mock('./features/update/proposal', () => ({ useUpdateProposal: () => h.update }));
 vi.mock('./features/import/importTimeline', () => ({ importTimeline: vi.fn() }));
 vi.mock('./features/map/MapView', () => ({
-  MapView: (p: { onFootprintTap: (label: string) => void }) => (
-    <button type="button" onClick={() => p.onFootprintTap('집')}>
-      발자국 원
-    </button>
-  ),
+  MapView: () => null,
 }));
 vi.mock('@capacitor/app', () => ({
   App: {
@@ -186,12 +182,13 @@ describe('바텀 네비게이션바', () => {
     expect(button(yesterday)).toBeTruthy();
   });
 
-  it('발자국을 누르면 그 장소로 검색 탭이 열리고, 탭으로 다시 열면 검색어가 비워진다', async () => {
+  it('검색 탭을 떠났다가 다시 열면 검색어가 비워진다', async () => {
     const query = () => (screen.getByRole('textbox') as HTMLInputElement).value;
     await openApp();
-    tap('발자국 원');
-    expect(page()).toBe('장소 검색');
+    openTab('검색');
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: '집' } });
     expect(query()).toBe('집');
+    openTab('홈');
     openTab('검색');
     expect(query()).toBe('');
   });
