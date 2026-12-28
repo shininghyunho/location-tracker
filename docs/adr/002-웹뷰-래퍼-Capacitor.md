@@ -1,6 +1,6 @@
 # ADR-002: 웹뷰 래퍼는 Capacitor를 쓴다 (vs React Native, Flutter)
 
-- **상태**: 확정 (2026-07-17) — 래퍼 결정은 유효. 백그라운드 위치 플러그인은 이후 Transistorsoft로 교체([ADR-004](004-수집엔진-Transistorsoft.md))
+- **상태**: 확정 (2026-07-17) — 래퍼 결정은 유효. 백그라운드 위치 플러그인은 이후 Transistorsoft로 교체([ADR-004](004-수집엔진-Transistorsoft.md))했다가 직접 구현으로 바꿈([ADR-021](021-위치수집-직접구현.md))
 - **결정**: 크로스플랫폼 래퍼로 **Capacitor**를 쓴다. 웹(React)으로 만든 UI를 웹뷰로 감싸고, 백그라운드 GPS·SQLite만 네이티브 플러그인으로 쓴다.
 - **대가**: 웹뷰 성능 한계(네이티브 UX 아님), 백그라운드 플러그인 품질 리스크 → PoC로 조기 검증.
 

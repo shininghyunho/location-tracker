@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 안드로이드 11 이하. 구글 계정 백업과 새 폰으로 옮기기를 나눌 수 없어 위치 기록(DB)을 둘 다에서 뺀다 -->
+<full-backup-content>
+    <exclude domain="database" path="." />
+</full-backup-content>

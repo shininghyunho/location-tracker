@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
-import BackgroundGeolocation from '@transistorsoft/capacitor-background-geolocation';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import { Collector } from '../collector/collectorPlugin';
 
 interface LatLng {
   lat: number;
@@ -164,9 +164,9 @@ export function MapView({
     setLocating(true);
     try {
       if (Capacitor.isNativePlatform()) {
-        // persist: false — 버튼 조회로 points 데이터를 오염시키지 않는다
-        const loc = await BackgroundGeolocation.getCurrentPosition({ samples: 1, timeout: 30, persist: false });
-        showMyLocation(loc.coords.latitude, loc.coords.longitude);
+        // 버튼 조회는 기록으로 저장되지 않는다
+        const { lat, lng } = await Collector.getCurrentPosition();
+        showMyLocation(lat, lng);
       } else {
         const pos = await new Promise<GeolocationPosition>((resolve, reject) =>
           navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 10_000 }),

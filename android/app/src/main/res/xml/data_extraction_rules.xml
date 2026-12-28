@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 안드로이드 12 이상. 위치 기록(DB)은 구글 계정 백업에서 뺀다.
+     device-transfer를 적지 않아, 새 폰으로 직접 옮길 때는 기록도 함께 옮겨진다 -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="database" path="." />
+    </cloud-backup>
+</data-extraction-rules>

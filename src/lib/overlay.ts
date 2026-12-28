@@ -3,6 +3,7 @@ export type Overlay =
   | 'calendar'
   | 'importGuide'
   | 'backup'
+  | 'batteryRationale'
   | 'permRationale'
   | 'collector'
   | 'about'
