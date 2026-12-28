@@ -13,6 +13,9 @@ import { dropStaleEchoes } from './dropStaleEchoes';
 // 체류 판정·통계는 원본 그대로 쓰고 표시만 거른다. null = 정보 없음(import 유래)이라 유지
 const TRACK_MAX_ACCURACY_M = 35;
 
+// 대표 좌표를 읽기 전의 기본값. 훅 안에서 {}를 쓰면 렌더마다 새 객체가 되어 지도를 다시 그린다
+const NO_COORDS: Awaited<ReturnType<typeof getLabelCoords>> = {};
+
 interface MapDataInput {
   points: Point[] | undefined; // 아직 못 읽었으면 undefined
   stays: Stay[];
@@ -24,7 +27,7 @@ interface MapDataInput {
 // 무관한 리렌더(카드 선택 등)마다 참조가 바뀌면 MapView가 다시 그리므로 궤적·마커·포커스는 memoize한다
 export function useMapData({ points, stays, ongoing, selected }: MapDataInput) {
   // 같은 라벨은 항상 대표 좌표 한 점에 표시 — stay별 중심점 산포로 한 장소가 지도에 여러 곳으로 찍히는 것 방지
-  const { data: labelCoords = {} } = useQuery({
+  const { data: labelCoords = NO_COORDS } = useQuery({
     queryKey: [TIMELINE, 'labelCoords'],
     queryFn: getLabelCoords,
   });
