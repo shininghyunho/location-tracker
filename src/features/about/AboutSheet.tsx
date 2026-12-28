@@ -28,9 +28,14 @@ export function AboutSheet({ onClose }: AboutSheetProps) {
         </p>
         <p>
           모든 기록은 서버 없이{' '}
-          <b className="text-emerald-700 dark:text-emerald-300">내 폰 안에만 저장</b>돼요. 주변 장소 추천과 버그
-          신고를 직접 누를 때만 필요한 내용을 밖으로 보내요.
+          <b className="text-emerald-700 dark:text-emerald-300">내 폰 안에만 저장</b>돼요. 다만 아래 기능을 쓸 때는
+          필요한 내용을 밖으로 보내요.
         </p>
+        <ul className="list-disc space-y-1 pl-5">
+          <li>지도를 볼 때: 보고 있는 지역을 OpenStreetMap에</li>
+          <li>주변 장소 추천을 누를 때: 그 장소의 좌표를 카카오에</li>
+          <li>버그 신고를 보낼 때: 신고 내용을 GitHub에 (누구나 볼 수 있어요)</li>
+        </ul>
         <p>
           <b className="text-blue-700 dark:text-blue-300">구글 지도의 타임라인</b> 기록을 가져와서
           이어볼 수도 있어요.
