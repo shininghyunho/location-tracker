@@ -9,6 +9,7 @@ import type { Selection } from './selection';
 
 interface StayListProps {
   viewDate: string;
+  loading: boolean; // 아직 읽는 중이면 '기록 없음'을 띄우지 않는다
   stays: Stay[];
   liveStayId: number | null;
   ongoing: StayDraft | null;
@@ -25,6 +26,7 @@ interface StayListProps {
 
 export function StayList({
   viewDate,
+  loading,
   stays,
   liveStayId,
   ongoing,
@@ -92,7 +94,7 @@ export function StayList({
           />
         )}
 
-        {stays.length === 0 && !ongoing && (
+        {!loading && stays.length === 0 && !ongoing && (
           <li className="p-6 text-center text-sm text-slate-600 dark:text-slate-300">
             이 날짜의 체류 기록이 없습니다
           </li>

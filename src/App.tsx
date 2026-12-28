@@ -53,7 +53,7 @@ function App() {
   const { hints, finishImport, finishFeature } = useHints();
   const { proposal, dismiss: dismissProposal } = useUpdateProposal();
 
-  const { data } = useDayTimeline(date);
+  const { data, isPending } = useDayTimeline(date);
   const stays = useMemo(() => data?.stays ?? [], [data]);
   // 진행 중 클러스터는 아직 저장 전이라 별도 표시 — 걸친 날짜(시작일~오늘) 모두에 띄운다.
   // 오늘로만 한정하면 자정 넘긴 체류(집 귀가 등)가 시작일 화면에서 사라진다
@@ -296,6 +296,7 @@ function App() {
               <StayList
                 key={date}
                 viewDate={date}
+                loading={isPending}
                 stays={stays}
                 liveStayId={liveStayId}
                 ongoing={ongoing}
