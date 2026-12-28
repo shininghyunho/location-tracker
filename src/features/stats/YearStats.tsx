@@ -60,7 +60,7 @@ function compareRows({ distancePerDayM: dist, movesPerDay: moves, places }: Year
 }
 
 interface YearStatsProps {
-  stays: Stay[];
+  stays: Stay[] | undefined; // 아직 못 읽었으면 undefined
   year: number;
   today: string;
 }
@@ -72,17 +72,17 @@ export function YearStats({ stays, year, today }: YearStatsProps) {
     queryFn: () => getStaysByRange(fromTs, toTs),
   });
   const stats = useMemo(
-    () => (prevStays ? computeYearStats(stays, prevStays, year, today) : null),
+    () => (stays && prevStays ? computeYearStats(stays, prevStays, year, today) : null),
     [stays, prevStays, year, today],
   );
   const heatmap = useMemo(() => {
     const range = periodRange('year', `${year}-01-01`);
-    return computeStats(stays, range.fromTs, range.toTs).heatmap;
+    return computeStats(stays ?? [], range.fromTs, range.toTs).heatmap;
   }, [stays, year]);
   const summary = useMemo(() => (stats ? yearSummary(stats) : []), [stats]);
 
-  // 작년 기록까지 읽은 뒤 한 번에 그린다 — 비교 카드가 나중에 끼어들며 화면이 밀리지 않게
-  if (!stats) return null;
+  // 올해와 작년 기록을 모두 읽은 뒤 한 번에 그린다 — 비교 카드가 나중에 끼어들며 화면이 밀리지 않게
+  if (!stays || !stats) return null;
   if (stays.length === 0) {
     return (
       <p className="glass-card rounded-[22px] p-4 text-center text-sm text-slate-600 dark:text-slate-400">

@@ -19,7 +19,7 @@ export function PlaceCalendar({ label, date }: { label: string; date?: string })
   const [slideDir, setSlideDir] = useState<SlideDir>(null);
   const { fromTs, toTs } = periodRange('month', viewMonth);
 
-  const { data: days = [] } = useQuery({
+  const { data: days = [], isPending } = useQuery({
     queryKey: ['visitDays', label, viewMonth],
     queryFn: () => getVisitDaysByLabel(label, fromTs, toTs),
   });
@@ -113,9 +113,12 @@ export function PlaceCalendar({ label, date }: { label: string; date?: string })
         </div>
       </div>
       <p className="pt-2 text-center text-xs text-slate-600 dark:text-slate-300">
-        {days.length === 0
-          ? '이달 방문 없음'
-          : `이달 ${days.length}일 방문 · 최고 ${longestStreak(days)}일 연속`}
+        {/* 읽는 동안에는 줄 높이만 지켜 화면이 밀리지 않게 한다 */}
+        {isPending
+          ? '\u00a0'
+          : days.length === 0
+            ? '이달 방문 없음'
+            : `이달 ${days.length}일 방문 · 최고 ${longestStreak(days)}일 연속`}
       </p>
     </div>
   );

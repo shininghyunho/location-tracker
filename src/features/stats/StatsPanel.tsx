@@ -75,7 +75,7 @@ export function StatsPanel({ hints, onSeen }: StatsPanelProps) {
   );
 
   const { fromTs, toTs } = periodRange(unit, anchor);
-  const { data: yearStays = [] } = useQuery({
+  const { data: yearStays } = useQuery({
     queryKey: ['stats', fromTs, toTs],
     queryFn: () => getStaysByRange(fromTs, toTs),
     enabled: unit === 'year',
