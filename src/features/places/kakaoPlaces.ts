@@ -1,5 +1,6 @@
 import { CapacitorHttp } from '@capacitor/core';
 import { todayStr } from '../../lib/date';
+import { readJson, writeJson } from '../../lib/storage';
 import type { KakaoPlaceDoc, PlaceSuggestion, QuotaState } from './placeSuggest';
 import { canCall, mergeSuggestions, normalizeQuota } from './placeSuggest';
 
@@ -13,16 +14,11 @@ const RADIUS_M = 100;
 const QUOTA_KEY = 'kakaoSuggestQuota';
 
 function loadQuota(): QuotaState {
-  try {
-    const raw = localStorage.getItem(QUOTA_KEY);
-    return normalizeQuota(raw ? (JSON.parse(raw) as QuotaState) : null, todayStr());
-  } catch {
-    return normalizeQuota(null, todayStr());
-  }
+  return normalizeQuota(readJson(QUOTA_KEY) as QuotaState | null, todayStr());
 }
 
 function saveQuota(state: QuotaState) {
-  localStorage.setItem(QUOTA_KEY, JSON.stringify(state));
+  writeJson(QUOTA_KEY, state);
 }
 
 export type SuggestResult =

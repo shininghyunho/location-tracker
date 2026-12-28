@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { appLog } from '../../lib/appLog';
+import { readJson, writeJson } from '../../lib/storage';
 import { dismissImportHint, isImportHintSaved, resolveImportHint } from '../import/importHint';
 import type { PeriodUnit } from '../stats/period';
 
@@ -19,19 +20,15 @@ const ALL: FeatureHint[] = [
 
 // 아직 써 보지 않은 기능 목록. 저장값이 없으면 2단계를 시작하지 않은 것이라 아무것도 표시하지 않는다
 export function readFeatureHints(): FeatureHint[] {
-  try {
-    const saved: unknown = JSON.parse(localStorage.getItem(KEY) ?? '[]');
-    return Array.isArray(saved) ? ALL.filter((h) => saved.includes(h)) : [];
-  } catch {
-    return [];
-  }
+  const saved = readJson(KEY);
+  return Array.isArray(saved) ? ALL.filter((h) => saved.includes(h)) : [];
 }
 
 export function finishFeatureHint(hint: FeatureHint): FeatureHint[] {
   const before = readFeatureHints();
   if (!before.includes(hint)) return before;
   const rest = before.filter((h) => h !== hint);
-  localStorage.setItem(KEY, JSON.stringify(rest));
+  writeJson(KEY, rest);
   return rest;
 }
 
@@ -39,7 +36,7 @@ export function finishFeatureHint(hint: FeatureHint): FeatureHint[] {
 export function finishImportHint(): FeatureHint[] {
   const wasShown = isImportHintSaved();
   dismissImportHint();
-  if (wasShown) localStorage.setItem(KEY, JSON.stringify(ALL));
+  if (wasShown) writeJson(KEY, ALL);
   return readFeatureHints();
 }
 
