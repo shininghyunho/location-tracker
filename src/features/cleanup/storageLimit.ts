@@ -1,6 +1,7 @@
 import { getUsedBytes } from '../../db/client';
 import { deleteOldestPoints } from '../../db/points';
 import { getLastCollectorStay } from '../../db/stays';
+import { readText, removeStored, writeText } from '../../lib/storage';
 
 const LIMIT_KEY = 'storage.limitBytes';
 const MB = 1024 * 1024;
@@ -8,13 +9,13 @@ export const STORAGE_LIMITS = [500 * MB, 1024 * MB, 5 * 1024 * MB];
 
 // null = 제한 없음(기본값). 모르는 값도 제한 없음으로 봐서 기록을 잘못 지우지 않는다
 export function getStorageLimit(): number | null {
-  const saved = Number(localStorage.getItem(LIMIT_KEY));
+  const saved = Number(readText(LIMIT_KEY));
   return STORAGE_LIMITS.includes(saved) ? saved : null;
 }
 
 export function setStorageLimit(limit: number | null): void {
-  if (limit === null) localStorage.removeItem(LIMIT_KEY);
-  else localStorage.setItem(LIMIT_KEY, String(limit));
+  if (limit === null) removeStored(LIMIT_KEY);
+  else writeText(LIMIT_KEY, String(limit));
 }
 
 export function fmtBytes(bytes: number): string {

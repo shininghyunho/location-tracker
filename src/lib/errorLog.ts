@@ -1,3 +1,5 @@
+import { readJson, writeJson } from './storage';
+
 export interface ErrorEntry {
   level: 'warn' | 'error';
   tag: string;
@@ -21,12 +23,8 @@ export function redact(message: string): string {
 
 // 최근 것이 앞에 온다
 export function getErrorLog(): ErrorEntry[] {
-  try {
-    const parsed: unknown = JSON.parse(localStorage.getItem(KEY) ?? '[]');
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
+  const parsed = readJson(KEY);
+  return Array.isArray(parsed) ? parsed : [];
 }
 
 // 1분마다 반복되는 오류가 다른 기록을 밀어내지 않게, 같은 오류는 한 건으로 합쳐 횟수만 센다
@@ -37,7 +35,7 @@ export function recordError(level: ErrorEntry['level'], tag: string, message: st
     const same = log.find((e) => e.tag === tag && e.message === safe);
     const entry = { level, tag, message: safe, count: (same?.count ?? 0) + 1 };
     const next = [entry, ...log.filter((e) => e !== same)].slice(0, MAX_ENTRIES);
-    localStorage.setItem(KEY, JSON.stringify(next));
+    writeJson(KEY, next);
   } catch {
     // 저장 공간이 없어도 원래 오류 처리는 계속되어야 한다
   }

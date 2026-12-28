@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { App as CapApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import { appLog } from '../../lib/appLog';
+import { readJson, writeJson } from '../../lib/storage';
 import { fetchLatestRelease, isNewer } from './release';
 
 const DISMISSED_KEY = 'update.dismissed';
@@ -22,15 +23,12 @@ interface Dismissed {
 }
 
 function getDismissed(): Dismissed | null {
-  try {
-    return JSON.parse(localStorage.getItem(DISMISSED_KEY) ?? 'null') as Dismissed | null;
-  } catch {
-    return null; // v0.7.0-beta까지는 '버전@날짜' 문자열이었다
-  }
+  // v0.7.0-beta까지는 '버전@날짜' 문자열이었다. JSON이 아니라서 null로 읽힌다
+  return readJson(DISMISSED_KEY) as Dismissed | null;
 }
 
 function setDismissed(d: Dismissed) {
-  localStorage.setItem(DISMISSED_KEY, JSON.stringify(d));
+  writeJson(DISMISSED_KEY, d);
 }
 
 export function dismissVersion(version: string) {

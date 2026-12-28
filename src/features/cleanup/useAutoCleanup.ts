@@ -3,6 +3,7 @@ import { App as CapApp } from '@capacitor/app';
 import { compactDb } from '../../db/client';
 import { appLog } from '../../lib/appLog';
 import { todayStr } from '../../lib/date';
+import { readText, writeText } from '../../lib/storage';
 import { enforceStorageLimit } from './storageLimit';
 import { thinOldStays } from './thinOldStays';
 
@@ -15,7 +16,7 @@ let running = false;
 // 반환값은 지운 좌표 수(오늘 이미 했거나 실행 중이면 0)
 export async function runDailyCleanup(): Promise<number> {
   const today = todayStr();
-  if (running || localStorage.getItem(LAST_RUN_KEY) === today) return 0;
+  if (running || readText(LAST_RUN_KEY) === today) return 0;
   running = true;
   try {
     // 솎아내기로 먼저 공간을 비워서, 용량 제한으로 지우는 양을 줄인다
@@ -26,7 +27,7 @@ export async function runDailyCleanup(): Promise<number> {
     if (removed >= COMPACT_MIN_REMOVED) {
       await compactDb().catch((e) => appLog('warn', 'cleanup', `VACUUM 실패: ${String(e)}`));
     }
-    localStorage.setItem(LAST_RUN_KEY, today);
+    writeText(LAST_RUN_KEY, today);
     if (removed > 0) appLog('info', 'cleanup', `오래된 체류 좌표 ${thinned}건, 용량 초과 좌표 ${trimmed}건 정리`);
     return removed;
   } catch (e) {
