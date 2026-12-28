@@ -22,7 +22,9 @@ const h = vi.hoisted(() => ({
     isCollecting: false,
     error: null as string | null,
     permStatus: null as LocationPermission | null,
-    start: vi.fn(async () => {}),
+    batteryExempt: null as boolean | null,
+    start: vi.fn(async () => false),
+    requestBatteryExemption: vi.fn(async () => {}),
     stop: vi.fn(async () => {}),
   },
   update: { proposal: null as { current: string; latest: string } | null, dismiss: vi.fn() },
@@ -72,7 +74,7 @@ beforeEach(() => {
       disconnect() {}
     },
   );
-  Object.assign(h.collector, { isCollecting: false, error: null, permStatus: null });
+  Object.assign(h.collector, { isCollecting: false, error: null, permStatus: null, batteryExempt: null });
   h.update.proposal = null;
   h.back = null;
   window.alert = vi.fn();
@@ -356,6 +358,43 @@ describe('권한 안내', () => {
     Object.assign(h.collector, { permStatus, isCollecting });
     await openApp();
     expect(screen.queryByRole('button', { name: '권한 다시 요청' })).toBeNull();
+  });
+});
+
+describe('배터리 최적화 제외 안내', () => {
+  const TITLE = '기록이 끊기지 않게 해 주세요';
+
+  it('앱을 열 때는 묻지 않고, 수집을 켜면 설명한 뒤 계속을 눌러야 요청한다', async () => {
+    Object.assign(h.collector, { permStatus: 'always', batteryExempt: false });
+    h.collector.start.mockResolvedValueOnce(true);
+    await openApp();
+    expect(heading(TITLE)).toBeNull();
+    tap('○ 수집 꺼짐');
+    tap('수집 시작');
+    await waitFor(() => expect(heading(TITLE)).not.toBeNull());
+    expect(h.collector.requestBatteryExemption).not.toHaveBeenCalled();
+    tap('계속');
+    expect(h.collector.requestBatteryExemption).toHaveBeenCalledTimes(1);
+    expect(heading(TITLE)).toBeNull();
+  });
+
+  it('나중에를 누르면 요청하지 않고, 수집 상태에서 다시 설정할 수 있다', async () => {
+    Object.assign(h.collector, { isCollecting: true, permStatus: 'always', batteryExempt: false });
+    await openApp();
+    tap('● 수집 중');
+    tap('끊기지 않게 설정');
+    tap('나중에');
+    expect(heading(TITLE)).toBeNull();
+    expect(h.collector.requestBatteryExemption).not.toHaveBeenCalled();
+  });
+
+  it('이미 제외됐으면 수집을 켜도 묻지 않는다', async () => {
+    Object.assign(h.collector, { permStatus: 'always', batteryExempt: true });
+    await openApp();
+    tap('○ 수집 꺼짐');
+    tap('수집 시작');
+    await act(async () => {});
+    expect(heading(TITLE)).toBeNull();
   });
 });
 

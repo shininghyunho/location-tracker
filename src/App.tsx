@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCollector } from './features/collector/useCollector';
 import { PermissionNotice } from './features/collector/PermissionNotice';
 import { PermissionSheet } from './features/collector/PermissionSheet';
+import { BatterySheet } from './features/collector/BatterySheet';
 import { CollectorSheet } from './features/collector/CollectorSheet';
 import { StorageSheet } from './features/cleanup/StorageSheet';
 import { useAutoCleanup } from './features/cleanup/useAutoCleanup';
@@ -47,7 +48,8 @@ function App() {
   const [date, setDate] = useState(today);
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey: [TIMELINE] });
-  const { isCollecting, error, permStatus, start, stop } = useCollector(invalidate);
+  const { isCollecting, error, permStatus, batteryExempt, start, stop, requestBatteryExemption } =
+    useCollector(invalidate);
   useAutoCleanup(invalidate);
   const { hints, finishImport, finishFeature } = useHints();
   const { proposal, dismiss: dismissProposal } = useUpdateProposal();
@@ -147,11 +149,16 @@ function App() {
     setLabelTarget(s);
   };
 
+  // 켠 뒤 배터리 최적화 제외가 필요하면 이유부터 설명한다. 그 사이 다른 시트를 열었으면 덮지 않는다
+  const startCollecting = async () => {
+    if (await start()) setOverlay((o) => o ?? 'batteryRationale');
+  };
+
   // 수집 시작(시트에서 호출): 이미 '항상 허용'이면 바로 시작, 아니면 사전 설명 모달(U9)부터
   const handleStartRequest = () => {
     if (permStatus === 'always') {
       setOverlay(null);
-      void start();
+      void startCollecting();
     } else {
       setOverlay('permRationale');
     }
@@ -240,7 +247,7 @@ function App() {
             <PermissionNotice
               isCollecting={isCollecting}
               permStatus={permStatus}
-              onRequest={() => void start()}
+              onRequest={() => void startCollecting()}
             />
 
             {importing && (
@@ -360,7 +367,16 @@ function App() {
         <PermissionSheet
           onConfirm={() => {
             setOverlay(null);
-            void start();
+            void startCollecting();
+          }}
+          onClose={() => setOverlay(null)}
+        />
+      )}
+      {overlay === 'batteryRationale' && (
+        <BatterySheet
+          onConfirm={() => {
+            setOverlay(null);
+            void requestBatteryExemption();
           }}
           onClose={() => setOverlay(null)}
         />
@@ -369,12 +385,14 @@ function App() {
         <CollectorSheet
           isCollecting={isCollecting}
           permStatus={permStatus}
+          batteryExempt={batteryExempt}
           totalPoints={total}
           onStart={handleStartRequest}
           onStop={() => {
             void stop();
             setOverlay(null);
           }}
+          onBattery={() => setOverlay('batteryRationale')}
           onClose={() => setOverlay(null)}
         />
       )}

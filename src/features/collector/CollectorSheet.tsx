@@ -5,9 +5,11 @@ import type { LocationPermission } from './collectorPlugin';
 interface CollectorSheetProps {
   isCollecting: boolean;
   permStatus: LocationPermission | null;
+  batteryExempt: boolean | null; // null = 아직 못 읽은 상태
   totalPoints: number;
   onStart: () => void; // 부모가 권한 상태에 따라 사전 모달(U9) 또는 즉시 시작을 결정
   onStop: () => void;
+  onBattery: () => void;
   onClose: () => void;
 }
 
@@ -30,9 +32,11 @@ function permLabel(status: LocationPermission | null): string {
 export function CollectorSheet({
   isCollecting,
   permStatus,
+  batteryExempt,
   totalPoints,
   onStart,
   onStop,
+  onBattery,
   onClose,
 }: CollectorSheetProps) {
   const [confirmStop, setConfirmStop] = useState(false);
@@ -63,6 +67,18 @@ export function CollectorSheet({
           </dd>
         </div>
       </dl>
+      {isCollecting && batteryExempt === false && (
+        <div className="mt-3 rounded-[18px] bg-amber-50 p-3 text-sm text-amber-800 dark:bg-amber-950 dark:text-amber-200">
+          <p>배터리 절약 때문에 기록이 끊길 수 있어요.</p>
+          <button
+            type="button"
+            onClick={onBattery}
+            className="mt-2 rounded-full bg-amber-500 px-3 py-1.5 text-xs font-semibold text-white"
+          >
+            끊기지 않게 설정
+          </button>
+        </div>
+      )}
       <div className="mt-5">
         {!isCollecting ? (
           <button

@@ -7,8 +7,9 @@ const h = vi.hoisted(() => ({
   listeners: {} as Record<string, (arg?: unknown) => void>,
   drained: [] as string[],
   legacyFails: false,
-  status: { enabled: false, permission: 'notDetermined' } as CollectorStatus,
+  status: { enabled: false, permission: 'notDetermined', batteryExempt: true } as CollectorStatus,
   granted: 'always' as CollectorStatus['permission'],
+  exempt: true,
   start: vi.fn(),
 }));
 
@@ -26,7 +27,7 @@ vi.mock('./collectorPlugin', () => ({
     requestPermission: async () => ({ ...h.status, permission: h.granted }),
     start: async () => {
       h.start();
-      return { enabled: true, permission: h.granted };
+      return { enabled: true, permission: h.granted, batteryExempt: h.exempt };
     },
     stop: async () => ({ ...h.status, enabled: false }),
   },
@@ -45,8 +46,9 @@ beforeEach(() => {
   Object.assign(h, {
     drained: [],
     legacyFails: false,
-    status: { enabled: false, permission: 'notDetermined' },
+    status: { enabled: false, permission: 'notDetermined', batteryExempt: true },
     granted: 'always',
+    exempt: true,
   });
   h.start.mockClear();
 });
@@ -56,7 +58,7 @@ const render = () => renderHook(() => useCollector(() => {})).result;
 
 describe('useCollector', () => {
   it('켜 둔 상태로 앱을 열면 켜짐으로 보이고, 이전 SDK 기록을 한 번만 먼저 옮긴다', async () => {
-    h.status = { enabled: true, permission: 'always' };
+    h.status = { enabled: true, permission: 'always', batteryExempt: true };
     const result = render();
     await waitFor(() => expect(result.current.isCollecting).toBe(true));
     await waitFor(() => expect(h.drained).toEqual(['legacy', 'collector']));
@@ -83,7 +85,21 @@ describe('useCollector', () => {
     const result = render();
     await act(() => result.current.start());
     expect(result.current).toMatchObject({ isCollecting: true, permStatus: 'whenInUse' });
-    act(() => h.listeners.statusChange({ enabled: true, permission: 'always' }));
+    act(() => h.listeners.statusChange({ enabled: true, permission: 'always', batteryExempt: true }));
     expect(result.current.permStatus).toBe('always');
+  });
+
+  it.each([
+    ['최적화 대상이면 요청이 필요하다고 알리고', false],
+    ['이미 제외됐으면 알리지 않고', true],
+  ])('배터리: %s, 어느 쪽이든 수집은 켠다', async (_, exempt) => {
+    h.exempt = exempt;
+    const result = render();
+    let needsBattery: boolean | undefined;
+    await act(async () => {
+      needsBattery = await result.current.start();
+    });
+    expect(needsBattery).toBe(!exempt);
+    expect(result.current).toMatchObject({ isCollecting: true, batteryExempt: exempt });
   });
 });

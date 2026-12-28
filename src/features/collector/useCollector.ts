@@ -17,12 +17,15 @@ export function useCollector(onPointSaved: () => void) {
   const [error, setError] = useState<string | null>(null);
   // 위치 권한 상태 — 온보딩 안내/거부 복구 UI 분기에 쓴다 (null = 아직 미확인, 웹)
   const [permStatus, setPermStatus] = useState<LocationPermission | null>(null);
+  // 배터리 최적화 제외 여부 (null = 아직 미확인, 웹)
+  const [batteryExempt, setBatteryExempt] = useState<boolean | null>(null);
   const drainingRef = useRef(false);
   const legacyDoneRef = useRef(false);
 
   function applyStatus(status: CollectorStatus) {
     setIsCollecting(status.enabled);
     setPermStatus(status.permission);
+    setBatteryExempt(status.batteryExempt);
   }
 
   // 저장 주체는 네이티브 SQLite다 — 앱이 죽어 있는 동안의 위치도 거기 쌓인다.
@@ -74,11 +77,12 @@ export function useCollector(onPointSaved: () => void) {
 
   // 사전 설명 모달에서 '계속'을 누른 뒤 호출된다(App이 권한 안내 UI를 담당).
   // 거부 복구용 '권한 다시 요청'도 같은 경로 — 권한 재요청이 OS 흐름을 다시 태운다.
-  async function start() {
+  // 켜졌지만 배터리 최적화 대상이라 제외를 요청해야 하면 true를 돌려준다.
+  async function start(): Promise<boolean> {
     setError(null);
     if (!isNative) {
       setError('백그라운드 수집은 기기(Android)에서만 동작합니다. 웹은 UI 확인용.');
-      return;
+      return false;
     }
     try {
       const { permission } = await Collector.requestPermission();
@@ -86,18 +90,30 @@ export function useCollector(onPointSaved: () => void) {
       // 위치 권한 자체가 없으면 수집기를 켜지 않는다 — App이 permStatus로 거부 배너를 띄운다
       if (permission === 'denied' || permission === 'notDetermined') {
         void appLog('warn', 'collector', `위치 권한 거부 (${permission})`);
-        return;
+        return false;
       }
       // Android 13+: 포그라운드 서비스 알림 표시에 알림 권한이 필요
       const noti = await LocalNotifications.checkPermissions();
       if (noti.display !== 'granted') await LocalNotifications.requestPermissions();
 
       // whenInUse여도 켠다 — 앱을 쓰는 동안의 수집은 된다
-      applyStatus(await Collector.start());
+      const status = await Collector.start();
+      applyStatus(status);
       void appLog('info', 'collector', `수집 시작 (권한 ${permission})`);
+      return !status.batteryExempt;
     } catch (e) {
       setError(errMsg(e));
       void appLog('error', 'start', errMsg(e));
+      return false;
+    }
+  }
+
+  async function requestBatteryExemption() {
+    try {
+      await Collector.requestBatteryExemption();
+    } catch (e) {
+      setError(errMsg(e));
+      void appLog('error', 'battery', errMsg(e));
     }
   }
 
@@ -107,5 +123,5 @@ export function useCollector(onPointSaved: () => void) {
     void appLog('info', 'collector', '수집 중지');
   }
 
-  return { isCollecting, error, permStatus, start, stop };
+  return { isCollecting, error, permStatus, batteryExempt, start, stop, requestBatteryExemption };
 }

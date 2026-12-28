@@ -2,7 +2,13 @@ package com.choi.locationtracker;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
+import android.content.ActivityNotFoundException;
+import android.content.Context;
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Build;
+import android.os.PowerManager;
+import android.provider.Settings;
 
 import com.getcapacitor.JSObject;
 import com.getcapacitor.PermissionState;
@@ -103,6 +109,26 @@ public class CollectorPlugin extends Plugin {
         call.resolve(status());
     }
 
+    // 배터리 최적화 대상이면 Android 12+가 백그라운드에서 포그라운드 서비스 시작을 막아, 프로세스가
+    // 죽은 뒤 RevivalWorker가 수집 서비스를 되살리지 못한다. 최적화 제외 앱은 이 제약의 공식 예외다.
+    // 이유를 설명하는 화면(BatterySheet) 뒤에만 부른다. 결과는 handleOnResume이 화면에 알린다
+    @SuppressLint("BatteryLife") // 끊김 없는 위치 기록이 핵심 기능이라 직접 요청한다
+    @PluginMethod
+    public void requestBatteryExemption(PluginCall call) {
+        try {
+            getActivity().startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                    Uri.parse("package:" + getContext().getPackageName())));
+            call.resolve();
+        } catch (ActivityNotFoundException e) {
+            call.reject("배터리 설정 창을 열지 못했습니다", e);
+        }
+    }
+
+    private boolean isBatteryExempt() {
+        PowerManager pm = (PowerManager) getContext().getSystemService(Context.POWER_SERVICE);
+        return pm.isIgnoringBatteryOptimizations(getContext().getPackageName());
+    }
+
     // '내 위치' 버튼용 1회 조회. 기록으로 저장하지 않는다
     @PluginMethod
     public void getCurrentPosition(PluginCall call) {
@@ -147,6 +173,7 @@ public class CollectorPlugin extends Plugin {
         JSObject status = new JSObject();
         status.put("enabled", CollectorState.isEnabled(getContext()));
         status.put("permission", permission());
+        status.put("batteryExempt", isBatteryExempt());
         return status;
     }
 
