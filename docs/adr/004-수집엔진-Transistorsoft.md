@@ -1,6 +1,6 @@
 # ADR-004: 수집 엔진은 Transistorsoft SDK를 쓴다 (커뮤니티 플러그인 교체)
 
-- **상태**: 확정 (2026-07-17)
+- **상태**: [ADR-021](021-위치수집-직접구현.md)로 대체됨 (2026-12-28). 아래는 당시 기록이다. 비용 0이라는 판단은 라이선스 계약과 맞지 않았다
 - **결정**: 백그라운드 GPS 수집 플러그인을 `@capacitor-community/background-geolocation` → `@transistorsoft/capacitor-background-geolocation` v9로 교체한다. debug 빌드는 라이선스 없이 전 기능 무료.
 - **대가**: 내부가 블랙박스(학습 효과↓). 스토어 배포용 Android release 빌드를 만들 때는 라이선스(약 $349) 필요 — 지금은 debug APK 사이드로드 운영이라 비용 0, release 시점에 다시 결정.
 

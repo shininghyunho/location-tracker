@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { AuthorizationStatus } from '@transistorsoft/background-geolocation-types';
 import { BottomSheet } from '../../components/BottomSheet';
+import type { LocationPermission } from './collectorPlugin';
 
 interface CollectorSheetProps {
   isCollecting: boolean;
-  permStatus: AuthorizationStatus | null;
+  permStatus: LocationPermission | null;
   totalPoints: number;
   onStart: () => void; // 부모가 권한 상태에 따라 사전 모달(U9) 또는 즉시 시작을 결정
   onStop: () => void;
@@ -12,16 +12,14 @@ interface CollectorSheetProps {
 }
 
 // null = 아직 못 읽은 상태(웹, 네이티브 초기화 전)
-function permLabel(status: AuthorizationStatus | null): string {
+function permLabel(status: LocationPermission | null): string {
   switch (status) {
-    case AuthorizationStatus.Always:
+    case 'always':
       return '항상 허용';
-    case AuthorizationStatus.WhenInUse:
+    case 'whenInUse':
       return '앱 사용 중만 허용';
-    case AuthorizationStatus.Denied:
+    case 'denied':
       return '거부됨';
-    case AuthorizationStatus.Restricted:
-      return '제한됨';
     default:
       return '미확인';
   }

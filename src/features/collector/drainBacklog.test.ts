@@ -33,7 +33,7 @@ describe('drainBacklog', () => {
     const { plugin, reads, remaining } = fakeBacklog(2000);
     let notified = 0;
 
-    const moved = await drainBacklog(() => notified++, plugin);
+    const moved = await drainBacklog('collector', () => notified++, plugin);
 
     expect(moved).toBe(1999);
     expect(Math.max(...reads)).toBeLessThanOrEqual(900);
@@ -47,10 +47,10 @@ describe('drainBacklog', () => {
     const before = await countPoints();
     const broken = { ...plugin, remove: () => Promise.reject(new Error('locked')) };
 
-    await expect(drainBacklog(() => {}, broken)).rejects.toThrow('locked');
+    await expect(drainBacklog('collector', () => {}, broken)).rejects.toThrow('locked');
     expect(remaining()).toHaveLength(10);
 
-    await drainBacklog(() => {}, plugin);
+    await drainBacklog('collector', () => {}, plugin);
     expect(remaining()).toEqual([2]);
     expect(await countPoints()).toBe(before);
   });

@@ -1,22 +1,19 @@
-import { AuthorizationStatus } from '@transistorsoft/background-geolocation-types';
+import type { LocationPermission } from './collectorPlugin';
 
 interface PermissionNoticeProps {
   isCollecting: boolean;
-  permStatus: AuthorizationStatus | null;
+  permStatus: LocationPermission | null;
   onRequest: () => void;
 }
 
 // 권한 미흡 안내 — 수집 안 켜진 상태에서 '앱 사용 중만'/'거부'면 승격을 유도
 export function PermissionNotice({ isCollecting, permStatus, onRequest }: PermissionNoticeProps) {
-  const insufficient =
-    permStatus === AuthorizationStatus.WhenInUse ||
-    permStatus === AuthorizationStatus.Denied ||
-    permStatus === AuthorizationStatus.Restricted;
+  const insufficient = permStatus === 'whenInUse' || permStatus === 'denied';
   if (isCollecting || !insufficient) return null;
   return (
     <div className="rounded-[18px] bg-amber-50 p-3 text-sm text-amber-800 dark:bg-amber-950 dark:text-amber-200">
       <p>
-        {permStatus === AuthorizationStatus.WhenInUse
+        {permStatus === 'whenInUse'
           ? '‘앱 사용 중에만 허용’ 상태예요. 앱이 꺼지면 기록이 끊깁니다.'
           : '위치 권한이 꺼져 있어 기록할 수 없어요.'}
       </p>

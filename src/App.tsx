@@ -1,6 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { AuthorizationStatus } from '@transistorsoft/background-geolocation-types';
 import { useCollector } from './features/collector/useCollector';
 import { PermissionNotice } from './features/collector/PermissionNotice';
 import { PermissionSheet } from './features/collector/PermissionSheet';
@@ -150,7 +149,7 @@ function App() {
 
   // 수집 시작(시트에서 호출): 이미 '항상 허용'이면 바로 시작, 아니면 사전 설명 모달(U9)부터
   const handleStartRequest = () => {
-    if (permStatus === AuthorizationStatus.Always) {
+    if (permStatus === 'always') {
       setOverlay(null);
       void start();
     } else {

@@ -2,9 +2,9 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Capacitor } from '@capacitor/core';
-import { AuthorizationStatus } from '@transistorsoft/background-geolocation-types';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
+import type { LocationPermission } from './features/collector/collectorPlugin';
 import { importTimeline } from './features/import/importTimeline';
 import type { ImportProgress, ImportResult } from './features/import/importTimeline';
 import type { MapView } from './features/map/MapView';
@@ -21,7 +21,7 @@ const h = vi.hoisted(() => ({
   collector: {
     isCollecting: false,
     error: null as string | null,
-    permStatus: null as number | null,
+    permStatus: null as LocationPermission | null,
     start: vi.fn(async () => {}),
     stop: vi.fn(async () => {}),
   },
@@ -335,10 +335,9 @@ describe('권한 안내', () => {
   const WHEN_IN_USE = /‘앱 사용 중에만 허용’ 상태예요/;
   const OFF = /위치 권한이 꺼져 있어/;
 
-  it.each([
-    ['앱 사용 중만', AuthorizationStatus.WhenInUse, WHEN_IN_USE],
-    ['거부', AuthorizationStatus.Denied, OFF],
-    ['제한', AuthorizationStatus.Restricted, OFF],
+  it.each<[string, LocationPermission, RegExp]>([
+    ['앱 사용 중만', 'whenInUse', WHEN_IN_USE],
+    ['거부', 'denied', OFF],
   ])('%s 상태면 안내하고, 버튼을 누르면 권한을 다시 요청한다', async (_, status, text) => {
     h.collector.permStatus = status;
     await openApp();
@@ -347,13 +346,12 @@ describe('권한 안내', () => {
     expect(h.collector.start).toHaveBeenCalledTimes(1);
   });
 
-  it.each([
-    ['항상 허용', AuthorizationStatus.Always, false],
-    ['아직 묻지 않음', AuthorizationStatus.NotDetermined, false],
+  it.each<[string, LocationPermission | null, boolean]>([
+    ['항상 허용', 'always', false],
+    ['아직 묻지 않음', 'notDetermined', false],
     ['아직 못 읽음', null, false],
-    ['수집 중 + 앱 사용 중만', AuthorizationStatus.WhenInUse, true],
-    ['수집 중 + 거부', AuthorizationStatus.Denied, true],
-    ['수집 중 + 제한', AuthorizationStatus.Restricted, true],
+    ['수집 중 + 앱 사용 중만', 'whenInUse', true],
+    ['수집 중 + 거부', 'denied', true],
   ])('%s 상태면 안내하지 않는다', async (_, permStatus, isCollecting) => {
     Object.assign(h.collector, { permStatus, isCollecting });
     await openApp();
