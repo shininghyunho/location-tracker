@@ -4,6 +4,9 @@ import { BottomSheet } from '../../components/BottomSheet';
 import { canSelfUpdate } from '../update/appUpdate';
 import { UpdateButton } from '../update/UpdateButton';
 
+// 구글 플레이는 앱 안에도 처방침 링크를 요구한다. 문서 파일 이름을 바꾸면 이 주소도 바꾼다
+const PRIVACY_URL = `https://github.com/shininghyunho/location-tracker/blob/main/docs/${encodeURIComponent('03_개인정보처리방침.md')}`;
+
 interface AboutSheetProps {
   onClose: () => void;
 }
@@ -50,6 +53,14 @@ export function AboutSheet({ onClose }: AboutSheetProps) {
           className="mt-1 inline-block text-blue-700 underline dark:text-blue-300"
         >
           github.com/shininghyunho/location-tracker
+        </a>
+        <a
+          href={PRIVACY_URL}
+          target="_blank"
+          rel="noreferrer"
+          className="mt-1 block w-fit py-1 text-blue-700 underline dark:text-blue-300"
+        >
+          개인정보처리방침
         </a>
       </div>
       <button
