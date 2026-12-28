@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { notifyManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { getVisitDaysByLabel } from '../../db/labels';
@@ -11,6 +11,10 @@ import { StatsPanel } from './StatsPanel';
 
 vi.mock('../../db/stays', () => ({ getStaysByRange: vi.fn() }));
 vi.mock('../../db/labels', () => ({ getVisitDaysByLabel: vi.fn() }));
+
+// 조회 결과를 화면에 알리는 일은 기본이 setTimeout이라 finish의 setTimeout과 순서가 엇갈릴 수 있다.
+// 마이크로태스크로 바꿔 finish가 끝나면 항상 화면에 반영돼 있게 한다
+notifyManager.setScheduler(queueMicrotask);
 
 // 조회를 붙잡아 두고, 테스트가 정한 순서로 끝낸다
 let pending: Map<string, (rows: unknown[]) => void>;
