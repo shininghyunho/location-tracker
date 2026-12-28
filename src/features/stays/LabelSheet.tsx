@@ -10,6 +10,7 @@ import {
   updateStayLabel,
 } from '../../db/labels';
 import { appLog } from '../../lib/appLog';
+import { TIMELINE } from '../../lib/queryKeys';
 import { BottomSheet } from '../../components/BottomSheet';
 import { fetchNearbyPlaces, hasKakaoKey } from '../places/kakaoPlaces';
 import type { SuggestResult } from '../places/kakaoPlaces';
@@ -59,7 +60,7 @@ export function LabelSheet({ stay, onClose }: { stay: Stay; onClose: () => void 
         await updateStayLabel(stay.id, label);
         if (label) await relabelNearbyUnlabeled(stay.lat, stay.lng, label);
       }
-      await queryClient.invalidateQueries({ queryKey: ['timeline'] });
+      await queryClient.invalidateQueries({ queryKey: [TIMELINE] });
       onClose();
     } catch (e) {
       appLog('error', 'label', String(e));

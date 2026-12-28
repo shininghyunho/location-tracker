@@ -8,6 +8,7 @@ import { detectStays } from './detectStays';
 import type { StayDraft } from './detectStays';
 import { DEFAULT_STAY_PARAMS } from './stayParams';
 import { haversineM } from '../../lib/geo';
+import { TIMELINE } from '../../lib/queryKeys';
 
 // 정지 중 수집 블랙아웃 이어붙이기 판정: 새 클러스터가 직전 체류와 같은 장소이고
 // 공백이 한도 이내면 "계속 머문 것"이다. 그동안 이동했다면 모션 감지로 점이 남았을 것.
@@ -118,7 +119,7 @@ export interface DayTimeline {
 
 export function useDayTimeline(date: string) {
   return useQuery<DayTimeline>({
-    queryKey: ['timeline', date],
+    queryKey: [TIMELINE, date],
     queryFn: async () => {
       const { ongoing, liveStayId } = await recomputeStays();
       const [stays, points] = await Promise.all([getStaysByDate(date), getPointsByDate(date)]);
