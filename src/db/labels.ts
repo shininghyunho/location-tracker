@@ -49,7 +49,7 @@ export async function getStaysByLabel(label: string): Promise<Stay[]> {
   return (res.values ?? []) as Stay[];
 }
 
-// 라벨된(삭제 안 된) stay만 — 라벨 근접 조회·발자국 지도의 스캔 대상을 좁힌다.
+// 라벨된(삭제 안 된) stay만 — 라벨 근접 조회의 스캔 대상을 좁힌다.
 // 새 stay 확정마다 findNearestLabel이 불려 전체(19개월치)를 훑던 것을 라벨된 것만으로 줄인다
 export async function getLabeledStays(): Promise<Stay[]> {
   if (!isNative) return webStays.filter((s) => !s.deleted && s.label !== null);
