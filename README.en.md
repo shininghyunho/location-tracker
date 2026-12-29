@@ -34,6 +34,24 @@ The images below show the app in Korean.
 
 <img src="docs/resource/widget.png" width="300" alt="Three home screen widgets showing the current place, time spent there, and previous places">
 
+## Choose how much storage to use
+
+Unlimited by default. You can also set a limit of 500 MB, 1 GB, or 5 GB.
+
+<img src="docs/resource/storage.png" width="300" alt="Checking current usage and choosing a storage limit">
+
+## Available in 11 languages
+
+The app follows your phone’s language. You can also change it in **Language** under Settings.
+
+<img src="docs/resource/language.png" width="300" alt="Choosing the app language from a list with flags">
+
+## Report a problem from the app
+
+No login needed. Reports are posted publicly on GitHub.
+
+<img src="docs/resource/report.png" width="300" alt="Choosing the type of problem to report">
+
 </div>
 
 ## Getting started
