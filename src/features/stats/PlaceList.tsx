@@ -110,10 +110,16 @@ export function PlaceList<P extends PlaceStat>({
                 {hint && i === 0 && <TapHint />}
               </button>
               {open === p.key && (
-                <>
+                // 달력이나 시간대를 눌러도 접힌다. 달을 넘기는 버튼만 접히지 않게 한다
+                <div
+                  className="press-free"
+                  onClick={(e) => {
+                    if (!(e.target as Element).closest('button')) toggle(p.key);
+                  }}
+                >
                   {!unlabeled && <PlaceCalendar label={p.key} date={calendarDate} />}
                   <div className="pt-1">{detail(p)}</div>
-                </>
+                </div>
               )}
             </li>
           );
