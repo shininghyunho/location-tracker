@@ -7,6 +7,7 @@ export type Overlay =
   | 'permRationale'
   | 'collector'
   | 'about'
+  | 'licenses'
   | 'theme'
   | 'storage'
   | 'report'
