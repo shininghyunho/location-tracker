@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fmtDateWithDay, fmtDuration, fmtMonthDay, weekdaysFromMon } from '../lib/date';
 import { periodLabel } from '../features/stats/period';
@@ -53,6 +53,14 @@ describe('언어 고르기', () => {
   it('저장된 값이 모르는 언어면 폰의 언어를 따른다', () => {
     store.set('language', 'xx');
     expect(getLanguageChoice()).toBe('system');
+  });
+});
+
+describe('가져오기 안내', () => {
+  it.each(Object.entries(LANGUAGES))('%s: 단계마다 설명과 실제 사진이 있다', (_, { messages }) => {
+    const { images, captions } = messages.import;
+    expect(images).toHaveLength(captions.length);
+    expect(images.filter((name) => !existsSync(`public/guide/${name}`))).toEqual([]);
   });
 });
 
