@@ -215,6 +215,31 @@ describe('바텀 네비게이션바', () => {
     openTab('검색');
     expect(query()).toBe('');
   });
+
+  it('검색의 방문 횟수는 목록과 장소 상세 모두 10분 이내로 비운 것을 1회로 센다', async () => {
+    const ids: number[] = [];
+    for (const [start, end] of [
+      ['09:00', '10:00'],
+      ['10:06', '11:00'],
+      ['12:00', '13:00'],
+    ]) {
+      ids.push(
+        await insertStay({
+          start_ts: `2026-05-01T${start}:00+09:00`,
+          end_ts: `2026-05-01T${end}:00+09:00`,
+          lat: 37.4,
+          lng: 127,
+          label: '도서관',
+          source: 'collector',
+        }),
+      );
+    }
+    await openApp();
+    openTab('검색');
+    fireEvent.click(await screen.findByRole('button', { name: '도서관2회' }));
+    expect(await screen.findByText(/^방문 2회 · 총 3시간/)).toBeTruthy();
+    for (const id of ids) await deleteStay(id);
+  });
 });
 
 describe('설정', () => {

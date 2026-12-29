@@ -3,7 +3,6 @@ import { daysBetween } from '../../lib/date';
 import { compareTs } from '../../lib/localTime';
 
 export interface PlaceSummary {
-  visitCount: number;
   totalMs: number;
   // 마지막 방문 종료일 기준 며칠 전인지 — 방문 이력이 없으면 null
   lastVisitDaysAgo: number | null;
@@ -19,7 +18,6 @@ export function computePlaceSummary(stays: Stay[], today: string): PlaceSummary 
     null,
   );
   return {
-    visitCount: stays.length,
     totalMs,
     lastVisitDaysAgo:
       lastEnd === null ? null : Math.max(0, daysBetween(lastEnd.slice(0, 10), today)),

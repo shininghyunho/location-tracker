@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { getLabelVisitCounts, getStaysByLabel } from '../../db/labels';
+import { getStaysByLabel } from '../../db/labels';
+import { getAllStays } from '../../db/stays';
 import { fmtDateWithDay, fmtDuration, HOUR_MS, todayStr } from '../../lib/date';
 import { computePlaceSummary } from './placeSummary';
 import { getSearchHistory, pushSearchHistory, removeSearchHistory } from './searchHistory';
+import { countVisits } from './visitCounts';
 import { t } from '../../i18n';
 
 // 연간 하이라이트와 같은 표기 — 총량은 분까지 쓰면 길어 시간으로 반올림
@@ -26,11 +28,12 @@ export function SearchPanel({ onPickDate }: SearchPanelProps) {
   const [history, setHistory] = useState(getSearchHistory);
   const { data: places = [] } = useQuery({
     queryKey: ['search', 'labels'],
-    queryFn: getLabelVisitCounts,
+    queryFn: async () => countVisits(await getAllStays()),
   });
   const q = query.trim();
   // 별도 선택 state 없이 입력값이 라벨과 정확히 일치하면 선택으로 본다 — 목록 탭이 입력을 채우는 방식
-  const selected = places.some((p) => p.label === q) ? q : null;
+  const selectedPlace = places.find((p) => p.label === q);
+  const selected = selectedPlace?.label ?? null;
   const matches = q === '' ? places : places.filter((p) => p.label.includes(q));
 
   // 선택되는 순간이 곧 검색 — 진입 경로(타이핑·목록 탭) 구분 없이 기록
@@ -73,7 +76,7 @@ export function SearchPanel({ onPickDate }: SearchPanelProps) {
       </div>
 
       <div className="mt-3 flex flex-col gap-3 overflow-y-auto overscroll-contain pb-3">
-        {selected === null ? (
+        {selectedPlace === undefined ? (
           <>
             {q === '' && recent.length > 0 && (
               <section className="glass-card rounded-[22px] py-2">
@@ -141,7 +144,7 @@ export function SearchPanel({ onPickDate }: SearchPanelProps) {
                 </span>
               </div>
               <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-                {t.search.summary(summary.visitCount, fmtTotal(summary.totalMs))}
+                {t.search.summary(selectedPlace.visits, fmtTotal(summary.totalMs))}
                 {summary.lastVisitDaysAgo !== null &&
                   ` · ${t.search.lastVisit(fmtDaysAgo(summary.lastVisitDaysAgo))}`}
               </p>
