@@ -6,8 +6,8 @@ import { UpdateButton } from '../update/UpdateButton';
 import { RichText } from '../../components/RichText';
 import { t } from '../../i18n';
 
-// 구글 플레이는 앱 안에도 처방침 링크를 요구한다. 문서 파일 이름을 바꾸면 이 주소도 바꾼다
-const PRIVACY_URL = `https://github.com/shininghyunho/location-tracker/blob/main/docs/${encodeURIComponent('03_개인정보처리방침.md')}`;
+// 구글 플레이는 앱 안에도 처방침 링크를 요구한다. 문서 파일 이름을 바꾸면 언어별 문구의 privacyFile도 바꾼다
+const DOCS_URL = 'https://github.com/shininghyunho/location-tracker/blob/main/docs/';
 
 interface AboutSheetProps {
   onLicenses: () => void;
@@ -53,7 +53,7 @@ export function AboutSheet({ onLicenses, onClose }: AboutSheetProps) {
           github.com/shininghyunho/location-tracker
         </a>
         <a
-          href={PRIVACY_URL}
+          href={DOCS_URL + encodeURIComponent(t.about.privacyFile)}
           target="_blank"
           rel="noreferrer"
           className="mt-1 block w-fit py-1 text-blue-700 underline dark:text-blue-300"
