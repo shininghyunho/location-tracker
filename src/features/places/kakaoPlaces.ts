@@ -2,7 +2,7 @@ import { CapacitorHttp } from '@capacitor/core';
 import { todayStr } from '../../lib/date';
 import { readJson, writeJson } from '../../lib/storage';
 import type { KakaoPlaceDoc, PlaceSuggestion, QuotaState } from './placeSuggest';
-import { canCall, mergeSuggestions, normalizeQuota } from './placeSuggest';
+import { canCall, isInKorea, mergeSuggestions, normalizeQuota } from './placeSuggest';
 
 const kakaoKey = () => import.meta.env.VITE_KAKAO_REST_KEY as string | undefined;
 
@@ -20,9 +20,11 @@ function saveQuota(state: QuotaState) {
   writeJson(QUOTA_KEY, state);
 }
 
-// 기기에 저장된 값으로만 판단한다 — 버튼을 누르기 전에는 좌표를 밖으로 보내지 않는다
-export function canSuggestPlaces(): boolean {
-  return Boolean(kakaoKey()) && canCall(loadQuota(), CATEGORY_CODES.length);
+// 장소의 좌표와 기기에 저장된 값으로만 판단한다 — 버튼을 누르기 전에는 좌표를 밖으로 보내지 않는다
+export function canSuggestPlaces(lat: number, lng: number): boolean {
+  return (
+    Boolean(kakaoKey()) && isInKorea(lat, lng) && canCall(loadQuota(), CATEGORY_CODES.length)
+  );
 }
 
 export type SuggestResult =

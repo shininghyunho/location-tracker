@@ -21,11 +21,11 @@ const stay = { id: 1, lat: 37.5, lng: 127, label: null } as unknown as Stay;
 const onClose = vi.fn();
 const setItem = vi.fn();
 
-const openSheet = () => {
+const openSheet = (at: Stay = stay) => {
   cleanup();
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <LabelSheet stay={stay} onClose={onClose} />
+      <LabelSheet stay={at} onClose={onClose} />
     </QueryClientProvider>,
   );
 };
@@ -78,6 +78,13 @@ describe('장소 이름 창의 주변 장소 추천', () => {
     openSheet();
     expect(suggestButton()).toBeNull();
     await expectCanSaveTypedName();
+  });
+
+  it('해외 장소에는 버튼이 없고, 이름은 저장할 수 있다', async () => {
+    openSheet({ ...stay, lat: 33.59, lng: 130.4 });
+    expect(suggestButton()).toBeNull();
+    await expectCanSaveTypedName();
+    expect(get).not.toHaveBeenCalled();
   });
 
   it('오늘 한도를 다 썼으면 버튼을 숨기고, 날짜가 바뀌면 다시 보여준다', () => {

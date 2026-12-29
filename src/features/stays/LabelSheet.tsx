@@ -23,8 +23,8 @@ export function LabelSheet({ stay, onClose }: { stay: Stay; onClose: () => void 
   const [saving, setSaving] = useState(false);
   // 다른 곳에서 쓰는 이름으로 저장하려 할 때 합칠 대상 수 — null이면 확인 단계 아님
   const [mergeCount, setMergeCount] = useState<number | null>(null);
-  // 창을 열 때 한 번만 확인한다 — 못 쓰는 날(한도 초과·키 거부)에는 버튼을 숨긴다
-  const [canSuggest] = useState(canSuggestPlaces);
+  // 창을 열 때 한 번만 확인한다 — 해외 장소이거나 못 쓰는 날(한도 초과·키 거부)에는 버튼을 숨긴다
+  const [canSuggest] = useState(() => canSuggestPlaces(stay.lat, stay.lng));
   // 좌표가 외부(카카오)로 나가는 기능이라 자동 조회 없이 버튼을 눌렀을 때만 채운다
   const [suggest, setSuggest] = useState<SuggestResult | null>(null);
   const [suggestLoading, setSuggestLoading] = useState(false);
