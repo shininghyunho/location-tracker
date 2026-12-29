@@ -1,11 +1,11 @@
-import { addDaysStr, DAY_MS, dayStartTs, fmtDuration, HOUR_MS, toDate } from '../../lib/date';
+import { addDaysStr, DAY_MS, dayStartTs, fmtDuration, fmtMonthDay, HOUR_MS, toDate } from '../../lib/date';
 import { median } from '../../lib/median';
 import { computeStats, UNLABELED } from './computeStats';
 import type { PlaceStat } from './computeStats';
 import { countPlaces, findNewPlaces, HISTORY_MIN_DAYS } from './dayHistory';
 import type { DayFacts, DayHistory, TimeSpan } from './dayHistory';
-import { fmtMonthDay } from './yearSummary';
-import type { TextPart } from './yearSummary';
+import { t } from '../../i18n';
+import type { TextPart } from '../../i18n/richText';
 
 // 아래 기준값은 실데이터(2026-12-27)로 결과를 보고 정했다 — 실사용하며 조정할 설정값
 const USUAL_WINDOW_DAYS = 90; // '평소'를 구하는 기간
@@ -23,7 +23,7 @@ const SPARSE_MS = 12 * HOUR_MS;
 const isMilestone = (n: number) => n === 10 || n === 30 || (n > 0 && n % 50 === 0);
 
 export interface Discovery {
-  kind: '처음' | '기록' | '횟수' | '오랜만';
+  kind: string;
   title: string;
   text: string;
 }
@@ -63,40 +63,47 @@ const isWeekend = (date: string) => [0, 6].includes(toDate(date).getDay());
 const daysBetween = (from: string, to: string) =>
   Math.round((toDate(to).getTime() - toDate(from).getTime()) / DAY_MS);
 
-const RECORDS: {
+const records = (): {
   name: string;
   min: number;
   value: (d: DayFacts) => number;
   format: (v: number) => string;
-}[] = [
+}[] => [
   {
-    name: '이동 거리',
+    name: t.stats.distance,
     min: 10_000,
     value: (d) => d.distanceM,
-    format: (v) => `${(v / 1000).toFixed(1)}km`,
+    format: t.stats.km,
   },
-  { name: '이동 횟수', min: 5, value: (d) => d.moves, format: (v) => `${v}회` },
-  { name: '들른 곳', min: 5, value: (d) => d.places, format: (v) => `${v}곳` },
+  { name: t.stats.trips, min: 5, value: (d) => d.moves, format: (v) => t.stats.cell.times(String(v)) },
+  {
+    name: t.stats.placesVisited,
+    min: 5,
+    value: (d) => d.places,
+    format: (v) => t.stats.cell.places(String(v)),
+  },
 ];
 
 function findRecords(day: DayFacts, past: DayFacts[], today: string): Discovery[] {
   const year = day.date.slice(0, 4);
   const thisYear = past.filter((d) => d.date.startsWith(year));
   const found: Discovery[] = [];
-  for (const { name, min, value, format } of RECORDS) {
+  for (const { name, min, value, format } of records()) {
     const v = value(day);
     if (v < min) continue;
     const last = past.findLast((d) => value(d) >= v);
     if (last && daysBetween(last.date, day.date) < RECORD_DAYS) continue;
-    let text = '기록을 시작한 뒤 가장 많습니다.';
+    let text = t.day.mostEver;
     if (last) {
       const lastYear = last.date.slice(0, 4);
       text =
         lastYear !== year && thisYear.length >= HISTORY_MIN_DAYS
-          ? `${today.startsWith(year) ? '올해' : `${year}년`} 들어 가장 많습니다.`
-          : `${lastYear !== year ? `${lastYear}년 ` : ''}${fmtMonthDay(last.date)} 이후 가장 많습니다.`;
+          ? today.startsWith(year)
+            ? t.day.mostThisYear
+            : t.day.mostInYear(year)
+          : t.day.mostSince(fmtMonthDay(last.date), lastYear !== year ? lastYear : null);
     }
-    found.push({ kind: '기록', title: `${name} ${format(v)}`, text });
+    found.push({ kind: t.day.kinds.record, title: t.day.recordTitle(name, format(v)), text });
   }
   return found;
 }
@@ -104,15 +111,15 @@ function findRecords(day: DayFacts, past: DayFacts[], today: string): Discovery[
 function findNew(history: DayHistory, date: string): Discovery[] {
   const { labels, unnamed } = findNewPlaces(history, date);
   const found: Discovery[] = labels.map((title) => ({
-    kind: '처음',
+    kind: t.day.kinds.first,
     title,
-    text: '처음 방문한 곳입니다.',
+    text: t.day.firstVisit,
   }));
   if (unnamed > 0) {
     found.push({
-      kind: '처음',
-      title: `이름 없는 장소 ${unnamed}곳`,
-      text: '근처에도 머문 기록이 없던 곳입니다.',
+      kind: t.day.kinds.first,
+      title: t.day.unnamedCount(unnamed),
+      text: t.day.firstArea,
     });
   }
   return found;
@@ -163,36 +170,21 @@ function dayType(
   hasUsualDiff: boolean,
   isToday: boolean,
 ): string {
-  if (!isToday && day.recordedMs < SPARSE_MS && day.moves < 3) return '기록이 부족한 날';
-  if (day.distanceM >= FAR_M) return '멀리 이동한 날';
-  if (day.places >= MANY_PLACES) return '여러 곳을 들른 날';
-  if (hasNew) return '새로운 곳에 간 날';
+  if (!isToday && day.recordedMs < SPARSE_MS && day.moves < 3) return t.day.types.sparse;
+  if (day.distanceM >= FAR_M) return t.day.types.far;
+  if (day.places >= MANY_PLACES) return t.day.types.many;
+  if (hasNew) return t.day.types.fresh;
   if (topMs >= LONG_STAY_MS || (day.moves <= 1 && day.recordedMs >= LONG_STAY_MS)) {
-    return '한곳에 오래 머문 날';
+    return t.day.types.still;
   }
-  if (isToday) return '아직 진행 중인 하루';
-  return hasUsualDiff ? '평소와 다르게 보낸 날' : '평소와 비슷한 날';
+  if (isToday) return t.day.types.ongoing;
+  return hasUsualDiff ? t.day.types.unusual : t.day.types.usual;
 }
 
 function summarize(day: DayFacts, top: PlaceStat | undefined): TextPart[][] {
   return [
-    top
-      ? [
-          { text: '이름 붙인 곳 중 ' },
-          { text: top.key, bold: true },
-          { text: '에 가장 오래, ' },
-          { text: fmtDuration(top.durationMs), bold: true },
-          { text: ' 머물렀습니다.' },
-        ]
-      : [{ text: '이름을 붙인 장소에는 머물지 않았습니다.' }],
-    day.moves > 0
-      ? [
-          { text: `${day.moves}번`, bold: true },
-          { text: ' 이동했고, 이동 거리는 ' },
-          { text: `${(day.distanceM / 1000).toFixed(1)}km`, bold: true },
-          { text: '입니다.' },
-        ]
-      : [{ text: '다른 곳으로 이동하지 않았습니다.' }],
+    top ? t.day.longest(top.key, fmtDuration(top.durationMs)) : t.day.noNamed,
+    day.moves > 0 ? t.day.moved(day.moves, t.stats.km(day.distanceM)) : t.day.notMoved,
   ];
 }
 
@@ -252,11 +244,11 @@ export function computeDayStats(
     ...(enoughPast ? findRecords(day, past, today) : []),
     ...visits
       .filter((v) => isMilestone(v.nth))
-      .map((v) => ({ kind: '횟수' as const, title: v.label, text: `${v.nth}번째 방문입니다.` })),
+      .map((v) => ({ kind: t.day.kinds.count, title: v.label, text: t.day.nthVisit(v.nth) })),
     ...visits.flatMap((v) => {
       const gap = v.prevEndDate === null ? 0 : daysBetween(v.prevEndDate, date);
       if (gap < COMEBACK_DAYS) return [];
-      return { kind: '오랜만' as const, title: v.label, text: `${gap}일 만에 다시 갔습니다.` };
+      return { kind: t.day.kinds.comeback, title: v.label, text: t.day.backAfter(gap) };
     }),
   ];
 

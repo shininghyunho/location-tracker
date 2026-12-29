@@ -15,6 +15,7 @@ import { deleteStay, getAllStays, insertStay } from './db/stays';
 import { fmtDateWithDay, todayStr, addDaysStr } from './lib/date';
 import { toLocalIso } from './lib/localIso';
 import { TIMELINE } from './lib/queryKeys';
+import { setLanguageChoice } from './i18n';
 
 type MapProps = Parameters<typeof MapView>[0];
 
@@ -109,7 +110,7 @@ const tap = (name: string | RegExp) => fireEvent.click(button(name));
 const heading = (name: string) => screen.queryByRole('heading', { level: 2, name });
 // 보이지 않는 화면의 제목은 검색되지 않으므로 지금 보이는 화면이 무엇인지 알 수 있다
 const page = () => screen.getByRole('heading', { level: 1 }).textContent;
-const nav = () => screen.getByRole('navigation', { name: '주요 화면' });
+const nav = () => screen.getByRole('navigation');
 const tab = (name: string | RegExp) => within(nav()).getByRole('button', { name });
 const openTab = (name: string | RegExp) => fireEvent.click(tab(name));
 const dot = (el: HTMLElement) => el.querySelector('.bg-red-500');
@@ -143,7 +144,7 @@ describe('헤더', () => {
 describe('바텀 네비게이션바', () => {
   it('왼쪽으로 쓸면 다음 화면, 오른쪽으로 쓸면 이전 화면으로 가고 양 끝은 이어진다', async () => {
     await openApp();
-    const nav = screen.getByRole('navigation', { name: '주요 화면' });
+    const nav = screen.getByRole('navigation');
     const swipe = (dx: number) => {
       fireEvent.touchStart(nav, { changedTouches: [{ clientX: 200, clientY: 0 }] });
       fireEvent.touchEnd(nav, { changedTouches: [{ clientX: 200 + dx, clientY: 0 }] });
@@ -815,5 +816,38 @@ describe('체류 선택과 지도', () => {
     await waitFor(() => expect(heading('장소 이름')).not.toBeNull());
     expect(h.map!.focus).toBeNull();
     await waitFor(() => expect(picked()).toEqual([false, false]));
+  });
+});
+
+describe('언어', () => {
+  afterEach(() => act(() => setLanguageChoice('ko')));
+
+  it('고르면 시트를 연 채로 화면 전체가 바뀌고, 다시 열어도 남는다', async () => {
+    await openApp();
+    openTab('설정');
+    tap('언어');
+    tap('English');
+    expect(heading('Language')).not.toBeNull();
+    expect(button('English').dataset.selected).toBe('true');
+    tap('Close');
+    expect(page()).toBe('Settings');
+    openTab('Stats');
+    expect(page()).toBe('Stats');
+    expect(store.get('language')).toBe('en');
+  });
+
+  it('영어 화면에 한국어가 남아 있지 않다', async () => {
+    act(() => setLanguageChoice('en'));
+    const { container } = await openApp();
+    const korean = () => container.textContent!.match(/[가-힣]+/g);
+    for (const name of ['Home', 'Search', 'Settings', 'Stats']) {
+      openTab(name);
+      expect([name, korean()]).toEqual([name, null]);
+    }
+    for (const unit of ['Day', 'Week', 'Month', 'Year']) {
+      tap(unit);
+      await act(async () => {});
+      expect([unit, korean()]).toEqual([unit, null]);
+    }
   });
 });

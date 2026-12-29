@@ -5,12 +5,13 @@ import { useQuery } from '@tanstack/react-query';
 import { getVisitDaysByLabel } from '../../db/labels';
 import { buildMonthGrid } from '../calendar/monthGrid';
 import { periodRange, shiftPeriod, startOfPeriod } from './period';
-import { todayStr, WEEKDAYS_FROM_SUN } from '../../lib/date';
+import { fmtMonth, todayStr, weekdaysFromSun } from '../../lib/date';
 import { TIMELINE } from '../../lib/queryKeys';
 import { slideClass } from '../../lib/slide';
 import type { SlideDir } from '../../lib/slide';
 import { longestStreak } from './attendance';
 import { useSwipe } from '../../lib/useSwipe';
+import { t } from '../../i18n';
 
 // 통계의 '머문 곳'과 홈의 체류 카드가 함께 쓴다.
 // date가 든 달부터 보여준다 — 지난 날의 일 통계나 홈에서 펼치면 그날이 든 달이 나온다
@@ -63,26 +64,26 @@ export function PlaceCalendar({ label, date }: { label: string; date?: string })
         <button
           type="button"
           onClick={() => moveMonth(-1)}
-          aria-label="이전 달"
+          aria-label={t.common.prevMonth}
           className="px-3 py-2 text-slate-900 dark:text-slate-100"
         >
           <ChevronLeft />
         </button>
         <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-          {viewMonth.slice(0, 7)}
+          {fmtMonth(viewMonth)}
         </span>
         <button
           type="button"
           onClick={() => moveMonth(1)}
           disabled={nextDisabled}
-          aria-label="다음 달"
+          aria-label={t.common.nextMonth}
           className="px-3 py-2 text-slate-900 disabled:opacity-35 dark:text-slate-100"
         >
           <ChevronRight />
         </button>
       </div>
       <div className="grid grid-cols-7 gap-1 pb-1 text-center text-[10px] text-slate-600 dark:text-slate-400">
-        {WEEKDAYS_FROM_SUN.map((w) => (
+        {weekdaysFromSun().map((w) => (
           <div key={w}>{w}</div>
         ))}
       </div>
@@ -119,8 +120,8 @@ export function PlaceCalendar({ label, date }: { label: string; date?: string })
         {isPending
           ? '\u00a0'
           : days.length === 0
-            ? '이달 방문 없음'
-            : `이달 ${days.length}일 방문 · 최고 ${longestStreak(days)}일 연속`}
+            ? t.placeCalendar.none
+            : t.placeCalendar.summary(days.length, longestStreak(days))}
       </p>
     </div>
   );

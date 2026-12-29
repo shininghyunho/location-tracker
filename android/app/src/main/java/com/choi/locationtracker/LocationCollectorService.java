@@ -124,11 +124,12 @@ public class LocationCollectorService extends Service {
     }
 
     private Notification buildNotification() {
+        Context localized = AppLanguage.localized(this);
         // MIN: 무음, 알림함 최하단. 포그라운드 서비스라서 완전히 없앨 수는 없다
         NotificationManagerCompat manager = NotificationManagerCompat.from(this);
         manager.createNotificationChannel(
                 new NotificationChannelCompat.Builder(CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_MIN)
-                        .setName("위치 수집")
+                        .setName(localized.getString(R.string.collector_channel))
                         .setShowBadge(false)
                         .build());
         // 이전 위치 SDK가 만든 채널
@@ -139,8 +140,8 @@ public class LocationCollectorService extends Service {
                 new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
         return new NotificationCompat.Builder(this, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_stat_location)
-                .setContentTitle("위치 수집 중")
-                .setContentText("이동 기록을 저장하고 있습니다.")
+                .setContentTitle(localized.getString(R.string.collector_title))
+                .setContentText(localized.getString(R.string.collector_text))
                 .setPriority(NotificationCompat.PRIORITY_MIN)
                 .setOngoing(true)
                 .setContentIntent(openApp)

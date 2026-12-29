@@ -38,7 +38,7 @@ public class LocationBacklogPlugin extends Plugin {
             result.put("lastId", lastId);
             call.resolve(result);
         } catch (Exception e) {
-            call.reject("백로그 읽기 실패: " + e.getMessage(), e);
+            call.reject(AppLanguage.localized(getContext()).getString(R.string.error_backlog_read, e.getMessage()), e);
         }
     }
 
@@ -59,7 +59,7 @@ public class LocationBacklogPlugin extends Plugin {
             }
             call.resolve();
         } catch (Exception e) {
-            call.reject("백로그 삭제 실패: " + e.getMessage(), e);
+            call.reject(AppLanguage.localized(getContext()).getString(R.string.error_backlog_remove, e.getMessage()), e);
         }
     }
 

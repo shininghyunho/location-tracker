@@ -1,4 +1,13 @@
-import { addDaysStr, dayStartTs, toDate, toDateStr } from '../../lib/date';
+import { t } from '../../i18n';
+import {
+  addDaysStr,
+  dayStartTs,
+  fmtMonth,
+  fmtMonthDay,
+  fmtWeekday,
+  toDate,
+  toDateStr,
+} from '../../lib/date';
 
 // 기간 경계를 ts와 같은 +09:00 고정 포맷 문자열로 만들어 사전순 비교로 자른다 — 단일 타임존 가정(설계 §3)
 export type PeriodUnit = 'day' | 'week' | 'month' | 'year';
@@ -33,10 +42,11 @@ export function periodRange(unit: PeriodUnit, anchor: string): PeriodRange {
 }
 
 export function periodLabel(unit: PeriodUnit, anchor: string): string {
-  if (unit === 'day') return `${anchor} (${'일월화수목금토'[toDate(anchor).getDay()]})`;
-  if (unit === 'year') return `${anchor.slice(0, 4)}년`;
-  if (unit === 'month') return anchor.slice(0, 7);
-  return `${anchor} ~ ${addDaysStr(anchor, 6).slice(5)}`;
+  if (unit === 'day') return t.date.periodDay(anchor, fmtWeekday(anchor), fmtMonthDay(anchor));
+  if (unit === 'year') return t.date.year(Number(anchor.slice(0, 4)));
+  if (unit === 'month') return fmtMonth(anchor);
+  const last = addDaysStr(anchor, 6);
+  return t.date.periodWeek(anchor, last, fmtMonthDay(anchor), fmtMonthDay(last));
 }
 
 export function isCurrentPeriod(unit: PeriodUnit, anchor: string, today: string): boolean {

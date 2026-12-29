@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { BottomSheet } from '../../components/BottomSheet';
 import { ChevronLeft, ChevronRight } from '../../components/icons';
-import { WEEKDAYS_FROM_SUN } from '../../lib/date';
+import { fmtMonth, weekdaysFromSun } from '../../lib/date';
 import { slideClass } from '../../lib/slide';
 import type { SlideDir } from '../../lib/slide';
 import { useSwipe } from '../../lib/useSwipe';
 import { shiftPeriod, startOfPeriod } from '../stats/period';
 import { buildMonthGrid } from './monthGrid';
+import { t } from '../../i18n';
 
 interface CalendarSheetProps {
   value: string; // 현재 선택 날짜 YYYY-MM-DD
@@ -43,19 +44,19 @@ export function CalendarSheet({ value, today, dataDays, onPick, onClose }: Calen
         <button
           type="button"
           onClick={() => moveMonth(-1)}
-          aria-label="이전 달"
+          aria-label={t.common.prevMonth}
           className="px-3 py-2 text-slate-900 dark:text-slate-100"
         >
           <ChevronLeft />
         </button>
         <span className="text-base font-bold text-slate-900 dark:text-slate-100">
-          {viewMonth.slice(0, 7)}
+          {fmtMonth(viewMonth)}
         </span>
         <button
           type="button"
           onClick={() => moveMonth(1)}
           disabled={nextDisabled}
-          aria-label="다음 달"
+          aria-label={t.common.nextMonth}
           className="px-3 py-2 text-slate-900 disabled:opacity-35 dark:text-slate-100"
         >
           <ChevronRight />
@@ -63,7 +64,7 @@ export function CalendarSheet({ value, today, dataDays, onPick, onClose }: Calen
       </div>
       <div {...swipeMonth} className="overflow-x-hidden">
         <div className="grid grid-cols-7 gap-1 pb-1 text-center text-xs text-slate-600 dark:text-slate-400">
-          {WEEKDAYS_FROM_SUN.map((w) => (
+          {weekdaysFromSun().map((w) => (
             <div key={w} className="py-1">
               {w}
             </div>
@@ -108,7 +109,7 @@ export function CalendarSheet({ value, today, dataDays, onPick, onClose }: Calen
         onClick={() => onPick(today)}
         className="mt-4 w-full glass-button glass-press rounded-full py-3 text-sm font-semibold text-slate-700 dark:text-slate-200"
       >
-        오늘
+        {t.common.today}
       </button>
     </BottomSheet>
   );

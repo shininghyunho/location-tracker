@@ -10,7 +10,8 @@ export type StorageKey =
   | 'featureHints'
   | 'update.dismissed'
   | 'placeTapHint'
-  | 'errorLog';
+  | 'errorLog'
+  | 'language';
 
 export function readText(key: StorageKey): string | null {
   return localStorage.getItem(key);

@@ -35,12 +35,12 @@
 
             <TextView
                 style="@style/WidgetName"
-                android:text="카페"
+                android:text="@string/widget_sample_cafe"
                 android:textSize="16sp" />
 
             <TextView
                 style="@style/WidgetDuration"
-                android:text="1시간 20분째"
+                android:text="@string/widget_sample_now_duration"
                 android:textSize="13sp" />
         </LinearLayout>
     </LinearLayout>
@@ -70,7 +70,7 @@
             <TextView
                 style="@style/WidgetName"
                 android:textStyle="normal"
-                android:text="회사"
+                android:text="@string/widget_sample_work"
                 android:textSize="14sp" />
 
             <TextView
@@ -105,7 +105,7 @@
             <TextView
                 style="@style/WidgetName"
                 android:textStyle="normal"
-                android:text="집"
+                android:text="@string/widget_sample_home"
                 android:textSize="14sp" />
 
             <TextView

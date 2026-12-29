@@ -8,6 +8,7 @@ import { recordError } from '../../lib/errorLog';
 import { MAX_IMAGE_BYTES, MAX_IMAGES, toReportImage } from './image';
 import { CATEGORIES, EMPTY_DRAFT } from './report';
 import { ReportSheet } from './ReportSheet';
+import { ko } from '../../i18n/ko';
 
 vi.mock('@capacitor/app', () => ({ App: { getInfo: async () => ({ version: '0.10.0-beta' }) } }));
 vi.mock('@capacitor/device', () => ({
@@ -154,7 +155,7 @@ describe('버그 신고', () => {
   });
 
   it('종류와 최대 길이의 신고가 서버 검사를 통과한다', async () => {
-    expect(Object.fromEntries(CATEGORIES.map((c) => [c.value, c.label]))).toEqual(SERVER_CATEGORIES);
+    expect(Object.fromEntries(CATEGORIES.map((c) => [c, ko.report.categories[c].label]))).toEqual(SERVER_CATEGORIES);
     // 숫자는 지워지므로 서로 다른 오류가 되게 한글로 구분한다
     for (let i = 0; i < 25; i++) recordError('error', 'tag', String.fromCharCode(0xac00 + i).repeat(300));
     await goToConfirm('가'.repeat(1000));

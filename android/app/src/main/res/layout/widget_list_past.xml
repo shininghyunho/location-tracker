@@ -29,7 +29,7 @@
             android:id="@+id/past_name"
             style="@style/WidgetName"
             android:textStyle="normal"
-            android:text="회사"
+            android:text="@string/widget_sample_work"
             android:textSize="14sp" />
 
         <TextView
@@ -44,6 +44,6 @@
         style="@style/WidgetSub"
         android:layout_marginStart="8dp"
         android:visibility="gone"
-        android:text="4시간 10분"
+        android:text="@string/widget_sample_work_duration"
         android:textSize="14sp" />
 </LinearLayout>

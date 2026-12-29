@@ -20,13 +20,13 @@
     <TextView
         android:id="@+id/name"
         style="@style/WidgetName"
-        android:text="카페"
+        android:text="@string/widget_sample_cafe"
         android:textSize="16sp" />
 
     <TextView
         android:id="@+id/duration"
         style="@style/WidgetDuration"
         android:layout_marginTop="2dp"
-        android:text="1시간 20분째"
+        android:text="@string/widget_sample_now_duration"
         android:textSize="14sp" />
 </LinearLayout>

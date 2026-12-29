@@ -18,7 +18,7 @@ public class LinkWidget extends PlaceWidget {
             views.setTextViewText(R.id.older_duration, older.duration);
         }
         WidgetText.Past past = text.past.isEmpty() ? null : text.past.get(0);
-        views.setTextViewText(R.id.past_name, past == null ? "이전 장소 없음" : past.name);
+        views.setTextViewText(R.id.past_name, past == null ? context.getString(R.string.widget_no_past) : past.name);
         setTextOrHide(views, R.id.past_range, past == null ? null : past.range);
         setTextOrHide(views, R.id.past_duration, past == null ? null : past.duration);
         views.setTextViewText(R.id.now_name, text.name);

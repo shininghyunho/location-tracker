@@ -5,6 +5,7 @@ import { appLog } from '../../lib/appLog';
 import { Collector } from './collectorPlugin';
 import type { CollectorStatus, LocationPermission } from './collectorPlugin';
 import { drainBacklog } from './drainBacklog';
+import { t } from '../../i18n';
 
 const isNative = Capacitor.isNativePlatform();
 
@@ -81,7 +82,7 @@ export function useCollector(onPointSaved: () => void) {
   async function start(): Promise<boolean> {
     setError(null);
     if (!isNative) {
-      setError('백그라운드 수집은 기기(Android)에서만 동작합니다. 웹은 UI 확인용.');
+      setError(t.collector.webOnly);
       return false;
     }
     try {

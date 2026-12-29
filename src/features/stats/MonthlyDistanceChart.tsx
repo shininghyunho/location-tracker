@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { SelectionMarker } from '../../components/SelectionMarker';
+import { fmt, t } from '../../i18n';
+import { fmtMonthName } from '../../lib/date';
 
 const WIDTH = 312;
 const LEFT = 32;
@@ -44,45 +46,45 @@ export function MonthlyDistanceChart({ year, monthlyM, prevMonthlyM }: Props) {
   };
 
   const maxIdx = cur.indexOf(Math.max(...cur));
-  const valueText = (v: number) => (selected === null ? '' : ` ${v.toLocaleString()}km`);
+  const valueText = (v: number) => (selected === null ? '' : ` ${t.stats.cell.km(fmt.int(v))}`);
 
   return (
     <>
       {/* 월을 누르면 범례 자리에 그 달의 값이 나온다 — 손가락에 가리지 않는다 */}
       <div className="flex gap-3 pb-1 text-xs tabular-nums text-slate-600 dark:text-slate-300">
         {selected !== null && (
-          <span className="font-bold text-slate-900 dark:text-slate-100">{selected + 1}월</span>
+          <span className="font-bold text-slate-900 dark:text-slate-100">{fmtMonthName(selected)}</span>
         )}
         {prev && (
           <span className="flex items-center gap-1">
             <span className="h-2.5 w-2.5 rounded-sm bg-slate-400 dark:bg-slate-500" />
-            {year - 1}년{valueText(prev[selected ?? 0])}
+            {t.date.year(year - 1)}{valueText(prev[selected ?? 0])}
           </span>
         )}
         <span className="flex items-center gap-1">
           <span className="h-2.5 w-2.5 rounded-sm bg-blue-600 dark:bg-blue-500" />
-          {year}년{valueText(cur[selected ?? 0])}
+          {t.date.year(year)}{valueText(cur[selected ?? 0])}
         </span>
       </div>
       <div className="relative">
         <SelectionMarker className="bg-slate-900/5 dark:bg-white/10" />
-        <svg viewBox={`0 0 ${WIDTH} 160`} className="relative block w-full" aria-label="월별 이동 거리">
-          {ticks.map((t) => (
-            <g key={t}>
+        <svg viewBox={`0 0 ${WIDTH} 160`} className="relative block w-full" aria-label={t.year.monthly}>
+          {ticks.map((tick) => (
+            <g key={tick}>
               <line
                 x1={LEFT}
                 x2={WIDTH}
-                y1={y(t)}
-                y2={y(t)}
+                y1={y(tick)}
+                y2={y(tick)}
                 className="stroke-slate-900/10 dark:stroke-white/10"
               />
               <text
                 x={LEFT - 5}
-                y={y(t) + 3}
+                y={y(tick) + 3}
                 textAnchor="end"
                 className="fill-slate-600 text-[10px] dark:fill-slate-300"
               >
-                {t.toLocaleString()}
+                {fmt.int(tick)}
               </text>
             </g>
           ))}
@@ -119,27 +121,27 @@ export function MonthlyDistanceChart({ year, monthlyM, prevMonthlyM }: Props) {
               textAnchor="end"
               className="pointer-events-none fill-slate-900 text-[10px] font-bold dark:fill-slate-100"
             >
-              {cur[maxIdx].toLocaleString()}
+              {fmt.int(cur[maxIdx])}
             </text>
           )}
         </svg>
       </div>
       <details className="pt-2 text-xs text-slate-600 dark:text-slate-300">
-        <summary>표로 보기</summary>
+        <summary>{t.year.showTable}</summary>
         <table className="mt-2 w-full text-right tabular-nums text-slate-900 dark:text-slate-100">
           <thead className="text-slate-600 dark:text-slate-300">
             <tr>
-              <th className="text-left font-normal">월</th>
-              {prev && <th className="font-normal">{year - 1}년</th>}
-              <th className="font-normal">{year}년</th>
+              <th className="text-left font-normal">{t.year.monthHead}</th>
+              {prev && <th className="font-normal">{t.date.year(year - 1)}</th>}
+              <th className="font-normal">{t.date.year(year)}</th>
             </tr>
           </thead>
           <tbody>
             {cur.map((v, i) => (
               <tr key={i} className="border-t border-slate-900/10 dark:border-white/10">
-                <th className="py-1.5 text-left font-normal">{i + 1}월</th>
-                {prev && <td>{prev[i].toLocaleString()}</td>}
-                <td>{v.toLocaleString()}</td>
+                <th className="py-1.5 text-left font-normal">{fmtMonthName(i)}</th>
+                {prev && <td>{fmt.int(prev[i])}</td>}
+                <td>{fmt.int(v)}</td>
               </tr>
             ))}
           </tbody>

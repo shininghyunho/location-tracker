@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { SelectionMarker } from '../../components/SelectionMarker';
-import { fmtDuration, WEEKDAYS_FROM_MON } from '../../lib/date';
+import { fmtDuration, fmtMonthDayWeekday, fmtWeekday, fmtWeekdayLong } from '../../lib/date';
 import { tenthRow, timeRow } from './compareRows';
 import { CompareTable } from './CompareTable';
 import { computeWeekStats } from './computeWeekStats';
@@ -10,7 +10,7 @@ import type { DayHistory } from './dayHistory';
 import { Card, SUB } from './StatsCard';
 import { pct, TRACK } from './statsFormat';
 import { SummaryCard } from './SummaryLines';
-import { fmtMonthDay } from './yearSummary';
+import { t } from '../../i18n';
 
 const MOVE_COLOR = 'bg-pink-500';
 const FIRST_OUT_FROM_H = 4; // 첫 외출은 새벽 4시부터 센다
@@ -26,15 +26,20 @@ function HourAxis({ hours, className }: { hours: number[]; className: string }) 
       className={`mt-1 flex justify-between text-[10px] text-slate-600 dark:text-slate-400 ${className}`}
     >
       {hours.map((h) => (
-        <span key={h}>{h}시</span>
+        <span key={h}>{t.date.clockHour(h)}</span>
       ))}
     </div>
   );
 }
 
 function dayDetail(d: WeekDay): string {
-  if (!d.recorded) return '기록 없음';
-  return `외출 ${fmtDuration(d.outMs)}, 이동 ${d.moves}번 ${(d.distanceM / 1000).toFixed(1)}km, 들른 곳 ${d.places}곳`;
+  if (!d.recorded) return t.stats.noRecord;
+  return t.week.dayDetail({
+    out: fmtDuration(d.outMs),
+    trips: d.moves,
+    distance: t.stats.km(d.distanceM),
+    places: d.places,
+  });
 }
 
 interface PlaceColors {
@@ -49,10 +54,10 @@ function WeekTimeline({ days, topPlaces, colorOf, etcColor }: { days: WeekDay[] 
   const legend = [
     ...topPlaces.map((key) => ({ name: key, color: colorOf(key) })),
     ...(spans.some((s) => s.key !== null && !topPlaces.includes(s.key))
-      ? [{ name: '이름 없는 장소·기타', color: etcColor }]
+      ? [{ name: t.stats.unnamedAndOther, color: etcColor }]
       : []),
-    ...(spans.some((s) => s.key === null) ? [{ name: '이동', color: MOVE_COLOR }] : []),
-    { name: '기록 없음', color: TRACK },
+    ...(spans.some((s) => s.key === null) ? [{ name: t.stats.moving, color: MOVE_COLOR }] : []),
+    { name: t.stats.noRecord, color: TRACK },
   ];
   return (
     <>
@@ -62,13 +67,13 @@ function WeekTimeline({ days, topPlaces, colorOf, etcColor }: { days: WeekDay[] 
             key={d.date}
             type="button"
             disabled={d.isFuture}
-            aria-label={`${WEEKDAYS_FROM_MON[i]}요일`}
+            aria-label={fmtWeekdayLong(d.date)}
             data-selected={selected === i || undefined}
             aria-pressed={selected === i}
             onClick={() => setSelected(selected === i ? null : i)}
             className="flex items-center gap-1.5 rounded text-xs disabled:opacity-40"
           >
-            <span className="w-5 shrink-0">{WEEKDAYS_FROM_MON[i]}</span>
+            <span className="w-6 shrink-0">{fmtWeekday(d.date)}</span>
             <span className={`relative block h-5 flex-1 overflow-hidden rounded ${TRACK}`}>
               {d.spans.map((s, j) => (
                 <span
@@ -84,10 +89,10 @@ function WeekTimeline({ days, topPlaces, colorOf, etcColor }: { days: WeekDay[] 
         ))}
         <SelectionMarker className="rounded outline outline-2 outline-slate-900 dark:outline-slate-100" />
       </div>
-      <HourAxis hours={[0, 6, 12, 18, 24]} className="pl-[26px]" />
+      <HourAxis hours={[0, 6, 12, 18, 24]} className="pl-[30px]" />
       {selected !== null && (
         <p className="pt-2.5 text-[13px]">
-          {fmtMonthDay(days[selected].date)} ({WEEKDAYS_FROM_MON[selected]}): {dayDetail(days[selected])}
+          {t.week.dayDetailLine(fmtMonthDayWeekday(days[selected].date), dayDetail(days[selected]))}
         </p>
       )}
       <div className={`flex flex-wrap gap-x-3 gap-y-1 pt-2.5 ${SUB}`}>
@@ -105,17 +110,17 @@ function WeekTimeline({ days, topPlaces, colorOf, etcColor }: { days: WeekDay[] 
 function firstOutText(d: WeekDay): string {
   if (d.firstOutH !== null) return fmtClock(d.firstOutH);
   if (d.isFuture) return '';
-  if (!d.recorded) return '기록 없음';
-  return d.moves > 0 ? '모름' : '없음';
+  if (!d.recorded) return t.stats.noRecord;
+  return d.moves > 0 ? t.week.unknown : t.week.none;
 }
 
 function FirstOuts({ days }: { days: WeekDay[] }) {
   return (
     <>
       <ul className="flex flex-col gap-2 text-xs">
-        {days.map((d, i) => (
+        {days.map((d) => (
           <li key={d.date} className="flex items-center gap-1.5">
-            <span className="w-5 shrink-0">{WEEKDAYS_FROM_MON[i]}</span>
+            <span className="w-6 shrink-0">{fmtWeekday(d.date)}</span>
             <div className="relative h-0.5 flex-1 bg-slate-900/15 dark:bg-white/20">
               {d.firstOutH !== null && (
                 <div
@@ -134,7 +139,7 @@ function FirstOuts({ days }: { days: WeekDay[] }) {
           </li>
         ))}
       </ul>
-      <HourAxis hours={[4, 9, 14, 19, 24]} className="pl-[26px] pr-[54px]" />
+      <HourAxis hours={[4, 9, 14, 19, 24]} className="pl-[30px] pr-[54px]" />
     </>
   );
 }
@@ -150,7 +155,7 @@ function Habits({ habits }: { habits: WeekStatsResult['habits'] }) {
               <span className="whitespace-nowrap">{h.status}</span>
             </div>
             <p className={SUB}>
-              평소 주 {Number(h.usualDays.toFixed(1))}일, 이번 주 {h.days}일
+              {t.week.habitDetail(h.usualDays, h.days)}
             </p>
             <div className="mt-2 flex items-end gap-1.5 text-center text-[10px]">
               {[...h.prevDays, h.days].map((n, i) => {
@@ -160,12 +165,12 @@ function Habits({ habits }: { habits: WeekStatsResult['habits'] }) {
                     key={i}
                     className={`flex-1 ${isThis ? 'font-bold' : 'text-slate-600 dark:text-slate-300'}`}
                   >
-                    {n}일
+                    {t.stats.dayCount(n)}
                     <div
                       className={`my-0.5 rounded-t-sm ${isThis ? 'bg-blue-600' : 'bg-slate-400 dark:bg-slate-500'}`}
                       style={{ height: n > 0 ? (n / 7) * 36 : 1 }}
                     />
-                    {isThis ? '이번 주' : `${h.prevDays.length - i}주 전`}
+                    {isThis ? t.week.thisWeek : t.week.weeksAgo(h.prevDays.length - i)}
                   </div>
                 );
               })}
@@ -173,7 +178,7 @@ function Habits({ habits }: { habits: WeekStatsResult['habits'] }) {
           </li>
         ))}
       </ul>
-      <p className={SUB}>평소는 직전 4주의 평균입니다.</p>
+      <p className={SUB}>{t.week.habitNote}</p>
     </>
   );
 }
@@ -191,79 +196,76 @@ export function WeekStats({ history, week, today, places, ...colors }: WeekStats
   if (!stats) return places;
 
   const { cutoff, split, compare, habits, firstOutMedianH } = stats;
-  const cutText = cutoff && `${cutoff.weekday}요일 ${cutoff.time}까지`;
+  const cutText = cutoff && t.week.until(cutoff.weekday, cutoff.time);
 
   return (
     <>
       <SummaryCard type={stats.type} lines={stats.summary}>
         {cutText && (
           <p className={`pt-2.5 ${SUB}`}>
-            {cutText}의 기록입니다. 한 주가 끝나면 달라질 수 있습니다.
+            {t.week.cutoff(cutText)}
           </p>
         )}
         {stats.recordedDays < stats.elapsedDays && (
           <p className={`pt-2.5 ${SUB}`}>
-            {stats.elapsedDays}일 중 {stats.recordedDays}일만 기록되어 있습니다.
+            {t.stats.partlyRecorded(stats.elapsedDays, stats.recordedDays)}
           </p>
         )}
       </SummaryCard>
 
       {places}
 
-      <Card title="7일 시간표" desc="요일을 누르면 그날의 기록 표시">
+      <Card title={t.week.timeline} desc={t.week.timelineDesc}>
         <WeekTimeline days={stats.days} {...colors} />
       </Card>
 
-      <Card title="평일과 주말" desc="하루 평균, 외출 시간은 잔 곳을 떠나 있던 시간">
+      <Card title={t.week.split} desc={t.week.splitDesc}>
         {split ? (
           <>
             <CompareTable
               nowrapName
-              heads={['평일', '주말', '차이']}
+              heads={[t.week.weekday, t.week.weekend, t.week.difference]}
               rows={[
-                timeRow('외출 시간', split.weekday.outMs, split.weekend.outMs),
-                tenthRow('이동 거리', split.weekday.distanceM / 1000, split.weekend.distanceM / 1000, 'km'),
-                tenthRow('이동 횟수', split.weekday.moves, split.weekend.moves, '회'),
-                tenthRow('들른 곳', split.weekday.places, split.weekend.places, '곳'),
+                timeRow(t.stats.outTime, split.weekday.outMs, split.weekend.outMs),
+                tenthRow(t.stats.distance, split.weekday.distanceM / 1000, split.weekend.distanceM / 1000, t.stats.cell.km),
+                tenthRow(t.stats.trips, split.weekday.moves, split.weekend.moves, t.stats.cell.times),
+                tenthRow(t.stats.placesVisited, split.weekday.places, split.weekend.places, t.stats.cell.places),
               ]}
             />
             {cutText && (
               <p className={`pt-2.5 ${SUB}`}>
-                평일 {split.weekday.days}일, 주말 {split.weekend.days}일의 평균이며 {cutText}의
-                기록입니다.
+                {t.week.splitNote(split.weekday.days, split.weekend.days, cutText)}
               </p>
             )}
           </>
         ) : (
-          <p className={SUB}>평일 3일 이상과 주말 기록이 있으면 보여줍니다.</p>
+          <p className={SUB}>{t.week.splitEmpty}</p>
         )}
       </Card>
 
       <Card
-        title="요일별 첫 외출"
-        desc={`새벽 4시 이후 처음 이동을 시작한 시각${
-          firstOutMedianH === null ? '' : `, 평일 중앙값 ${fmtClock(firstOutMedianH)}`
-        }`}
+        title={t.week.firstOut}
+        desc={t.week.firstOutDesc(firstOutMedianH === null ? null : fmtClock(firstOutMedianH))}
       >
         <FirstOuts days={stats.days} />
       </Card>
 
       {habits.length > 0 && (
         <Card
-          title="장소별 습관"
-          desc={`자주 가는 곳에 한 주 동안 간 날 수${cutText ? `, 지난 주들도 ${cutText}만 계산` : ''}`}
+          title={t.week.habits}
+          desc={t.week.habitsDesc(cutText)}
         >
           <Habits habits={habits} />
         </Card>
       )}
 
       <Card
-        title="최근 4주 평균과 비교"
+        title={t.week.compare}
         desc={
           compare
             ? cutText
-              ? `지난 주들도 ${cutText}만 계산`
-              : '이번 주 바로 앞 4주의 한 주 평균'
+              ? t.week.compareUntil(cutText)
+              : t.week.compareDesc
             : undefined
         }
       >
@@ -271,23 +273,20 @@ export function WeekStats({ history, week, today, places, ...colors }: WeekStats
           <>
             <CompareTable
               nowrapName
-              heads={['4주 평균', '이번 주', '변화']}
+              heads={[t.week.average, t.week.thisWeek, t.stats.change]}
               rows={[
-                tenthRow('이동 거리', compare.prev.distanceM / 1000, compare.cur.distanceM / 1000, 'km'),
-                tenthRow('이동 횟수', compare.prev.moves, compare.cur.moves, '회'),
-                timeRow('외출 시간', compare.prev.outMs, compare.cur.outMs),
-                tenthRow('외출한 날', compare.prev.outDays, compare.cur.outDays, '일'),
+                tenthRow(t.stats.distance, compare.prev.distanceM / 1000, compare.cur.distanceM / 1000, t.stats.cell.km),
+                tenthRow(t.stats.trips, compare.prev.moves, compare.cur.moves, t.stats.cell.times),
+                timeRow(t.stats.outTime, compare.prev.outMs, compare.cur.outMs),
+                tenthRow(t.week.daysOut, compare.prev.outDays, compare.cur.outDays, t.stats.cell.days),
               ]}
             />
             <p className={`pt-2.5 ${SUB}`}>
-              앞선 4주의 이동 거리(오래된 순):{' '}
-              {compare.prevDistancesM
-                .map((m) => `${Math.round(m / 1000).toLocaleString()}km`)
-                .join(', ')}
+              {t.week.prevDistances(compare.prevDistancesM.map(t.stats.kmInt))}
             </p>
           </>
         ) : (
-          <p className={SUB}>이번 주와 앞선 4주의 기록이 모두 있으면 보여줍니다.</p>
+          <p className={SUB}>{t.week.compareEmpty}</p>
         )}
       </Card>
     </>

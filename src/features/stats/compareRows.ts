@@ -1,4 +1,5 @@
 import { fmtDuration } from '../../lib/date';
+import { fmt, t } from '../../i18n';
 
 // 비교 표의 한 줄. 비교할 이전 값이 없으면 before와 change가 null이다
 export interface CompareRow {
@@ -24,17 +25,23 @@ export function compareRow(
     name,
     before: format(before),
     after: format(after),
-    change: diff === 0 ? '같음' : `${diff > 0 ? '+' : '−'}${diffFormat(Math.abs(diff))}`,
+    change: diff === 0 ? t.stats.same : `${diff > 0 ? '+' : '−'}${diffFormat(Math.abs(diff))}`,
   };
 }
 
 export const tenth = (v: number) => Math.round(v * 10);
+// unit은 숫자에 단위를 붙이는 함수(t.stats.cell)
 export const fmtTenth =
-  (unit: string): Format =>
+  (unit: (v: string) => string): Format =>
   (v) =>
-    `${(v / 10).toFixed(1)}${unit}`;
+    unit(fmt.fixed1(v / 10));
 
-export const tenthRow = (name: string, before: number, after: number, unit: string) =>
+export const tenthRow = (
+  name: string,
+  before: number,
+  after: number,
+  unit: (v: string) => string,
+) =>
   compareRow(name, tenth(before), tenth(after), fmtTenth(unit));
 
 const toMin = (ms: number) => Math.round(ms / 60_000);

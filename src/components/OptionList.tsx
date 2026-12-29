@@ -1,7 +1,7 @@
 import { SelectionMarker } from './SelectionMarker';
 
 interface OptionListProps<T> {
-  options: { value: T; label: string; desc: string }[];
+  options: { value: T; label: string; desc?: string }[];
   value: T;
   onSelect: (value: T) => void;
 }
@@ -24,7 +24,9 @@ export function OptionList<T extends string | number | null>({ options, value, o
             <span className="block text-sm font-semibold text-slate-900 dark:text-slate-100">
               {opt.label}
             </span>
-            <span className="mt-0.5 block text-xs text-slate-600 dark:text-slate-300">{opt.desc}</span>
+            {opt.desc && (
+              <span className="mt-0.5 block text-xs text-slate-600 dark:text-slate-300">{opt.desc}</span>
+            )}
           </span>
           <span
             className={`text-blue-700 transition-opacity duration-200 motion-reduce:transition-none dark:text-blue-300 ${

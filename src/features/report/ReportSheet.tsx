@@ -8,6 +8,7 @@ import { imageSrc } from './image';
 import { ImagePicker } from './ImagePicker';
 import { buildReport, CATEGORIES, EMPTY_DRAFT, MESSAGE_MAX, submitReport } from './report';
 import type { Report, ReportDraft, SubmitResult } from './report';
+import { t } from '../../i18n';
 
 interface ReportSheetProps {
   draft: ReportDraft; // 시트를 닫아도 적은 내용이 남도록 부모가 보관한다
@@ -15,14 +16,7 @@ interface ReportSheetProps {
   onClose: () => void;
 }
 
-const TITLES = { 1: '어떤 문제인가요?', 2: '자세히 알려주세요', 3: '이대로 제출할까요?' } as const;
-type Step = keyof typeof TITLES;
-
-const FAIL_MSG: Record<Exclude<SubmitResult, 'ok' | 'images-failed'>, string> = {
-  network: '인터넷 연결을 확인하고 다시 제출해 주세요. 적은 내용은 그대로 있어요.',
-  busy: '지금은 신고가 많아요. 1분 뒤에 다시 제출해 주세요. 적은 내용은 그대로 있어요.',
-  server: '서버에 문제가 있어요. 잠시 뒤에 다시 제출해 주세요. 적은 내용은 그대로 있어요.',
-};
+type Step = 1 | 2 | 3;
 
 const SUB_BUTTON =
   'flex-1 glass-button glass-press rounded-full py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-200 disabled:opacity-40';
@@ -75,18 +69,18 @@ export function ReportSheet({ draft, onDraftChange, onClose }: ReportSheetProps)
           <div className="mx-auto mb-3 mt-1 flex h-[52px] w-[52px] items-center justify-center rounded-full bg-blue-700/10 text-2xl font-bold text-blue-700 dark:bg-blue-300/15 dark:text-blue-300">
             <span aria-hidden="true">✓</span>
           </div>
-          <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">신고를 제출했어요</h2>
-          <p className={`mt-1.5 ${TEXT}`}>알려주셔서 고마워요. 확인하고 고칠게요.</p>
+          <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">{t.report.done}</h2>
+          <p className={`mt-1.5 ${TEXT}`}>{t.report.thanks}</p>
         </div>
         {result === 'images-failed' && (
           <div className="mt-3.5 break-keep rounded-[18px] bg-amber-100 px-4 py-3 text-sm leading-relaxed text-amber-900 dark:bg-amber-950 dark:text-amber-200">
-            <p className="font-semibold">올리지 못한 이미지가 있어요</p>
-            <p>적은 내용은 잘 전달됐어요.</p>
+            <p className="font-semibold">{t.report.imagesFailed}</p>
+            <p>{t.report.textDelivered}</p>
           </div>
         )}
         <div className="mt-5 flex">
           <button type="button" onClick={onClose} className={SUB_BUTTON}>
-            닫기
+            {t.common.close}
           </button>
         </div>
       </BottomSheet>
@@ -96,7 +90,7 @@ export function ReportSheet({ draft, onDraftChange, onClose }: ReportSheetProps)
   return (
     <BottomSheet onClose={onClose}>
       <div className="flex items-baseline justify-between">
-        <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">{TITLES[step]}</h2>
+        <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">{t.report.titles[step]}</h2>
         <span className="text-sm text-slate-600 dark:text-slate-400">{step}/3</span>
       </div>
 
@@ -105,7 +99,7 @@ export function ReportSheet({ draft, onDraftChange, onClose }: ReportSheetProps)
         <div key={step} className={slideClass(slideDir)}>
           {step === 1 && (
             <OptionList
-              options={CATEGORIES}
+              options={CATEGORIES.map((value) => ({ value, ...t.report.categories[value] }))}
               value={draft.category}
               onSelect={(category) => onDraftChange({ ...draft, category })}
             />
@@ -113,9 +107,9 @@ export function ReportSheet({ draft, onDraftChange, onClose }: ReportSheetProps)
 
           {step === 2 && (
             <>
-              <p className={`mt-1.5 ${TEXT}`}>무엇을 눌렀고, 어떻게 됐는지 적어 주세요.</p>
+              <p className={`mt-1.5 ${TEXT}`}>{t.report.prompt}</p>
               <textarea
-                aria-label="자세한 내용"
+                aria-label={t.report.detail}
                 value={draft.message}
                 maxLength={MESSAGE_MAX}
                 onChange={(e) => onDraftChange({ ...draft, message: e.target.value })}
@@ -132,45 +126,45 @@ export function ReportSheet({ draft, onDraftChange, onClose }: ReportSheetProps)
                 }
               />
               <p className={`mt-2.5 ${TEXT}`}>
-                신고 내용과 이미지는 누구나 볼 수 있어요. 집 주소나 이름은 적지 마세요. 적지 않고 넘어가도 돼요.
+                {t.report.publicWarning}
               </p>
             </>
           )}
 
           {step === 3 && report && (
             <>
-              <p className={`mt-1.5 ${TEXT}`}>아래 내용이 GitHub에 공개돼요. 로그인은 필요 없어요.</p>
+              <p className={`mt-1.5 ${TEXT}`}>{t.report.publicNote}</p>
               <dl className="glass-button mt-2.5 max-h-[40vh] space-y-1 overflow-y-auto overscroll-contain rounded-[18px] p-3.5 text-sm leading-relaxed">
-                <Row name="문제">{CATEGORIES.find((c) => c.value === report.category)?.label}</Row>
-                <Row name="내용">{report.message || '(적지 않음)'}</Row>
+                <Row name={t.report.rowProblem}>{t.report.categories[report.category].label}</Row>
+                <Row name={t.report.rowMessage}>{report.message || t.report.noMessage}</Row>
                 {draft.images.length > 0 && (
-                  <Row name="이미지">
+                  <Row name={t.report.rowImages}>
                     <span className="flex gap-2 py-1">
                       {draft.images.map((image, i) => (
                         <img
                           key={image.id}
                           src={imageSrc(image)}
-                          alt={`첨부 이미지 ${i + 1}`}
+                          alt={t.report.imageAlt(i + 1)}
                           className="h-14 w-14 rounded-xl object-cover ring-1 ring-slate-900/15 dark:ring-white/20"
                         />
                       ))}
                     </span>
                   </Row>
                 )}
-                <Row name="앱 버전">{report.appVersion}</Row>
-                <Row name="폰">{report.device}</Row>
-                <Row name="오류 기록">{report.errors.join('\n') || '(없음)'}</Row>
+                <Row name={t.report.rowVersion}>{report.appVersion}</Row>
+                <Row name={t.report.rowDevice}>{report.device}</Row>
+                <Row name={t.report.rowErrors}>{report.errors.join('\n') || t.report.noErrors}</Row>
               </dl>
               <p className="mt-3 break-keep text-sm leading-relaxed text-emerald-700 dark:text-emerald-300">
-                좌표, 장소 이름, 방문 시각은 자동으로 넣지 않아요.
+                {t.report.notIncluded}
               </p>
               {result && (
                 <div
                   role="alert"
                   className="mt-3 break-keep rounded-[18px] bg-red-100 px-4 py-3 text-sm leading-relaxed text-red-700 dark:bg-red-950 dark:text-red-300"
                 >
-                  <p className="font-semibold">제출하지 못했어요</p>
-                  <p>{FAIL_MSG[result]}</p>
+                  <p className="font-semibold">{t.report.failTitle}</p>
+                  <p>{t.report.fail[result]}</p>
                 </div>
               )}
             </>
@@ -182,7 +176,7 @@ export function ReportSheet({ draft, onDraftChange, onClose }: ReportSheetProps)
         {step === 1 && (
           <>
             <button type="button" onClick={onClose} className={SUB_BUTTON}>
-              닫기
+              {t.common.close}
             </button>
             <button
               type="button"
@@ -190,24 +184,24 @@ export function ReportSheet({ draft, onDraftChange, onClose }: ReportSheetProps)
               disabled={!draft.category}
               className={`flex-1 ${MAIN_BUTTON}`}
             >
-              다음
+              {t.common.next}
             </button>
           </>
         )}
         {step === 2 && (
           <>
             <button type="button" onClick={() => moveTo(1)} disabled={addingImages} className={SUB_BUTTON}>
-              이전
+              {t.common.prev}
             </button>
             <button type="button" onClick={() => void onConfirm()} disabled={addingImages} className={`flex-1 ${MAIN_BUTTON}`}>
-              다음
+              {t.common.next}
             </button>
           </>
         )}
         {step === 3 && (
           <>
             <button type="button" onClick={() => moveTo(2)} disabled={submitting} className={SUB_BUTTON}>
-              이전
+              {t.common.prev}
             </button>
             <button
               type="button"
@@ -215,7 +209,7 @@ export function ReportSheet({ draft, onDraftChange, onClose }: ReportSheetProps)
               disabled={submitting}
               className={`flex-[2] ${MAIN_BUTTON}`}
             >
-              {submitting ? '제출하는 중…' : result ? '다시 제출하기' : '제출하기'}
+              {submitting ? t.report.submitting : result ? t.report.retry : t.report.submit}
             </button>
           </>
         )}

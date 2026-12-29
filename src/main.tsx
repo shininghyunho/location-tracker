@@ -4,9 +4,13 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Capacitor } from '@capacitor/core';
 import './index.css';
 import App from './App.tsx';
+import { applyLanguage } from './i18n';
+import { syncNativeLanguage } from './i18n/nativeLanguage';
 import { applyTheme } from './lib/theme';
 
 applyTheme();
+applyLanguage();
+syncNativeLanguage();
 
 const queryClient = new QueryClient();
 

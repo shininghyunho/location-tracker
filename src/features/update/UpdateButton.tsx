@@ -1,5 +1,6 @@
 import { runUpdate, useUpdateState } from './appUpdate';
 import { buttonText, statusText } from './updateText';
+import { t } from '../../i18n';
 
 export function UpdateButton({ version }: { version: string }) {
   const state = useUpdateState();
@@ -7,7 +8,7 @@ export function UpdateButton({ version }: { version: string }) {
   return (
     <>
       <div className="flex items-center justify-between">
-        <p>버전 {version}</p>
+        <p>{t.about.version(version)}</p>
         <button
           type="button"
           onClick={() => void runUpdate()}

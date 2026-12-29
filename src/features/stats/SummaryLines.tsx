@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import type { TextPart } from './yearSummary';
+import { RichText } from '../../components/RichText';
+import type { TextPart } from '../../i18n/richText';
 
 // 요약 문장. 굵게 표시할 부분은 계산 쪽(TextPart)에서 정한다
 export function SummaryLines({ lines, className }: { lines: TextPart[][]; className: string }) {
@@ -7,9 +8,7 @@ export function SummaryLines({ lines, className }: { lines: TextPart[][]; classN
     <ul className={`flex flex-col ${className}`}>
       {lines.map((line, i) => (
         <li key={i}>
-          {line.map((part, j) =>
-            part.bold ? <b key={j}>{part.text}</b> : <span key={j}>{part.text}</span>,
-          )}
+          <RichText parts={line} />
         </li>
       ))}
     </ul>

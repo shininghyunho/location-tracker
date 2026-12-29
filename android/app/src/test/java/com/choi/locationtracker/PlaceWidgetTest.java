@@ -37,7 +37,7 @@ import java.util.List;
 import java.util.TimeZone;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 35)
+@Config(sdk = 35, qualifiers = "ko")
 public class PlaceWidgetTest {
 
     private static final long MIN = 60_000;
@@ -68,8 +68,8 @@ public class PlaceWidgetTest {
         return points;
     }
 
-    private static WidgetText text(List<Stay> stays, List<Point> points, boolean collecting, String now) {
-        return new WidgetText(new PlaceTimeline(stays, stays, points), collecting, at(now));
+    private WidgetText text(List<Stay> stays, List<Point> points, boolean collecting, String now) {
+        return new WidgetText(app, new PlaceTimeline(stays, stays, points), collecting, at(now));
     }
 
     // --- 글자 ---
@@ -119,6 +119,28 @@ public class PlaceWidgetTest {
         assertEquals("", t.duration);
         assertNull(t.checked);
         assertEquals(1, t.past.size());
+    }
+
+    // --- 언어 ---
+
+    @Test
+    public void 앱에서_고른_언어로_글자와_화면을_쓴다() {
+        AppLanguage.save(app, "en");
+        WidgetText t = text(Collections.singletonList(stay("28T23:10", "29T07:30", 37.1, null)),
+                Collections.emptyList(), false, "29T09:00");
+        assertEquals("Unnamed place", t.name);
+        assertEquals("8h 20m", t.duration);
+        assertEquals("as of 07:30", t.checked);
+        assertEquals("No previous place", AppLanguage.localized(app).getString(R.string.widget_no_past));
+
+        AppLanguage.save(app, null);
+        assertEquals("이전 장소 없음", AppLanguage.localized(app).getString(R.string.widget_no_past));
+    }
+
+    @Test
+    @Config(qualifiers = "fi")
+    public void 지원하지_않는_언어의_폰에서는_영어로_보여준다() {
+        assertEquals("No record", text(Collections.emptyList(), Collections.emptyList(), true, "29T09:00").name);
     }
 
     // --- 화면 ---

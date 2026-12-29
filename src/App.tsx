@@ -32,6 +32,8 @@ import { useImportFile } from './features/import/useImportFile';
 import { AboutSheet } from './features/about/AboutSheet';
 import { LicensesSheet } from './features/licenses/LicensesSheet';
 import { ThemeSheet } from './features/theme/ThemeSheet';
+import { LanguageSheet } from './features/language/LanguageSheet';
+import { t, useLanguage } from './i18n';
 import { UpdateDialog } from './features/update/UpdateDialog';
 import { useUpdateProposal } from './features/update/proposal';
 import { ReportSheet } from './features/report/ReportSheet';
@@ -44,6 +46,7 @@ import type { Stay } from './db/stays';
 import { countPoints } from './db/points';
 
 function App() {
+  useLanguage();
   const queryClient = useQueryClient();
   const today = todayStr();
   const [date, setDate] = useState(today);
@@ -182,7 +185,7 @@ function App() {
   };
 
   const onDelete = async (s: Stay) => {
-    if (!window.confirm('이 체류 기록을 삭제할까요?')) return;
+    if (!window.confirm(t.home.confirmDelete)) return;
     await deleteStay(s.id);
     setSelected(null);
     invalidate();
@@ -217,11 +220,11 @@ function App() {
   };
 
   const navHints: Partial<Record<Tab, string>> = {
-    stats: hints.features.some((f) => f.startsWith('stats.')) ? '안 본 통계 있음' : undefined,
+    stats: hints.features.some((f) => f.startsWith('stats.')) ? t.nav.unseenStats : undefined,
     settings: hints.importGuide
-      ? '가져오기 안내 있음'
+      ? t.nav.importGuide
       : hints.features.some((f) => f === 'theme' || f === 'about')
-        ? '새 안내 있음'
+        ? t.common.newGuide
         : undefined,
   };
 
@@ -254,7 +257,7 @@ function App() {
 
             {importing && (
               <p className="rounded-[18px] bg-blue-100 p-3 text-sm text-blue-700 dark:bg-blue-950 dark:text-blue-300">
-                가져오는 중…{' '}
+                {t.home.importing}{' '}
                 {importing.total > 0 && `${Math.round((importing.done / importing.total) * 100)}%`}
               </p>
             )}
@@ -266,7 +269,7 @@ function App() {
               <button
                 type="button"
                 onClick={() => changeDate(addDaysStr(date, -1))}
-                aria-label="전날"
+                aria-label={t.home.prevDay}
                 className="px-4 py-3"
               >
                 <ChevronLeft />
@@ -277,13 +280,13 @@ function App() {
                 className="grow self-stretch text-sm font-semibold"
               >
                 {fmtDateWithDay(date)}
-                {date === today && <span className="ml-1 text-blue-700 dark:text-blue-300">(오늘)</span>}
+                {date === today && <span className="ml-1 text-blue-700 dark:text-blue-300">{t.home.todayMark}</span>}
               </button>
               <button
                 type="button"
                 onClick={() => changeDate(addDaysStr(date, 1))}
                 disabled={date >= today}
-                aria-label="다음날"
+                aria-label={t.home.nextDay}
                 className="px-4 py-3 disabled:opacity-35"
               >
                 <ChevronRight />
@@ -403,6 +406,7 @@ function App() {
       {overlay === 'licenses' && <LicensesSheet onClose={() => setOverlay('about')} />}
       {overlay === 'storage' && <StorageSheet onClose={() => setOverlay(null)} />}
       {overlay === 'theme' && <ThemeSheet onClose={() => setOverlay(null)} />}
+      {overlay === 'language' && <LanguageSheet onClose={() => setOverlay(null)} />}
       {overlay === 'report' && (
         <ReportSheet draft={reportDraft} onDraftChange={setReportDraft} onClose={() => setOverlay(null)} />
       )}

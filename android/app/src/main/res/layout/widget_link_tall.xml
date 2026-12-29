@@ -57,14 +57,14 @@
                     style="@style/WidgetName"
                     android:layout_width="0dp"
                     android:layout_weight="1"
-                    android:text="집"
+                    android:text="@string/widget_sample_home"
                     android:textSize="15sp" />
 
                 <TextView
                     android:id="@+id/older_duration"
                     style="@style/WidgetSub"
                     android:layout_marginStart="8dp"
-                    android:text="8시간 30분" />
+                    android:text="@string/widget_sample_home_duration" />
             </LinearLayout>
 
             <TextView
@@ -125,14 +125,14 @@
                     style="@style/WidgetName"
                     android:layout_width="0dp"
                     android:layout_weight="1"
-                    android:text="회사"
+                    android:text="@string/widget_sample_work"
                     android:textSize="15sp" />
 
                 <TextView
                     android:id="@+id/past_duration"
                     style="@style/WidgetSub"
                     android:layout_marginStart="8dp"
-                    android:text="4시간 10분" />
+                    android:text="@string/widget_sample_work_duration" />
             </LinearLayout>
 
             <TextView
@@ -178,7 +178,7 @@
             <TextView
                 android:id="@+id/now_name"
                 style="@style/WidgetName"
-                android:text="카페"
+                android:text="@string/widget_sample_cafe"
                 android:textSize="25sp" />
 
             <LinearLayout
@@ -190,14 +190,14 @@
                 <TextView
                     android:id="@+id/now_duration"
                     style="@style/WidgetDuration"
-                    android:text="1시간 20분째"
+                    android:text="@string/widget_sample_now_duration"
                     android:textSize="18sp" />
 
                 <TextView
                     android:id="@+id/now_checked"
                     style="@style/WidgetSub"
                     android:layout_marginStart="8dp"
-                    android:text="14:50 확인" />
+                    android:text="@string/widget_sample_checked" />
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>
