@@ -32,6 +32,24 @@
 
 <img src="docs/resource/widget.png" width="300" alt="지금 장소와 머문 시간, 이전 장소를 보여주는 홈 화면 위젯 세 가지">
 
+## 저장 용량은 내가 정하기
+
+기본은 제한 없음. 500MB·1GB·5GB로 제한할 수도 있습니다.
+
+<img src="docs/resource/storage.png" width="300" alt="현재 사용량을 보고 저장 용량 제한을 고르는 화면">
+
+## 11개 언어로
+
+폰의 언어를 따라가고, 설정의 **Language**에서 바꿀 수도 있습니다.
+
+<img src="docs/resource/language.png" width="300" alt="국기와 함께 나온 언어 목록에서 앱의 언어를 고르는 화면">
+
+## 문제가 생기면 앱에서 바로 신고
+
+로그인 없이 보냅니다. 신고 내용은 GitHub에 공개됩니다.
+
+<img src="docs/resource/report.png" width="300" alt="버그 신고에서 문제 종류를 고르는 화면">
+
 </div>
 
 ## 시작하기
