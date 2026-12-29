@@ -826,9 +826,11 @@ describe('언어', () => {
     await openApp();
     openTab('설정');
     tap('언어');
-    tap('English');
+    expect(button(/한국어.*\+82/).textContent).toContain('🇰🇷한국어+82');
+    expect(button(/English.*\+1/).textContent).toContain('🇺🇸English+1');
+    tap(/English.*\+1/);
     expect(heading('Language')).not.toBeNull();
-    expect(button('English').dataset.selected).toBe('true');
+    expect(button(/English.*\+1/).dataset.selected).toBe('true');
     tap('Close');
     expect(page()).toBe('Settings');
     openTab('Stats');

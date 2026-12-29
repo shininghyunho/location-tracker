@@ -6,11 +6,12 @@ import { en } from './en';
 import { ko } from './ko';
 import type { Messages } from './ko';
 
-// 새 언어는 문구 파일을 만들어 여기에 한 줄 더하고, 안드로이드의 values-<언어>도 만든다(ADR-026)
+// 새 언어는 문구 파일을 만들어 여기에 한 줄 더하고, 안드로이드의 values-<언어>도 만든다(ADR-026).
+// 국기와 국가 번호는 목록에서 언어를 찾기 쉽게 하는 표시다. 여러 나라가 쓰는 언어는 대표 나라 하나만 적는다
 export const LANGUAGES = {
-  ko: { name: '한국어', messages: ko },
-  en: { name: 'English', messages: en },
-} satisfies Record<string, { name: string; messages: Messages }>;
+  ko: { name: '한국어', flag: '🇰🇷', dialCode: '+82', messages: ko },
+  en: { name: 'English', flag: '🇺🇸', dialCode: '+1', messages: en },
+} satisfies Record<string, { name: string; flag: string; dialCode: string; messages: Messages }>;
 
 export type Language = keyof typeof LANGUAGES;
 export type LanguageChoice = Language | 'system';
