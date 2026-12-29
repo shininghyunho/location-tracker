@@ -3,7 +3,7 @@ import { RedDot } from '../../components/RedDot';
 import type { Overlay } from '../../lib/overlay';
 import type { Hints } from '../hints/hints';
 import type { ImportProgress } from '../import/importTimeline';
-import { t } from '../../i18n';
+import { LANGUAGE_TITLE, t } from '../../i18n';
 
 interface SettingsPanelProps {
   importing: ImportProgress | null;
@@ -20,7 +20,7 @@ const items = (): {
   { overlay: 'backup', label: t.settings.export },
   { overlay: 'storage', label: t.settings.storage },
   { overlay: 'theme', label: t.settings.theme, hint: { key: 'theme', text: t.settings.themeHint } },
-  { overlay: 'language', label: t.settings.language },
+  { overlay: 'language', label: LANGUAGE_TITLE },
   { overlay: 'report', label: t.settings.report },
   { overlay: 'about', label: t.settings.about, hint: { key: 'about', text: t.settings.aboutHint } },
 ];

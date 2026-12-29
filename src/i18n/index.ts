@@ -16,6 +16,9 @@ export const LANGUAGES = {
 export type Language = keyof typeof LANGUAGES;
 export type LanguageChoice = Language | 'system';
 
+// 언어 설정의 이름. 읽을 수 없는 언어로 켜져도 찾을 수 있게 번역하지 않고 늘 영어로 쓴다
+export const LANGUAGE_TITLE = 'Language';
+
 const KEY = 'language';
 const FALLBACK: Language = 'en';
 

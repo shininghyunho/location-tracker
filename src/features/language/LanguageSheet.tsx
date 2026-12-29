@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { BottomSheet } from '../../components/BottomSheet';
 import { OptionList } from '../../components/OptionList';
-import { getLanguageChoice, LANGUAGES, setLanguageChoice, t } from '../../i18n';
+import { getLanguageChoice, LANGUAGE_TITLE, LANGUAGES, setLanguageChoice, t } from '../../i18n';
 import { syncNativeLanguage } from '../../i18n/nativeLanguage';
 import type { Language, LanguageChoice } from '../../i18n';
 
@@ -31,7 +31,7 @@ export function LanguageSheet({ onClose }: LanguageSheetProps) {
 
   return (
     <BottomSheet onClose={onClose}>
-      <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">{t.language.title}</h2>
+      <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">{LANGUAGE_TITLE}</h2>
       <OptionList options={options()} value={choice} onSelect={select} />
       <button
         type="button"

@@ -78,7 +78,6 @@ export const en: Messages = {
     storage: 'Storage',
     theme: 'Theme',
     themeHint: 'Choose a light or dark screen',
-    language: 'Language',
     report: 'Report a problem',
     about: 'About',
     aboutHint: 'About this app and its version',
@@ -95,7 +94,6 @@ export const en: Messages = {
   },
 
   language: {
-    title: 'Language',
     system: 'System setting',
     systemDesc: 'Follows your phone’s language. English is used if it isn’t supported',
   },
