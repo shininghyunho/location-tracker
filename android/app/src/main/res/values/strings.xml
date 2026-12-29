@@ -35,6 +35,8 @@
     <string name="widget_lasting">for %s</string>
     <string name="widget_checked">as of %s</string>
     <string name="widget_yesterday">yesterday %s</string>
+    <!-- 오늘과 어제가 아닌 날짜의 모양(SimpleDateFormat) -->
+    <string name="widget_date">M/d</string>
 
     <!-- 위젯 목록의 미리보기에 나오는 예시 -->
     <string name="widget_sample_home">Home</string>

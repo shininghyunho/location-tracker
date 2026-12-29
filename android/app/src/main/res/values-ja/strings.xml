@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Location Tracker</string>
+    <string name="title_activity_main">Location Tracker</string>
+    <string name="error_location_permission">位置情報の権限がありません。</string>
+    <string name="error_battery_settings">バッテリーの設定を開けませんでした。</string>
+    <string name="error_position_not_found">現在地が見つかりませんでした。</string>
+    <string name="error_position_failed">現在地を取得できませんでした: %s</string>
+    <string name="error_backlog_read">記録した位置を読み込めませんでした: %s</string>
+    <string name="error_backlog_remove">記録した位置を消去できませんでした: %s</string>
+    <string name="collector_channel">位置の記録</string>
+    <string name="collector_title">位置を記録しています</string>
+    <string name="collector_text">移動の記録を保存しています。</string>
+
+    <!-- 위젯. 시간 표기는 앱의 date.duration과 같다 -->
+    <string name="widget_link">前の場所と現在の場所</string>
+    <string name="widget_mini">現在の場所</string>
+    <string name="widget_list">最近の3か所</string>
+    <string name="widget_link_description">前にいた場所から今いる場所までをつなげて表示します。大きくすると、その前の場所も表示します</string>
+    <string name="widget_mini_description">今いる場所と滞在時間を表示します。大きくすると、前の場所も表示します</string>
+    <string name="widget_list_description">最近滞在した3か所を新しい順に表示します。大きくすると、5か所まで表示します</string>
+    <string name="widget_loading">読み込み中</string>
+    <string name="widget_now">現在</string>
+    <string name="widget_now_place">現在の場所</string>
+    <string name="widget_past_place">前の場所</string>
+    <string name="widget_no_past">前の場所なし</string>
+    <string name="widget_unnamed">名前のない場所</string>
+    <string name="widget_moving">移動中</string>
+    <string name="widget_no_record">記録なし</string>
+    <string name="widget_duration_hours">%1$d時間%2$d分</string>
+    <string name="widget_duration_minutes">%1$d分</string>
+    <string name="widget_lasting">%s経過</string>
+    <string name="widget_checked">%s時点</string>
+    <string name="widget_yesterday">昨日 %s</string>
+    <!-- 오늘과 어제가 아닌 날짜의 모양(SimpleDateFormat) -->
+    <string name="widget_date">M/d</string>
+
+    <!-- 위젯 목록의 미리보기에 나오는 예시 -->
+    <string name="widget_sample_home">自宅</string>
+    <string name="widget_sample_work">職場</string>
+    <string name="widget_sample_cafe">カフェ</string>
+    <string name="widget_sample_now_duration">1時間20分経過</string>
+    <string name="widget_sample_home_duration">8時間30分</string>
+    <string name="widget_sample_work_duration">4時間10分</string>
+    <string name="widget_sample_checked">14:50時点</string>
+</resources>

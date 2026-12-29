@@ -260,3 +260,9 @@
 .dark .leaflet-container .leaflet-control-attribution.leaflet-control a {
   color: #cbd5e1;
 }
+
+/* 중국어·일본어는 띄어쓰기가 없어, 띄어쓰기에서만 줄을 바꾸면(break-keep) 긴 문장이 칸을 넘친다 */
+:lang(zh) .break-keep,
+:lang(ja) .break-keep {
+  word-break: normal;
+}

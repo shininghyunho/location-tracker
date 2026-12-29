@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Location Tracker</string>
+    <string name="title_activity_main">Location Tracker</string>
+    <string name="error_location_permission">No hay permiso de ubicación.</string>
+    <string name="error_battery_settings">No se han podido abrir los ajustes de batería.</string>
+    <string name="error_position_not_found">No se ha encontrado tu ubicación actual.</string>
+    <string name="error_position_failed">No se ha podido obtener tu ubicación actual: %s</string>
+    <string name="error_backlog_read">No se han podido leer las ubicaciones registradas: %s</string>
+    <string name="error_backlog_remove">No se han podido borrar las ubicaciones registradas: %s</string>
+    <string name="collector_channel">Registro de ubicación</string>
+    <string name="collector_title">Registrando tu ubicación</string>
+    <string name="collector_text">Tus movimientos se están guardando.</string>
+
+    <!-- 위젯. 시간 표기는 앱의 date.duration과 같다 -->
+    <string name="widget_link">Lugar anterior y actual</string>
+    <string name="widget_mini">Lugar actual</string>
+    <string name="widget_list">Últimos tres lugares</string>
+    <string name="widget_link_description">Muestra unidos el lugar donde estabas y el lugar donde estás. Amplíalo para ver también un lugar más antiguo</string>
+    <string name="widget_mini_description">Muestra dónde estás y cuánto tiempo llevas ahí. Amplíalo para ver también el lugar anterior</string>
+    <string name="widget_list_description">Muestra los tres últimos lugares donde has estado, del más reciente al más antiguo. Amplíalo para ver hasta cinco</string>
+    <string name="widget_loading">Cargando</string>
+    <string name="widget_now">Ahora</string>
+    <string name="widget_now_place">Lugar actual</string>
+    <string name="widget_past_place">Lugar anterior</string>
+    <string name="widget_no_past">Sin lugar anterior</string>
+    <string name="widget_unnamed">Lugar sin nombre</string>
+    <string name="widget_moving">En movimiento</string>
+    <string name="widget_no_record">Sin registro</string>
+    <string name="widget_duration_hours">%1$d h %2$d min</string>
+    <string name="widget_duration_minutes">%1$d min</string>
+    <string name="widget_lasting">desde hace %s</string>
+    <string name="widget_checked">a las %s</string>
+    <string name="widget_yesterday">ayer %s</string>
+    <!-- 오늘과 어제가 아닌 날짜의 모양(SimpleDateFormat) -->
+    <string name="widget_date">d/M</string>
+
+    <!-- 위젯 목록의 미리보기에 나오는 예시 -->
+    <string name="widget_sample_home">Casa</string>
+    <string name="widget_sample_work">Trabajo</string>
+    <string name="widget_sample_cafe">Cafetería</string>
+    <string name="widget_sample_now_duration">desde hace 1 h 20 min</string>
+    <string name="widget_sample_home_duration">8 h 30 min</string>
+    <string name="widget_sample_work_duration">4 h 10 min</string>
+    <string name="widget_sample_checked">a las 14:50</string>
+</resources>

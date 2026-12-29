@@ -41,6 +41,7 @@ export const ko = {
     year: (y: number) => `${y}년`,
     onYesterday: (time: string) => `${time}(어제)`,
     onNextDay: (time: string) => `${time}(다음날)`,
+    onDay: (time: string, month: number, day: number) => `${time}(${month}/${day})`,
     monthDayWeekday: (monthDay: string, weekday: string) => `${monthDay} (${weekday})`,
   },
 

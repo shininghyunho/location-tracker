@@ -83,7 +83,8 @@ final class WidgetText {
         yesterday.add(Calendar.DATE, -1);
         long before = yesterday.getTimeInMillis();
         return day.equals(day(before, LocalTime.phoneOffset(before)))
-                ? res.getString(R.string.widget_yesterday, clock) : format("M/d ", time, offset) + clock;
+                ? res.getString(R.string.widget_yesterday, clock)
+                : format(res.getString(R.string.widget_date), time, offset) + " " + clock;
     }
 
     private static String clock(long time, int offset) {

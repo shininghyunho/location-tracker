@@ -14,7 +14,7 @@ function fmtTime(ts: string, viewDate: string): string {
   if (diff === -1) return t.date.onYesterday(time);
   if (diff === 1) return t.date.onNextDay(time);
   const [, m, d] = day.split('-');
-  return `${time}(${Number(m)}/${Number(d)})`;
+  return t.date.onDay(time, Number(m), Number(d));
 }
 
 // 카드가 접히는 시간(index.css의 --selection-move, 380ms)보다 조금 길게 잡는다

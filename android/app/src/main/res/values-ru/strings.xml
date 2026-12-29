@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Location Tracker</string>
+    <string name="title_activity_main">Location Tracker</string>
+    <string name="error_location_permission">Нет доступа к геоданным.</string>
+    <string name="error_battery_settings">Не удалось открыть настройки батареи.</string>
+    <string name="error_position_not_found">Не удалось найти ваше текущее местоположение.</string>
+    <string name="error_position_failed">Не удалось получить текущее местоположение: %s</string>
+    <string name="error_backlog_read">Не удалось прочитать записанные точки: %s</string>
+    <string name="error_backlog_remove">Не удалось удалить записанные точки: %s</string>
+    <string name="collector_channel">Запись местоположения</string>
+    <string name="collector_title">Идёт запись местоположения</string>
+    <string name="collector_text">Ваши перемещения сохраняются.</string>
+
+    <!-- 위젯. 시간 표기는 앱의 date.duration과 같다 -->
+    <string name="widget_link">Предыдущее и текущее место</string>
+    <string name="widget_mini">Текущее место</string>
+    <string name="widget_list">Последние три места</string>
+    <string name="widget_link_description">Показывает, где вы были и где находитесь сейчас. Увеличьте виджет, чтобы увидеть и более раннее место</string>
+    <string name="widget_mini_description">Показывает, где вы и как долго. Увеличьте виджет, чтобы увидеть и предыдущее место</string>
+    <string name="widget_list_description">Показывает три последних места, начиная с самого нового. Увеличьте виджет, чтобы увидеть до пяти мест</string>
+    <string name="widget_loading">Загрузка</string>
+    <string name="widget_now">Сейчас</string>
+    <string name="widget_now_place">Текущее место</string>
+    <string name="widget_past_place">Предыдущее место</string>
+    <string name="widget_no_past">Нет предыдущего места</string>
+    <string name="widget_unnamed">Место без названия</string>
+    <string name="widget_moving">В пути</string>
+    <string name="widget_no_record">Нет данных</string>
+    <string name="widget_duration_hours">%1$d ч %2$d мин</string>
+    <string name="widget_duration_minutes">%1$d мин</string>
+    <string name="widget_lasting">уже %s</string>
+    <string name="widget_checked">данные: %s</string>
+    <string name="widget_yesterday">вчера %s</string>
+    <!-- 오늘과 어제가 아닌 날짜의 모양(SimpleDateFormat) -->
+    <string name="widget_date">d.MM</string>
+
+    <!-- 위젯 목록의 미리보기에 나오는 예시 -->
+    <string name="widget_sample_home">Дом</string>
+    <string name="widget_sample_work">Работа</string>
+    <string name="widget_sample_cafe">Кафе</string>
+    <string name="widget_sample_now_duration">уже 1 ч 20 мин</string>
+    <string name="widget_sample_home_duration">8 ч 30 мин</string>
+    <string name="widget_sample_work_duration">4 ч 10 мин</string>
+    <string name="widget_sample_checked">данные: 14:50</string>
+</resources>
