@@ -1,0 +1,135 @@
+// @vitest-environment jsdom
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Stay } from '../../db/stays';
+import { updateStayLabel } from '../../db/labels';
+import { LabelSheet } from './LabelSheet';
+
+const { get } = vi.hoisted(() => ({ get: vi.fn() }));
+vi.mock('@capacitor/core', () => ({ CapacitorHttp: { get } }));
+vi.mock('../../db/labels', () => ({
+  countStaysByLabel: vi.fn(async () => 0),
+  getAllLabels: vi.fn(async () => []),
+  getNearbyLabels: vi.fn(async () => []),
+  relabelByName: vi.fn(),
+  relabelNearbyUnlabeled: vi.fn(),
+  updateStayLabel: vi.fn(),
+}));
+
+const stay = { id: 1, lat: 37.5, lng: 127, label: null } as unknown as Stay;
+const onClose = vi.fn();
+const setItem = vi.fn();
+
+const openSheet = () => {
+  cleanup();
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <LabelSheet stay={stay} onClose={onClose} />
+    </QueryClientProvider>,
+  );
+};
+const suggestButton = () => screen.queryByRole('button', { name: '주변 장소 추천' });
+const tapSuggest = () => fireEvent.click(suggestButton()!);
+
+async function expectCanSaveTypedName() {
+  fireEvent.change(screen.getByRole('textbox'), { target: { value: '회사' } });
+  fireEvent.click(screen.getByRole('button', { name: '저장' }));
+  await waitFor(() => expect(onClose).toHaveBeenCalled());
+  expect(updateStayLabel).toHaveBeenCalledWith(1, '회사');
+}
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 29, 12) });
+  vi.stubEnv('VITE_KAKAO_REST_KEY', 'test-key');
+  const store = new Map<string, string>();
+  setItem.mockReset().mockImplementation((k: string, v: string) => void store.set(k, v));
+  vi.stubGlobal('localStorage', { getItem: (k: string) => store.get(k) ?? null, setItem });
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      disconnect() {}
+    },
+  );
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  get.mockReset().mockResolvedValue({ status: 200, data: { documents: [] } });
+  onClose.mockReset();
+  vi.mocked(updateStayLabel).mockReset();
+});
+
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+describe('장소 이름 창의 주변 장소 추천', () => {
+  it('버튼을 누르기 전에는 카카오를 호출하지 않는다', () => {
+    openSheet();
+    expect(suggestButton()).not.toBeNull();
+    expect(get).not.toHaveBeenCalled();
+  });
+
+  it('키가 없으면 버튼이 없고, 이름은 저장할 수 있다', async () => {
+    vi.stubEnv('VITE_KAKAO_REST_KEY', '');
+    openSheet();
+    expect(suggestButton()).toBeNull();
+    await expectCanSaveTypedName();
+  });
+
+  it('오늘 한도를 다 썼으면 버튼을 숨기고, 날짜가 바뀌면 다시 보여준다', () => {
+    localStorage.setItem(
+      'kakaoSuggestQuota',
+      JSON.stringify({ date: '2026-12-29', used: 500, blocked: false }),
+    );
+    openSheet();
+    expect(suggestButton()).toBeNull();
+
+    vi.setSystemTime(new Date(2026, 11, 30, 12));
+    openSheet();
+    expect(suggestButton()).not.toBeNull();
+  });
+
+  it.each([
+    [401, /설정에 문제/],
+    [403, /설정에 문제/],
+    [429, /한도를 다 썼어요/],
+  ])('%i 응답은 이유를 알리고, 그날 다시 열면 버튼을 숨긴다', async (status, message) => {
+    get.mockResolvedValue({ status, data: {} });
+    openSheet();
+    tapSuggest();
+    await screen.findByText(message);
+
+    openSheet();
+    expect(suggestButton()).toBeNull();
+    await expectCanSaveTypedName();
+
+    vi.setSystemTime(new Date(2026, 11, 30, 12));
+    openSheet();
+    expect(suggestButton()).not.toBeNull();
+  });
+
+  it('인터넷 연결 오류로는 버튼을 숨기지 않는다', async () => {
+    get.mockRejectedValue(new Error('offline'));
+    openSheet();
+    tapSuggest();
+    await screen.findByText(/네트워크 오류/);
+
+    openSheet();
+    expect(suggestButton()).not.toBeNull();
+  });
+
+  it('예외가 나도 찾는 중 상태를 끝내고 오류를 알리며, 이름은 저장할 수 있다', async () => {
+    setItem.mockImplementation(() => {
+      throw new Error('QuotaExceededError');
+    });
+    openSheet();
+    tapSuggest();
+    await screen.findByText(/추천을 가져오지 못했어요. 이름을 직접/);
+    expect(screen.queryByText('주변 장소 찾는 중…')).toBeNull();
+    await expectCanSaveTypedName();
+  });
+});
