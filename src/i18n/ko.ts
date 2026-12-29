@@ -216,6 +216,7 @@ export const ko = {
     timeline: parts(b('구글 지도의 타임라인', 'blue'), ' 기록을 가져와서 이어볼 수도 있어요.'),
     version: (v: string) => `버전 ${v}`,
     privacyPolicy: '개인정보처리방침',
+    privacyFile: '03_개인정보처리방침.md', // docs 폴더의 문서 이름. 번역한 문서가 없는 언어는 영어 문서를 적는다
     licenses: '외부 라이브러리 라이선스',
   },
 

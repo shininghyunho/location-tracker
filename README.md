@@ -1,5 +1,7 @@
 <div align="center">
 
+**한국어** · [English](README.en.md)
+
 # <img src="public/favicon.svg" width="40" align="center" alt=""> 
 # 위치트래커
 

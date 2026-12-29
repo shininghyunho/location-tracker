@@ -15,7 +15,7 @@ import { deleteStay, getAllStays, insertStay } from './db/stays';
 import { fmtDateWithDay, todayStr, addDaysStr } from './lib/date';
 import { toLocalIso } from './lib/localIso';
 import { TIMELINE } from './lib/queryKeys';
-import { setLanguageChoice } from './i18n';
+import { LANGUAGES, setLanguageChoice } from './i18n';
 
 type MapProps = Parameters<typeof MapView>[0];
 
@@ -411,6 +411,10 @@ describe('앱 정보', () => {
     const { href } = screen.getByRole<HTMLAnchorElement>('link', { name: '개인정보처리방침' });
     const path = decodeURIComponent(href.split('/blob/main/')[1]);
     expect(existsSync(path)).toBe(true);
+    // 다른 언어의 문서도 모두 있어야 한다
+    for (const { messages } of Object.values(LANGUAGES)) {
+      expect(existsSync(`docs/${messages.about.privacyFile}`)).toBe(true);
+    }
   });
 
   it('외부 라이브러리 라이선스는 이름을 눌러 전문을 보고, 닫으면 앱 정보로 돌아온다', async () => {

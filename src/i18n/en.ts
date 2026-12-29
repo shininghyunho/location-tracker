@@ -229,7 +229,8 @@ export const en: Messages = {
       ' history and continue from there.',
     ),
     version: (v) => `Version ${v}`,
-    privacyPolicy: 'Privacy policy (Korean)',
+    privacyPolicy: 'Privacy policy',
+    privacyFile: '03_privacy_policy.en.md',
     licenses: 'Third-party licenses',
   },
 
