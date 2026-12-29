@@ -42,8 +42,7 @@ export function CollectorSheet({
 }: CollectorSheetProps) {
   const [confirmStop, setConfirmStop] = useState(false);
   return (
-    <BottomSheet onClose={onClose}>
-      <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">{t.collector.title}</h2>
+    <BottomSheet onClose={onClose} title={t.collector.title}>
       <dl className="mt-3 space-y-1.5 text-sm">
         <div className="flex justify-between">
           <dt className="text-slate-600 dark:text-slate-300">{t.collector.status}</dt>

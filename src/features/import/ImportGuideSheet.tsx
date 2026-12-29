@@ -33,15 +33,7 @@ export function ImportGuideSheet({ onPickFile, onClose }: ImportGuideSheetProps)
   );
 
   return (
-    <BottomSheet onClose={onClose}>
-      <div className="flex items-baseline justify-between">
-        <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">
-          {t.import.title}
-        </h2>
-        <span className="text-sm text-slate-600 dark:text-slate-400">
-          {step + 1}/{images.length}
-        </span>
-      </div>
+    <BottomSheet onClose={onClose} title={t.import.title} step={`${step + 1}/${images.length}`}>
       <div {...swipeStep} className="mt-3 overflow-x-hidden">
         {/* key={step}로 remount → 스텝이 바뀔 때마다 이동 방향의 slide-in이 한 번 재생된다 */}
         <div key={step} className={slideClass(slideDir)}>
