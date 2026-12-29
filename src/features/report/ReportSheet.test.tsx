@@ -3,7 +3,9 @@ import { useState } from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CATEGORIES as SERVER_CATEGORIES, parseReport } from '../../../server/src/report';
+import * as serverImages from '../../../server/src/images';
 import { recordError } from '../../lib/errorLog';
+import { MAX_IMAGE_BYTES, MAX_IMAGES, toReportImage } from './image';
 import { CATEGORIES, EMPTY_DRAFT } from './report';
 import { ReportSheet } from './ReportSheet';
 
@@ -13,6 +15,15 @@ vi.mock('@capacitor/device', () => ({
     getInfo: async () => ({ manufacturer: 'samsung', model: 'SM-S921N', platform: 'android', osVersion: '16' }),
   },
 }));
+
+// jsdom은 이미지를 그릴 수 없어 JPG로 바꾸는 부분만 대신한다. 이름이 '깨짐'이면 읽지 못한 이미지다
+vi.mock('./image', async (original) => {
+  let id = 0;
+  return {
+    ...(await original<typeof import('./image')>()),
+    toReportImage: vi.fn(async (file: File) => (file.name === '깨짐' ? null : { id: ++id, base64: btoa(file.name) })),
+  };
+});
 
 const { post } = vi.hoisted(() => ({ post: vi.fn() }));
 vi.mock('@capacitor/core', () => ({ CapacitorHttp: { post } }));
@@ -41,6 +52,17 @@ async function goToConfirm(message: string) {
   fireEvent.change(textarea(), { target: { value: message } });
   tap('다음');
   await screen.findByText('이대로 제출할까요?');
+}
+
+const pick = (...names: string[]) =>
+  fireEvent.change(screen.getByLabelText('이미지 파일'), {
+    target: { files: names.map((name) => new File(['x'], name, { type: 'image/png' })) },
+  });
+
+function goToDetail() {
+  render(<Host />);
+  tap(/화면이 이상해요/);
+  tap('다음');
 }
 
 beforeEach(() => {
@@ -142,5 +164,75 @@ describe('버그 신고', () => {
     const { data } = post.mock.calls[0][0];
     expect(parseReport(data)).toEqual(data);
     expect(JSON.stringify(data).length).toBeLessThan(10_000);
+  });
+});
+
+describe('이미지 첨부', () => {
+  it('장수와 용량 제한이 서버와 같다', () => {
+    expect([MAX_IMAGES, MAX_IMAGE_BYTES]).toEqual([serverImages.MAX_IMAGES, serverImages.MAX_IMAGE_BYTES]);
+  });
+
+  it('고른 이미지를 빼고, 남은 이미지만 확인 화면에 보여준 뒤 보낸다', async () => {
+    goToDetail();
+    pick('a', 'b');
+    await screen.findByText('2/3');
+    tap('이미지 1 빼기');
+    expect(screen.getByText('1/3')).toBeTruthy();
+    tap('다음');
+    await screen.findByText('이대로 제출할까요?');
+    expect(screen.getAllByRole('img')).toHaveLength(1);
+
+    post.mockResolvedValueOnce({ status: 201, data: { ok: true, imagesFailed: 0 } });
+    tap('제출하기');
+    await screen.findByText('신고를 제출했어요');
+    expect(screen.queryByText('올리지 못한 이미지가 있어요')).toBeNull();
+    const { data, dataType } = post.mock.calls[0][0];
+    expect(dataType).toBe('formData');
+    expect(parseReport(JSON.parse(data[0].value))).not.toBeNull();
+    expect(data.slice(1).map((entry: { value: string }) => entry.value)).toEqual([btoa('b')]);
+  });
+
+  it('3장을 넘게 고르면 3장만 넣고 추가 버튼을 없앤다', async () => {
+    goToDetail();
+    pick('a', 'b', 'c', 'd');
+    await screen.findByText('이미지는 3장까지 넣을 수 있어요.');
+    expect(screen.getByText('3/3')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: '이미지 추가' })).toBeNull();
+  });
+
+  it('읽지 못한 이미지는 빼고 알린다', async () => {
+    goToDetail();
+    pick('깨짐', 'a');
+    await screen.findByText(/추가하지 못한 이미지가 있어요/);
+    expect(screen.getByText('1/3')).toBeTruthy();
+  });
+
+  it('이미지를 넣는 동안 적은 글을 지우지 않고, 다음으로 넘어가지 못하게 한다', async () => {
+    goToDetail();
+    let finish = (_: { id: number; base64: string }) => {};
+    vi.mocked(toReportImage).mockReturnValueOnce(new Promise((resolve) => (finish = resolve)));
+    pick('a');
+    expect(button('다음').disabled).toBe(true);
+    fireEvent.change(textarea(), { target: { value: '그 사이에 적은 글' } });
+    finish({ id: 100, base64: 'eA==' });
+    await screen.findByText('1/3');
+    expect(textarea().value).toBe('그 사이에 적은 글');
+    expect(button('다음').disabled).toBe(false);
+  });
+
+  it('제출에 실패하면 이미지를 남기고, 이미지만 실패하면 글은 전달됐다고 알린다', async () => {
+    goToDetail();
+    pick('a');
+    await screen.findByText('1/3');
+    tap('다음');
+    await screen.findByText('이대로 제출할까요?');
+    respond(502);
+    tap('제출하기');
+    await screen.findByRole('alert');
+    expect(screen.getAllByRole('img')).toHaveLength(1);
+    post.mockResolvedValueOnce({ status: 201, data: { ok: true, imagesFailed: 1 } });
+    tap('다시 제출하기');
+    await screen.findByText('올리지 못한 이미지가 있어요');
+    expect(screen.getByText('적은 내용은 잘 전달됐어요.')).toBeTruthy();
   });
 });

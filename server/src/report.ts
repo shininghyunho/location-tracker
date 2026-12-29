@@ -33,13 +33,21 @@ function codeBlock(text: string): string {
   return `${fence}text\n${text}\n${fence}`;
 }
 
-export function toIssue(report: Report) {
+function imageSection(urls: string[], failed: number): string[] {
+  if (urls.length + failed === 0) return [];
+  const lines = urls.map((url, i) => `![첨부 이미지 ${i + 1}](${url})`);
+  if (failed > 0) lines.push(`(이미지 ${failed}장은 올리지 못함)`);
+  return [`## 이미지\n\n${lines.join('\n\n')}`];
+}
+
+export function toIssue(report: Report, imageUrls: string[] = [], imagesFailed = 0) {
   const env = `앱 버전: ${report.appVersion}\n폰: ${report.device}`;
   return {
     title: `[신고] ${CATEGORIES[report.category]}`,
     body: [
       '앱에서 익명으로 제출한 신고입니다.',
       `## 내용\n\n${codeBlock(report.message.trim() || '(적지 않음)')}`,
+      ...imageSection(imageUrls, imagesFailed),
       `## 앱과 폰\n\n${codeBlock(env)}`,
       `## 최근 오류 기록\n\n${codeBlock(report.errors.join('\n') || '(없음)')}`,
     ].join('\n\n'),
