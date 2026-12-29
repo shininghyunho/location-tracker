@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 목록 위젯의 지금 장소 줄(ListWidget). 줄마다 높이를 똑같이 나눠 갖는다 -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="0dp"
+    android:layout_weight="1"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:baselineAligned="false"
+    tools:ignore="HardcodedText">
+
+    <ImageView
+        android:layout_width="12dp"
+        android:layout_height="12dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/widget_dot_now" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="9dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/now_name"
+            style="@style/WidgetName"
+            android:text="카페"
+            android:textSize="16sp" />
+
+        <TextView
+            android:id="@+id/now_duration"
+            style="@style/WidgetDuration"
+            android:text="1시간 20분째"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/now_checked"
+            style="@style/WidgetSub"
+            android:visibility="gone"
+            android:text="14:50 확인"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/now_duration_end"
+        style="@style/WidgetDuration"
+        android:layout_marginStart="8dp"
+        android:visibility="gone"
+        android:text="1시간 20분째"
+        android:textSize="16sp" />
+</LinearLayout>

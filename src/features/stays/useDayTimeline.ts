@@ -58,12 +58,12 @@ async function recomputeAll(pageSize: number): Promise<RecomputeResult> {
 }
 
 // 블랙아웃 이어붙이기: 시간상 첫 새 클러스터가 직전 저장 체류와 같은 장소면(정지 공백)
-// 별도 체류를 만들지 않고 그 체류의 끝을 늘린다. 지운 체류엔 잇지 않는다.
+// 별도 체류를 만들지 않고 그 체류의 끝을 늘린다. 지운 체류엔 잇지 않는다. 이어붙였으면 true.
 async function saveFinalized(
   lastStay: Stay | null,
   finalized: StayDraft[],
   ongoing: StayDraft | null = null,
-): Promise<void> {
+): Promise<boolean> {
   const first = finalized[0] ?? ongoing;
   const bridged = lastStay != null && !lastStay.deleted && first != null && continuesStay(lastStay, first);
   if (bridged) await updateStayEnd(lastStay!.id, first!.endTs);
@@ -80,11 +80,15 @@ async function saveFinalized(
       source: 'collector',
     });
   }
+  return bridged;
 }
 
+// 위젯도 같은 계산을 한다(PlaceTimeline.java, ADR-024). 바꾸면 stayParity.test.ts가 알려 준다
 async function settlePage(lastStay: Stay | null, points: Point[]): Promise<RecomputeResult> {
   const { finalized, ongoing } = detectStays(points);
-  await saveFinalized(lastStay, finalized, ongoing);
+  // 커서(lastStay.end_ts)는 이어붙인 뒤의 끝으로 봐야 한다 — 옛 끝으로 재면 앱을 16시간 넘게 안 연 뒤
+  // 같은 체류가 저장 카드와 진행 중 카드로 두 번 뜬다
+  const bridged = await saveFinalized(lastStay, finalized, ongoing);
 
   // 진행 중 판정: 새 확정 체류가 안 생겼고(=아직 안 떠남) 직전 저장 체류가 안 지워졌으며
   // 최신 점이 그 체류 반경 안이면 "지금 거기 머무는 중"이다. 방금 이어붙여 커서가 최신이라
@@ -93,13 +97,15 @@ async function settlePage(lastStay: Stay | null, points: Point[]): Promise<Recom
   let liveStayId: number | null = null;
   if (lastStay != null && !lastStay.deleted && finalized.length === 0) {
     const latest = points.at(-1); // post-cursor 최신 점(정렬 오름차순), 없으면 이번 주기 신규 없음
-    const stillThere =
-      latest == null ||
-      (haversineM(lastStay.lat, lastStay.lng, latest.lat, latest.lng) <= DEFAULT_STAY_PARAMS.radiusM &&
-        Date.parse(latest.ts) - Date.parse(lastStay.end_ts) <= DEFAULT_STAY_PARAMS.bridgeMaxGapMs);
-    if (stillThere) {
+    const endTs = bridged ? ongoing!.endTs : lastStay.end_ts;
+    const latestIsHere =
+      latest != null &&
+      haversineM(lastStay.lat, lastStay.lng, latest.lat, latest.lng) <= DEFAULT_STAY_PARAMS.radiusM &&
+      Date.parse(latest.ts) - Date.parse(endTs) <= DEFAULT_STAY_PARAMS.bridgeMaxGapMs;
+    // 이어붙인 진행 중 클러스터는 최신 점이 잠깐(graceMs 미만) 벗어났어도 아직 머무는 중이다
+    if (bridged || latest == null || latestIsHere) {
       liveStayId = lastStay.id;
-      if (latest != null && Date.parse(latest.ts) > Date.parse(lastStay.end_ts)) {
+      if (latestIsHere && Date.parse(latest.ts) > Date.parse(endTs)) {
         await updateStayEnd(lastStay.id, latest.ts);
       }
     }

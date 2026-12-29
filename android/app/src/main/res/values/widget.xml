@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_link">이전 장소와 지금 장소</string>
+    <string name="widget_mini">지금 장소</string>
+    <string name="widget_list">최근 장소 세 곳</string>
+    <string name="widget_link_description">바로 전에 있던 곳에서 지금 있는 곳까지 이어서 보여줍니다. 키우면 그 전 장소도 나옵니다</string>
+    <string name="widget_mini_description">지금 있는 곳과 머문 시간을 보여줍니다. 키우면 이전 장소도 함께 나옵니다</string>
+    <string name="widget_list_description">최근에 머문 세 곳을 최신순으로 보여줍니다. 키우면 다섯 곳까지 나옵니다</string>
+    <string name="widget_loading">불러오는 중</string>
+
+    <!-- 위젯은 앱의 테마 설정이 아니라 폰의 테마를 따른다 -->
+    <color name="widget_background">#F5F8FE</color>
+    <color name="widget_text">#0F172A</color>
+    <color name="widget_text_sub">#52627C</color>
+    <color name="widget_accent">#1D56E8</color>
+    <color name="widget_divider">#DDE7F7</color>
+    <dimen name="widget_radius">26dp</dimen>
+
+    <style name="WidgetName">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:textColor">@color/widget_text</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="WidgetDuration" parent="WidgetName">
+        <item name="android:textColor">@color/widget_accent</item>
+    </style>
+    <style name="WidgetSub" parent="WidgetName">
+        <item name="android:textColor">@color/widget_text_sub</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+</resources>

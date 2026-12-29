@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 여기 적힌 글자는 위젯 목록의 미리보기에 나온다. 실제 위젯은 LinkWidget이 바꿔 넣는다 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_background"
+    android:baselineAligned="false"
+    android:orientation="horizontal"
+    android:paddingHorizontal="18dp"
+    android:paddingVertical="16dp"
+    tools:ignore="HardcodedText">
+
+    <!-- 이전 장소의 고리에서 지금 장소의 점까지 잇는 선 -->
+    <LinearLayout
+        android:layout_width="18dp"
+        android:layout_height="match_parent"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingTop="3dp"
+        android:paddingBottom="25dp">
+
+        <ImageView
+            android:layout_width="12dp"
+            android:layout_height="12dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/widget_ring" />
+
+        <ImageView
+            android:layout_width="3dp"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:background="@drawable/widget_line"
+            android:importantForAccessibility="no" />
+
+        <ImageView
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/widget_dot_now" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_marginStart="14dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/past_name"
+                style="@style/WidgetName"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:text="집"
+                android:textSize="15sp" />
+
+            <TextView
+                android:id="@+id/past_duration"
+                style="@style/WidgetSub"
+                android:layout_marginStart="8dp"
+                android:text="8시간 30분" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/past_range"
+            style="@style/WidgetSub"
+            android:layout_marginTop="2dp"
+            android:text="00:00~08:30" />
+
+        <!-- 이전 장소는 위로, 지금 장소는 아래로 민다. 위젯에서는 Space를 쓸 수 없다 -->
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            tools:ignore="UselessLeaf" />
+
+        <TextView
+            android:id="@+id/now_name"
+            style="@style/WidgetName"
+            android:text="카페"
+            android:textSize="22sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/now_duration"
+                style="@style/WidgetDuration"
+                android:text="1시간 20분째"
+                android:textSize="16sp" />
+
+            <TextView
+                android:id="@+id/now_checked"
+                style="@style/WidgetSub"
+                android:layout_marginStart="8dp"
+                android:visibility="gone" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>
