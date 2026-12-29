@@ -1,6 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 108 108">
-  <rect width="108" height="108" rx="24" fill="#3b82f6"/>
-  <path d="M 24 86 C 40 78, 34 62, 48 56 C 60 51, 62 46, 62 38" fill="none" stroke="#ffffff" stroke-opacity="0.55" stroke-width="5" stroke-linecap="round" stroke-dasharray="0.1 10"/>
-  <path d="M62 16 c -9.5 0 -17 7.4 -17 16.5 c 0 12 17 29.5 17 29.5 s 17 -17.5 17 -29.5 c 0 -9.1 -7.5 -16.5 -17 -16.5 z" fill="#ffffff"/>
-  <circle cx="62" cy="32.5" r="6.5" fill="#3b82f6"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="18 18 72 72">
+  <defs><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#4C9BFF"/><stop offset="1" stop-color="#1546D8"/></linearGradient><linearGradient id="f" gradientUnits="userSpaceOnUse" x1="66.7" y1="30.2" x2="60.02" y2="77.72"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#CFE2FF"/></linearGradient></defs>
+  <clipPath id="c"><rect x="18" y="18" width="72" height="72" rx="17"/></clipPath><g clip-path="url(#c)"><rect width="108" height="108" fill="url(#b)"/>
+  <path d="M56.58,77.72C54.46,78.66 52.41,77.88 50.21,76.74C42.27,72.23 33.47,67.68 28.43,56.36C24.61,47.77 28.47,37.71 37.06,33.88C45.65,30.06 55.72,33.92 59.54,42.51C64.58,53.82 62.07,63.41 60.11,72.33C59.49,74.73 58.7,76.78 56.58,77.72Z" fill="#8FE3FF" fill-opacity=".6" stroke="#FFF" stroke-opacity=".42" stroke-width="1.1"/>
+  <path d="M60.02,77.72C57.72,77.4 56.4,75.65 55.14,73.52C50.8,65.48 45.74,56.95 47.47,44.69C48.78,35.38 57.39,28.89 66.7,30.2C76.01,31.51 82.5,40.12 81.19,49.43C79.47,61.69 72.26,68.5 65.87,75.02C64.07,76.73 62.32,78.04 60.02,77.72Z" fill="url(#f)" fill-opacity=".94"/>
+  <path d="M57.36,47.06a6.97,6.97 0,1 0,13.93 0a6.97,6.97 0,1 0,-13.93 0Z" fill="#2465EE"/></g>
 </svg>
