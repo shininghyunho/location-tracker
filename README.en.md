@@ -8,9 +8,8 @@
 Your phone automatically records where you were today and for how long.<br>
 **Your records are stored only on your phone.**
 
-[**Get the Android app**](https://github.com/shininghyunho/location-tracker/releases/download/v0.15.0-beta/location-tracker-v0.15.0-beta.apk)
+[**Get the Android app**](https://github.com/shininghyunho/location-tracker/releases/download/v0.16.0-beta/location-tracker-v0.16.0-beta.apk)
 
-The current version (v0.15.0-beta) is in Korean only. English will be included in the next release.<br>
 The images below show the app in Korean.
 
 <img src="docs/resource/home.gif" width="300" alt="Moving between days to see the route on the map and the places stayed">
@@ -39,8 +38,8 @@ The images below show the app in Korean.
 
 ## Getting started
 
-1. Download and install the [APK](https://github.com/shininghyunho/location-tracker/releases/download/v0.15.0-beta/location-tracker-v0.15.0-beta.apk)
-2. Tap **Not recording** (**수집 꺼짐** in the current version) to start recording
+1. Download and install the [APK](https://github.com/shininghyunho/location-tracker/releases/download/v0.16.0-beta/location-tracker-v0.16.0-beta.apk)
+2. Tap **Not recording** to start recording
 3. Set the location permission to **Allow all the time**
 
 [Privacy policy](docs/03_privacy_policy.en.md) · In Korean: [Importing Google Timeline](docs/01_구글_타임라인_가져오기_가이드.md) · [Detailed guide](docs/02_자세한_안내.md) · [Design records](docs/adr/README.md)
