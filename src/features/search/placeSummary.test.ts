@@ -19,13 +19,12 @@ function stay(start_ts: string, end_ts: string): Stay {
 }
 
 describe('computePlaceSummary', () => {
-  it('방문 횟수와 총 체류 시간을 합산한다 — 자정 넘긴 체류도 통으로', () => {
+  it('총 체류 시간을 합산한다 — 자정 넘긴 체류도 통으로', () => {
     const stays = [
       stay('2026-07-10T09:00:00+09:00', '2026-07-10T12:00:00+09:00'),
       stay('2026-07-18T23:00:00+09:00', '2026-07-19T02:00:00+09:00'),
     ];
     const s = computePlaceSummary(stays, '2026-07-25');
-    expect(s.visitCount).toBe(2);
     expect(s.totalMs).toBe(6 * HOUR);
   });
 
@@ -40,6 +39,6 @@ describe('computePlaceSummary', () => {
 
   it('방문 이력이 없으면 lastVisitDaysAgo는 null', () => {
     const s = computePlaceSummary([], '2026-07-25');
-    expect(s).toEqual({ visitCount: 0, totalMs: 0, lastVisitDaysAgo: null });
+    expect(s).toEqual({ totalMs: 0, lastVisitDaysAgo: null });
   });
 });

@@ -2,7 +2,7 @@ import { testDb } from './testDb';
 import { beforeEach, expect, it } from 'vitest';
 import { getDb } from './client';
 import {
-  getAllLabels, getLabelCoords, getLabelVisitCounts, getStaysByLabel, updateStayLabel,
+  getAllLabels, getLabelCoords, getStaysByLabel, updateStayLabel,
 } from './labels';
 import { countStays, deleteStay, getAllStays, insertStay } from './stays';
 
@@ -30,10 +30,6 @@ it('이름별 조회는 지운 체류와 이름 없는 체류를 뺀다', async 
   expect(await countStays()).toBe(4);
   expect((await getStaysByLabel('집')).map((s) => s.start_ts.slice(8, 10))).toEqual(['02', '01']);
   expect((await getAllLabels()).sort()).toEqual(['집', '회사']);
-  expect(await getLabelVisitCounts()).toEqual([
-    { label: '집', visits: 2 },
-    { label: '회사', visits: 1 },
-  ]);
   const coords = await getLabelCoords();
   expect(Object.keys(coords).sort()).toEqual(['집', '회사']);
   expect(coords['집'].lat).toBeCloseTo(37.4001, 6);
