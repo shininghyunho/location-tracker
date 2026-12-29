@@ -6,7 +6,7 @@ const DB_NAME = 'tracker';
 // 표를 만들고 예전 버전의 DB를 정리한다. 중복을 찾는 DELETE가 전체를 훑으므로 한 번만 실행하고,
 // 끝나면 DB 파일의 user_version에 1을 적는다(적기 전에는 0). 플러그인이 전체를 트랜잭션 하나로 실행해서
 // 중간에 실패하면 버전도 0으로 남고, 다음에 열 때 처음부터 다시 한다.
-// 이미 1인 폰에서는 실행되지 않으므로, 표를 바꿀 때는 여기를 고치지 말고 2로 올리는 SQL을 따로 추가한다
+// 이미 1인 폰에서는 실행되지 않으므로, 표를 바꿀 때는 여기를 고치지 말고 다음 버전으로 올리는 SQL을 따로 추가한다
 const SCHEMA_V1 = `
 CREATE TABLE IF NOT EXISTS points (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -50,6 +50,13 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_stays_time_source ON stays (julianday(star
 PRAGMA user_version = 1;
 `;
 
+// 하루치 좌표를 찾을 때 전체를 훑지 않게 한다(ADR-034). getPointsByDate의 조건과 식이 같아야 쓰인다
+const SCHEMA_V2 = `
+CREATE INDEX IF NOT EXISTS idx_points_date ON points (substr(ts, 1, 10));
+
+PRAGMA user_version = 2;
+`;
+
 const sqlite = new SQLiteConnection(CapacitorSQLite);
 let dbPromise: Promise<SQLiteDBConnection> | null = null;
 
@@ -58,7 +65,9 @@ export function getDb(): Promise<SQLiteDBConnection> {
     const db = await sqlite.createConnection(DB_NAME, false, 'no-encryption', 1, false);
     await db.open();
     const res = await db.query('SELECT user_version FROM pragma_user_version');
-    if (res.values![0].user_version < 1) await db.execute(SCHEMA_V1);
+    const version = res.values![0].user_version as number;
+    if (version < 1) await db.execute(SCHEMA_V1);
+    if (version < 2) await db.execute(SCHEMA_V2);
     return db;
   })();
   return dbPromise;
