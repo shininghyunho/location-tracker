@@ -33,9 +33,9 @@ it('예전 버전의 DB는 처음 열 때 한 번만 정리하고, 기록은 그
       ('2026-07-18T11:00:00.000+09:00', '2026-07-18T12:00:00.000+09:00', 1, 2, '지운 곳', 'collector', 1);
   `);
 
-  expect(await openApp()).toBe(1);
+  expect(await openApp()).toBe(2);
   const check = () => {
-    expect(all('PRAGMA user_version')).toEqual([1]);
+    expect(all('PRAGMA user_version')).toEqual([2]);
     expect(all('SELECT id FROM points ORDER BY id')).toEqual([1, 3, 4]);
     expect(all('SELECT label FROM stays WHERE deleted = 0')).toEqual(['집']);
     expect(all('SELECT label FROM stays WHERE deleted = 1')).toEqual(['지운 곳']);
@@ -45,4 +45,23 @@ it('예전 버전의 DB는 처음 열 때 한 번만 정리하고, 기록은 그
 
   expect(await openApp()).toBe(0);
   check();
+});
+
+it('버전 1인 DB는 날짜 인덱스만 추가하고, 하루 조회가 그 인덱스를 쓴다', async () => {
+  testDb.raw.exec('DROP INDEX IF EXISTS idx_points_date; PRAGMA user_version = 1;');
+
+  expect(await openApp()).toBe(1);
+  expect(all('PRAGMA user_version')).toEqual([2]);
+  expect(all('SELECT id FROM points ORDER BY id')).toEqual([1, 3, 4]);
+
+  // 앱이 실제로 보낸 SQL의 실행 계획을 본다. SQL의 날짜 식이 인덱스와 달라지면 전체를 훑게 된다
+  const prepare = vi.spyOn(testDb.raw, 'prepare');
+  const points = await (await import('./points')).getPointsByDate('2026-07-18');
+  const sql = prepare.mock.calls.at(-1)![0];
+  prepare.mockRestore();
+  expect(points.map((p) => p.id)).toEqual([1, 3, 4]);
+  const plan = testDb.raw.prepare(`EXPLAIN QUERY PLAN ${sql}`).all('2026-07-18');
+  expect(JSON.stringify(plan)).toContain('SEARCH points USING INDEX idx_points_date');
+
+  expect(await openApp()).toBe(0);
 });
