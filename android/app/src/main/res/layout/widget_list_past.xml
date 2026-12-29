@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 목록 위젯의 이전 장소 줄(ListWidget) -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="0dp"
+    android:layout_weight="1"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:baselineAligned="false"
+    tools:ignore="HardcodedText">
+
+    <ImageView
+        android:layout_width="8dp"
+        android:layout_height="8dp"
+        android:layout_marginHorizontal="2dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/widget_dot_past" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="9dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/past_name"
+            style="@style/WidgetName"
+            android:textStyle="normal"
+            android:text="회사"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/past_range"
+            style="@style/WidgetSub"
+            android:text="09:00~13:10"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/past_duration"
+        style="@style/WidgetSub"
+        android:layout_marginStart="8dp"
+        android:visibility="gone"
+        android:text="4시간 10분"
+        android:textSize="14sp" />
+</LinearLayout>

@@ -69,6 +69,19 @@ class LocationStore extends SQLiteOpenHelper {
         return records;
     }
 
+    // 위젯용. 아직 앱 DB로 옮기지 않은 좌표 전부
+    List<StayDetector.Point> points() {
+        List<StayDetector.Point> points = new ArrayList<>();
+        try (Cursor c = getReadableDatabase().rawQuery(
+                "SELECT time_ms, lat, lng, accuracy FROM locations ORDER BY time_ms", null)) {
+            while (c.moveToNext()) {
+                points.add(new StayDetector.Point(c.getLong(0), c.getDouble(1), c.getDouble(2),
+                        c.isNull(3) ? null : c.getDouble(3)));
+            }
+        }
+        return points;
+    }
+
     void remove(List<Long> ids) {
         delete(getWritableDatabase(), ids);
     }

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 지금 장소 위젯을 가로로 키웠을 때(MiniWidget) -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_background"
+    android:orientation="horizontal"
+    android:baselineAligned="false"
+    android:gravity="center_vertical"
+    android:paddingHorizontal="18dp"
+    tools:ignore="HardcodedText">
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/name"
+            style="@style/WidgetName"
+            android:text="카페"
+            android:textSize="18sp" />
+
+        <TextView
+            android:id="@+id/caption"
+            style="@style/WidgetSub"
+            android:layout_marginTop="2dp"
+            android:text="지금 장소" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/duration"
+        style="@style/WidgetDuration"
+        android:layout_marginStart="10dp"
+        android:text="1시간 20분째"
+        android:textSize="18sp" />
+</LinearLayout>

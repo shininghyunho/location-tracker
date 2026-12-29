@@ -120,6 +120,7 @@ public class LocationCollectorService extends Service {
         }
         Runnable listener = onSaved;
         if (saved && listener != null) listener.run();
+        if (saved) PlaceWidget.refresh(this);
     }
 
     private Notification buildNotification() {

@@ -33,6 +33,8 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // 앱(TypeScript)과 위젯(Java)의 체류 계산을 비교할 테스트 데이터
+    sourceSets.test.resources.srcDirs += '../../testdata'
     testOptions {
         unitTests.includeAndroidResources = true
     }
@@ -81,6 +83,9 @@ dependencies {
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation "androidx.work:work-runtime:$androidxWorkVersion"
     implementation "com.google.android.gms:play-services-location:$playServicesLocationVersion"
+    // 위젯이 앱 DB를 읽을 때 쓴다. @capacitor-community/sqlite가 쓰는 버전과 같아야 한다(ADR-024)
+    implementation "net.zetetic:sqlcipher-android:$sqlcipherVersion@aar"
+    implementation "androidx.sqlite:sqlite:$androidxSqliteVersion"
     implementation project(':capacitor-android')
     testImplementation "junit:junit:$junitVersion"
     testImplementation "org.robolectric:robolectric:$robolectricVersion"

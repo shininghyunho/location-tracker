@@ -18,6 +18,8 @@ public class RevivalWorker extends Worker {
     @Override
     public Result doWork() {
         LocationCollectorService.startFromBackground(getApplicationContext());
+        // 수집이 멈춰 새 위치가 없으면 위젯에 마지막 확인 시각을 띄운다
+        PlaceWidget.refresh(getApplicationContext());
         return Result.success();
     }
 }

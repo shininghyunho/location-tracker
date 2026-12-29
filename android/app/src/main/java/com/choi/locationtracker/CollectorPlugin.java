@@ -54,6 +54,12 @@ public class CollectorPlugin extends Plugin {
         notifyListeners("statusChange", status());
     }
 
+    // 앱에서 장소 이름을 바꾸거나 기록을 지우고 홈 화면으로 나갈 때 위젯에 반영한다
+    @Override
+    protected void handleOnPause() {
+        PlaceWidget.refreshInBackground(getContext(), () -> {});
+    }
+
     @PluginMethod
     public void getStatus(PluginCall call) {
         call.resolve(status());
