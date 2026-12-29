@@ -37,8 +37,18 @@ describe('언어 고르기', () => {
     expect(pickLanguage(['fi-FI', 'ko'])).toBe('ko');
     expect(pickLanguage(['fi-FI'])).toBe('en');
     expect(pickLanguage([])).toBe('en');
+    expect(pickLanguage(['pt-PT'])).toBe('pt');
     // 객체에 원래 있는 이름을 언어로 착각하지 않는다
     expect(pickLanguage(['constructor'])).toBe('en');
+  });
+
+  it('중국어는 간체와 번체로 나눠 고른다', () => {
+    expect(['zh', 'zh-CN', 'zh-Hans-SG', 'zh-Hans-HK'].map((tag) => pickLanguage([tag]))).toEqual(
+      Array(4).fill('zh'),
+    );
+    expect(['zh-HK', 'zh-Hant-HK', 'zh-MO', 'zh-TW'].map((tag) => pickLanguage([tag]))).toEqual(
+      Array(4).fill('zh-HK'),
+    );
   });
 
   it('직접 고른 언어가 폰의 언어보다 먼저이고, 시스템 설정으로 되돌릴 수 있다', () => {
@@ -78,6 +88,8 @@ describe('날짜와 숫자', () => {
     expect(weekdaysFromMon()[0]).toBe('Mon');
     expect(fmtDuration(90 * 60_000)).toBe('1h 30m');
     expect(periodLabel('week', '2026-07-06')).toBe('Jul 6 – Jul 12, 2026');
+    // 해를 넘기는 주는 뒤에 붙는 연도가 끝나는 날의 연도다
+    expect(periodLabel('week', '2026-12-28')).toBe('Dec 28 – Jan 3, 2027');
     expect(periodLabel('month', '2026-07-01')).toBe('Jul 2026');
   });
 
@@ -89,6 +101,8 @@ describe('날짜와 숫자', () => {
     const ru = formatters('ru').count;
     const forms = { one: 'день', few: 'дня', other: 'дней' };
     expect([1, 3, 5].map((n) => ru(n, forms))).toEqual(['1 день', '3 дня', '5 дней']);
+    // 4.96은 5로 보이므로 단어도 5에 맞춘다
+    expect(ru(4.96, { ...forms, many: 'дней', other: 'дня' })).toBe('5 дней');
   });
 });
 
@@ -115,7 +129,8 @@ describe.each(Object.entries(LANGUAGES))('%s 문구', (code, { messages }) => {
   });
 });
 
-// 안드로이드의 기본 문구(values)는 영어다
+// 안드로이드의 기본 문구(values)는 영어다. 폴더 이름의 언어 표기가 앱과 다른 것만 적는다
+const ANDROID_DIR: Record<string, string> = { id: 'in', 'zh-HK': 'zh-rHK' };
 it.each(Object.keys(LANGUAGES).filter((code) => code !== 'en'))(
   '안드로이드 문구도 %s에 빠짐없이 있다',
   (code) => {
@@ -125,6 +140,6 @@ it.each(Object.keys(LANGUAGES).filter((code) => code !== 'en'))(
           /<string name="(\w+)">/g,
         ),
       ].map((m) => m[1]);
-    expect(names(`values-${code}`)).toEqual(names('values'));
+    expect(names(`values-${ANDROID_DIR[code] ?? code}`)).toEqual(names('values'));
   },
 );

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Location Tracker</string>
+    <string name="title_activity_main">Location Tracker</string>
+    <string name="error_location_permission">冇位置權限。</string>
+    <string name="error_battery_settings">開唔到電池設定。</string>
+    <string name="error_position_not_found">搵唔到你而家嘅位置。</string>
+    <string name="error_position_failed">攞唔到你而家嘅位置：%s</string>
+    <string name="error_backlog_read">讀取唔到已記錄嘅位置：%s</string>
+    <string name="error_backlog_remove">清除唔到已記錄嘅位置：%s</string>
+    <string name="collector_channel">位置記錄</string>
+    <string name="collector_title">記錄緊你嘅位置</string>
+    <string name="collector_text">儲存緊你嘅行程記錄。</string>
+
+    <!-- 위젯. 시간 표기는 앱의 date.duration과 같다 -->
+    <string name="widget_link">之前同而家嘅地點</string>
+    <string name="widget_mini">而家嘅地點</string>
+    <string name="widget_list">最近三個地點</string>
+    <string name="widget_link_description">將你之前同而家所在嘅地點連埋一齊顯示。放大咗仲會顯示再之前嘅地點</string>
+    <string name="widget_mini_description">顯示你而家喺邊同留咗幾耐。放大咗仲會顯示之前嘅地點</string>
+    <string name="widget_list_description">由新到舊顯示最近停留嘅三個地點。放大咗最多顯示五個</string>
+    <string name="widget_loading">載入緊</string>
+    <string name="widget_now">而家</string>
+    <string name="widget_now_place">而家嘅地點</string>
+    <string name="widget_past_place">之前嘅地點</string>
+    <string name="widget_no_past">冇之前嘅地點</string>
+    <string name="widget_unnamed">未改名嘅地點</string>
+    <string name="widget_moving">移動緊</string>
+    <string name="widget_no_record">冇記錄</string>
+    <string name="widget_duration_hours">%1$d小時%2$d分鐘</string>
+    <string name="widget_duration_minutes">%1$d分鐘</string>
+    <string name="widget_lasting">已經%s</string>
+    <string name="widget_checked">截至 %s</string>
+    <string name="widget_yesterday">尋日 %s</string>
+    <!-- 오늘과 어제가 아닌 날짜의 모양(SimpleDateFormat) -->
+    <string name="widget_date">d/M</string>
+
+    <!-- 위젯 목록의 미리보기에 나오는 예시 -->
+    <string name="widget_sample_home">屋企</string>
+    <string name="widget_sample_work">公司</string>
+    <string name="widget_sample_cafe">咖啡店</string>
+    <string name="widget_sample_now_duration">已經1小時20分鐘</string>
+    <string name="widget_sample_home_duration">8小時30分鐘</string>
+    <string name="widget_sample_work_duration">4小時10分鐘</string>
+    <string name="widget_sample_checked">截至 14:50</string>
+</resources>

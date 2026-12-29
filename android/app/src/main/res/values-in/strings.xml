@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Location Tracker</string>
+    <string name="title_activity_main">Location Tracker</string>
+    <string name="error_location_permission">Izin lokasi tidak aktif.</string>
+    <string name="error_battery_settings">Setelan baterai tidak dapat dibuka.</string>
+    <string name="error_position_not_found">Lokasi Anda saat ini tidak ditemukan.</string>
+    <string name="error_position_failed">Lokasi Anda saat ini tidak dapat diambil: %s</string>
+    <string name="error_backlog_read">Lokasi yang direkam tidak dapat dibaca: %s</string>
+    <string name="error_backlog_remove">Lokasi yang direkam tidak dapat dihapus: %s</string>
+    <string name="collector_channel">Perekaman lokasi</string>
+    <string name="collector_title">Merekam lokasi Anda</string>
+    <string name="collector_text">Pergerakan Anda sedang disimpan.</string>
+
+    <!-- 위젯. 시간 표기는 앱의 date.duration과 같다 -->
+    <string name="widget_link">Tempat sebelumnya dan saat ini</string>
+    <string name="widget_mini">Tempat saat ini</string>
+    <string name="widget_list">Tiga tempat terakhir</string>
+    <string name="widget_link_description">Menampilkan tempat Anda sebelumnya dan saat ini secara terhubung. Perbesar untuk melihat tempat yang lebih awal juga</string>
+    <string name="widget_mini_description">Menampilkan di mana Anda berada dan sudah berapa lama. Perbesar untuk melihat tempat sebelumnya juga</string>
+    <string name="widget_list_description">Menampilkan tiga tempat singgah terakhir, dari yang terbaru. Perbesar untuk melihat hingga lima</string>
+    <string name="widget_loading">Memuat</string>
+    <string name="widget_now">Sekarang</string>
+    <string name="widget_now_place">Tempat saat ini</string>
+    <string name="widget_past_place">Tempat sebelumnya</string>
+    <string name="widget_no_past">Tidak ada tempat sebelumnya</string>
+    <string name="widget_unnamed">Tempat tanpa nama</string>
+    <string name="widget_moving">Bergerak</string>
+    <string name="widget_no_record">Tidak ada catatan</string>
+    <string name="widget_duration_hours">%1$d j %2$d mnt</string>
+    <string name="widget_duration_minutes">%1$d mnt</string>
+    <string name="widget_lasting">sudah %s</string>
+    <string name="widget_checked">per %s</string>
+    <string name="widget_yesterday">kemarin %s</string>
+    <!-- 오늘과 어제가 아닌 날짜의 모양(SimpleDateFormat) -->
+    <string name="widget_date">d/M</string>
+
+    <!-- 위젯 목록의 미리보기에 나오는 예시 -->
+    <string name="widget_sample_home">Rumah</string>
+    <string name="widget_sample_work">Kantor</string>
+    <string name="widget_sample_cafe">Kafe</string>
+    <string name="widget_sample_now_duration">sudah 1 j 20 mnt</string>
+    <string name="widget_sample_home_duration">8 j 30 mnt</string>
+    <string name="widget_sample_work_duration">4 j 10 mnt</string>
+    <string name="widget_sample_checked">per 14:50</string>
+</resources>

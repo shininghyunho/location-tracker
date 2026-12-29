@@ -73,7 +73,7 @@ function WeekTimeline({ days, topPlaces, colorOf, etcColor }: { days: WeekDay[] 
             onClick={() => setSelected(selected === i ? null : i)}
             className="flex items-center gap-1.5 rounded text-xs disabled:opacity-40"
           >
-            <span className="w-6 shrink-0">{fmtWeekday(d.date)}</span>
+            <span className="w-6 shrink-0 whitespace-nowrap">{fmtWeekday(d.date)}</span>
             <span className={`relative block h-5 flex-1 overflow-hidden rounded ${TRACK}`}>
               {d.spans.map((s, j) => (
                 <span
@@ -120,7 +120,7 @@ function FirstOuts({ days }: { days: WeekDay[] }) {
       <ul className="flex flex-col gap-2 text-xs">
         {days.map((d) => (
           <li key={d.date} className="flex items-center gap-1.5">
-            <span className="w-6 shrink-0">{fmtWeekday(d.date)}</span>
+            <span className="w-6 shrink-0 whitespace-nowrap">{fmtWeekday(d.date)}</span>
             <div className="relative h-0.5 flex-1 bg-slate-900/15 dark:bg-white/20">
               {d.firstOutH !== null && (
                 <div

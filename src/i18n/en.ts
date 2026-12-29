@@ -42,11 +42,12 @@ export const en: Messages = {
     yesterday: 'Yesterday',
     withWeekday: (iso, weekday, monthDay) => `${weekday}, ${monthDay}, ${iso.slice(0, 4)}`,
     periodDay: (iso, weekday, monthDay) => `${weekday}, ${monthDay}, ${iso.slice(0, 4)}`,
-    periodWeek: (fromIso, _toIso, from, to) => `${from} – ${to}, ${fromIso.slice(0, 4)}`,
+    periodWeek: (_fromIso, toIso, from, to) => `${from} – ${to}, ${toIso.slice(0, 4)}`,
     month: (iso, monthName) => `${monthName} ${iso.slice(0, 4)}`,
     year: (y) => String(y),
     onYesterday: (time) => `${time} (yesterday)`,
     onNextDay: (time) => `${time} (next day)`,
+    onDay: (time, month, day) => `${time} (${month}/${day})`,
     monthDayWeekday: (monthDay, weekday) => `${weekday}, ${monthDay}`,
   },
 

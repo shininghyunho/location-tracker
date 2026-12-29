@@ -163,6 +163,36 @@ public class PlaceWidgetTest {
     }
 
     @Test
+    public void 언어마다_문구_폴더를_찾고_날짜_순서를_맞춘다() {
+        List<Stay> stays = Collections.singletonList(stay("27T23:10", "27T23:40", 37.1, null));
+        String[][] expected = {
+                {"zh", "未命名地点", "截至 12/27 23:40"},
+                {"zh-HK", "未改名嘅地點", "截至 27/12 23:40"},
+                {"id", "Tempat tanpa nama", "per 27/12 23:40"},
+                {"de", "Unbenannter Ort", "Stand: 27.12. 23:40"},
+        };
+        for (String[] e : expected) {
+            AppLanguage.save(app, e[0]);
+            WidgetText t = text(stays, Collections.emptyList(), false, "29T09:00");
+            assertEquals(e[1], t.name);
+            assertEquals(e[2], t.checked);
+        }
+    }
+
+    // 앱(src/i18n의 pickLanguage)과 같은 언어를 골라야 한다
+    @Test
+    @Config(qualifiers = "zh-rTW")
+    public void 대만_번체_폰에서도_홍콩_문구를_쓴다() {
+        assertEquals("冇之前嘅地點", AppLanguage.localized(app).getString(R.string.widget_no_past));
+    }
+
+    @Test
+    @Config(qualifiers = "zh-rHK")
+    public void 홍콩_폰에서는_광둥어로_쓴다() {
+        assertEquals("冇之前嘅地點", AppLanguage.localized(app).getString(R.string.widget_no_past));
+    }
+
+    @Test
     @Config(qualifiers = "fi")
     public void 지원하지_않는_언어의_폰에서는_영어로_보여준다() {
         assertEquals("No record", text(Collections.emptyList(), Collections.emptyList(), true, "29T09:00").name);
