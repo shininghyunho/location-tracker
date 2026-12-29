@@ -70,10 +70,10 @@ interface YearStatsProps {
 }
 
 export function YearStats({ stays, year, today }: YearStatsProps) {
-  const { fromTs, toTs } = periodRange('year', `${year - 1}-01-01`);
+  const { fromDate, toDate } = periodRange('year', `${year - 1}-01-01`);
   const { data: prevStays } = useQuery({
-    queryKey: ['stats', fromTs, toTs],
-    queryFn: () => getStaysByRange(fromTs, toTs),
+    queryKey: ['stats', fromDate, toDate],
+    queryFn: () => getStaysByRange(fromDate, toDate),
   });
   const stats = useMemo(
     () => (stays && prevStays ? computeYearStats(stays, prevStays, year, today) : null),
@@ -81,7 +81,7 @@ export function YearStats({ stays, year, today }: YearStatsProps) {
   );
   const heatmap = useMemo(() => {
     const range = periodRange('year', `${year}-01-01`);
-    return computeStats(stays ?? [], range.fromTs, range.toTs).heatmap;
+    return computeStats(stays ?? [], range.fromDate, range.toDate).heatmap;
   }, [stays, year]);
   const summary = useMemo(() => (stats ? yearSummary(stats) : []), [stats]);
 

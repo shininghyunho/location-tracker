@@ -1,7 +1,6 @@
 import { t } from '../../i18n';
 import {
   addDaysStr,
-  dayStartTs,
   fmtMonth,
   fmtMonthDay,
   fmtWeekday,
@@ -9,7 +8,7 @@ import {
   toDateStr,
 } from '../../lib/date';
 
-// 기간 경계를 ts와 같은 +09:00 고정 포맷 문자열로 만들어 사전순 비교로 자른다 — 단일 타임존 가정(설계 §3)
+// 기간은 날짜로 나타낸다. 어느 날의 기록인지는 기록을 남긴 곳의 날짜로 정한다(ADR-027)
 export type PeriodUnit = 'day' | 'week' | 'month' | 'year';
 
 // 주는 월요일 시작(설계 §결정 표)
@@ -33,12 +32,12 @@ export function shiftPeriod(unit: PeriodUnit, anchor: string, delta: number): st
 }
 
 export interface PeriodRange {
-  fromTs: string;
-  toTs: string; // 배타 — 다음 기간 시작 자정
+  fromDate: string;
+  toDate: string; // 배타 — 다음 기간의 첫날
 }
 
 export function periodRange(unit: PeriodUnit, anchor: string): PeriodRange {
-  return { fromTs: dayStartTs(anchor), toTs: dayStartTs(shiftPeriod(unit, anchor, 1)) };
+  return { fromDate: anchor, toDate: shiftPeriod(unit, anchor, 1) };
 }
 
 export function periodLabel(unit: PeriodUnit, anchor: string): string {

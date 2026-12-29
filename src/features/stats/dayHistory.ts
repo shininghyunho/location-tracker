@@ -1,5 +1,5 @@
 import type { Stay } from '../../db/stays';
-import { addDaysStr, dayStartTs } from '../../lib/date';
+import { splitByDay } from '../../lib/localTime';
 import { haversineM } from '../../lib/geo';
 import { DEFAULT_STAY_PARAMS } from '../stays/stayParams';
 import { continuesVisit, moveSegments } from './computeStats';
@@ -62,7 +62,7 @@ export function countPlaces(stays: Stay[]): number {
 export function buildDayHistory(stays: Stay[]): DayHistory {
   const byDate = new Map<string, { facts: DayFacts; stays: Stay[] }>();
   for (const s of stays) {
-    for (let d = s.start_ts.slice(0, 10); dayStartTs(d) < s.end_ts; d = addDaysStr(d, 1)) {
+    for (const { date: d, ms } of splitByDay(s.start_ts, s.end_ts)) {
       let day = byDate.get(d);
       if (!day) {
         const facts = {
@@ -77,13 +77,11 @@ export function buildDayHistory(stays: Stay[]): DayHistory {
         day = { facts, stays: [] };
         byDate.set(d, day);
       }
-      const start = Math.max(Date.parse(s.start_ts), Date.parse(dayStartTs(d)));
-      const end = Math.min(Date.parse(s.end_ts), Date.parse(dayStartTs(addDaysStr(d, 1))));
       day.stays.push(s);
-      day.facts.recordedMs += end - start;
+      day.facts.recordedMs += ms;
       if (s.label !== null) {
         const { msByLabel } = day.facts;
-        msByLabel.set(s.label, (msByLabel.get(s.label) ?? 0) + end - start);
+        msByLabel.set(s.label, (msByLabel.get(s.label) ?? 0) + ms);
       }
     }
   }

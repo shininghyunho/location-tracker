@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { getVisitDaysByLabel } from './labels';
 import { insertStay } from './stays';
 
-const MAY = { from: '2026-05-01T00:00:00.000+09:00', to: '2026-06-01T00:00:00.000+09:00' };
+const MAY = { from: '2026-05-01', to: '2026-06-01' };
 
 describe('getVisitDaysByLabel — 라벨별 방문일', () => {
   it('해당 라벨만, 그 달 안의 방문일만 중복 없이 돌려준다', async () => {

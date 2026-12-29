@@ -1,4 +1,5 @@
 import type { Point } from '../../db/points';
+import { matchOffset } from '../../lib/localTime';
 import { haversineM } from '../../lib/geo';
 import { DEFAULT_STAY_PARAMS } from './stayParams';
 import type { StayParams } from './stayParams';
@@ -32,9 +33,11 @@ function durationMs(c: Cluster): number {
 
 function toDraft(c: Cluster): StayDraft {
   const { lat, lng } = centroid(c);
+  const endTs = c.points.at(-1)!.ts;
   return {
-    startTs: c.points[0].ts,
-    endTs: c.points.at(-1)!.ts,
+    // 여행지에 막 도착한 좌표에는 떠나온 곳의 시간대가 붙을 수 있어 마지막 좌표의 시간대로 맞춘다
+    startTs: matchOffset(c.points[0].ts, endTs),
+    endTs,
     lat,
     lng,
     pointCount: c.points.length,

@@ -1,4 +1,4 @@
-// 날짜 문자열(YYYY-MM-DD)·시간 표기 공용 유틸 — 단일 타임존 가정(설계 §3)
+// 날짜 문자열(YYYY-MM-DD)·시간 표기 공용 유틸 — 시각(ts)을 날짜로 나누는 계산은 localTime.ts에 있다
 
 import { fmt, t } from '../i18n';
 
@@ -44,10 +44,6 @@ export const fmtDateWithDay = (dateStr: string) =>
 
 // '2026-07-05' → 5
 export const dayNo = (dateStr: string) => Number(dateStr.slice(8, 10));
-
-export function dayStartTs(dateStr: string): string {
-  return `${dateStr}T00:00:00.000+09:00`;
-}
 
 export function fmtDuration(ms: number): string {
   const min = Math.round(ms / 60_000);

@@ -1,16 +1,16 @@
 import type { Stay } from '../../db/stays';
 import {
   addDaysStr,
-  dayStartTs,
   fmtDuration,
   fmtWeekday,
   fmtWeekdayLong,
   HOUR_MS,
 } from '../../lib/date';
 import { haversineM } from '../../lib/geo';
+import { compareTs, dayMs, wallMs } from '../../lib/localTime';
 import { median } from '../../lib/median';
 import { DEFAULT_STAY_PARAMS } from '../stays/stayParams';
-import { countSleeps, HOME_MIN_TOTAL_NIGHTS, SLEEP_TIME, sleepStayByDate } from './computeMonthStats';
+import { countSleeps, HOME_MIN_TOTAL_NIGHTS, SLEEP_MS, sleepStayByDate } from './computeMonthStats';
 import { MOVE_MAX_GAP_MS, UNLABELED } from './computeStats';
 import type { MoveSegment } from './computeStats';
 import type { DayFacts, DayHistory, TimeSpan } from './dayHistory';
@@ -88,7 +88,7 @@ const weekDates = (week: string) => Array.from({ length: 7 }, (_, i) => addDaysS
 const sum = <T>(items: T[], value: (item: T) => number) =>
   items.reduce((total, item) => total + value(item), 0);
 
-/** 날짜 하나를 untilMs까지만 본다. 진행 중인 주를 지난 주들과 같은 시점까지 비교하기 위함이다 */
+/** 날짜 하나를 untilMs(현지 시각)까지만 본다. 진행 중인 주를 지난 주들과 같은 시점까지 비교하기 위함이다 */
 function readDay(
   date: string,
   stays: Stay[],
@@ -97,8 +97,8 @@ function readDay(
   homes: Set<string>,
   untilMs: number,
 ) {
-  const fromMs = Date.parse(dayStartTs(date));
-  const toMs = Math.min(Date.parse(dayStartTs(addDaysStr(date, 1))), untilMs);
+  const fromMs = dayMs(date);
+  const toMs = Math.min(dayMs(addDaysStr(date, 1)), untilMs);
   // 여행 중 숙소에 있던 시간을 외출로 세지 않게, 그날과 다음 날 새벽에 머문 곳도 집처럼 본다
   const beds = [sleeps.get(date), sleeps.get(addDaysStr(date, 1))].filter((s) => s !== undefined);
   const isInside = (s: Stay) =>
@@ -119,12 +119,12 @@ function readDay(
     if (isOut) outMs += to - from;
   };
   for (const s of stays) {
-    add(s.label ?? UNLABELED, Date.parse(s.start_ts), Date.parse(s.end_ts), !isInside(s));
+    add(s.label ?? UNLABELED, wallMs(s.start_ts), wallMs(s.end_ts), !isInside(s));
   }
   let distanceM = 0;
   let moves = 0;
   for (const m of segments) {
-    const start = Date.parse(m.startTs);
+    const start = wallMs(m.startTs);
     add(null, start, start + m.ms, true);
     // untilMs를 걸친 이동은 끝나지 않은 것이라 뺀다
     if (start < fromMs || start >= toMs || start + m.ms > untilMs) continue;
@@ -135,19 +135,24 @@ function readDay(
 }
 
 function firstOutHour(date: string, stays: Stay[], segments: MoveSegment[]): number | null {
-  const wakeMs = Date.parse(date + SLEEP_TIME);
-  const endMs = Date.parse(dayStartTs(addDaysStr(date, 1)));
+  const wakeMs = dayMs(date) + SLEEP_MS;
+  const endMs = dayMs(addDaysStr(date, 1));
   const first = segments
-    .map((m) => Date.parse(m.startTs))
+    .map((m) => wallMs(m.startTs))
     .find((start) => start >= wakeMs && start < endMs);
   if (first === undefined) return null;
   // 첫 이동 전에 기록이 오래 비면 그 사이에 외출했을 수 있다
   const hasHole = stays.some((s, i) => {
     const next = stays[i + 1];
-    const end = Date.parse(s.end_ts);
-    return next && end >= wakeMs && end < first && Date.parse(next.start_ts) - end > MOVE_MAX_GAP_MS;
+    const end = wallMs(s.end_ts);
+    return (
+      next &&
+      end >= wakeMs &&
+      end < first &&
+      Date.parse(next.start_ts) - Date.parse(s.end_ts) > MOVE_MAX_GAP_MS
+    );
   });
-  return hasHole ? null : (first - Date.parse(dayStartTs(date))) / HOUR_MS;
+  return hasHole ? null : (first - dayMs(date)) / HOUR_MS;
 }
 
 function averages(days: WeekDay[]): DayAverages {
@@ -256,7 +261,7 @@ function findHabits(
       byLabel.set(v.label, entry);
     }
     entry.all[i].add(v.startDate);
-    if (Date.parse(v.startTs) - Date.parse(dayStartTs(starts[i])) < elapsedMs) {
+    if (wallMs(v.startTs) - dayMs(starts[i]) < elapsedMs) {
       entry.cut[i].add(v.startDate);
     }
   }
@@ -301,11 +306,11 @@ export function computeWeekStats(
   const prevWeeks = Array.from({ length: PREV_WEEKS }, (_, i) =>
     addDaysStr(week, -7 * (PREV_WEEKS - i)),
   );
-  const windowFrom = dayStartTs(addDaysStr(prevWeeks[0], -1));
-  const windowTo = dayStartTs(addDaysStr(week, 8));
-  const stays = history.stays.filter((s) => s.end_ts > windowFrom && s.start_ts < windowTo);
+  const windowFrom = dayMs(addDaysStr(prevWeeks[0], -1));
+  const windowTo = dayMs(addDaysStr(week, 8));
+  const stays = history.stays.filter((s) => wallMs(s.end_ts) > windowFrom && wallMs(s.start_ts) < windowTo);
   const segments = history.segments.filter(
-    (m) => m.startTs >= windowFrom && m.startTs < windowTo,
+    (m) => wallMs(m.startTs) >= windowFrom && wallMs(m.startTs) < windowTo,
   );
   const read = (date: string, untilMs = Infinity) =>
     readDay(date, stays, segments, sleeps, homes, untilMs);
@@ -322,15 +327,18 @@ export function computeWeekStats(
     };
   });
 
-  const weekStartMs = Date.parse(dayStartTs(week));
+  const weekStartMs = dayMs(week);
   const lastDate = elapsed[elapsed.length - 1];
   let cutoff: WeekStatsResult['cutoff'] = null;
   let elapsedMs = Infinity;
   if (isCurrent) {
-    const nextDay = dayStartTs(addDaysStr(lastDate, 1));
-    const lastTs = stays.reduce((max, s) => (s.end_ts > max ? s.end_ts : max), dayStartTs(week));
-    const isDayOver = lastTs >= nextDay;
-    elapsedMs = Date.parse(isDayOver ? nextDay : lastTs) - weekStartMs;
+    const nextDay = dayMs(addDaysStr(lastDate, 1));
+    const lastTs = stays
+      .map((s) => s.end_ts)
+      .sort(compareTs)
+      .at(-1)!; // 이 주의 기록이 있으므로 비지 않는다;
+    const isDayOver = wallMs(lastTs) >= nextDay;
+    elapsedMs = (isDayOver ? nextDay : wallMs(lastTs)) - weekStartMs;
     cutoff = {
       weekday: fmtWeekday(lastDate),
       time: isDayOver ? '24:00' : lastTs.slice(11, 16),
@@ -354,7 +362,7 @@ export function computeWeekStats(
       totals(
         weekDates(w)
           .slice(0, elapsed.length)
-          .map((d) => read(d, Date.parse(dayStartTs(w)) + elapsedMs)),
+          .map((d) => read(d, dayMs(w) + elapsedMs)),
       ),
     );
     compare = {

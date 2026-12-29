@@ -1,5 +1,6 @@
 import type { Stay } from '../../db/stays';
-import { addDaysStr, DAY_MS, dayStartTs, toDate } from '../../lib/date';
+import { addDaysStr, DAY_MS, toDate } from '../../lib/date';
+import { dayMs, splitByDay, wallMs } from '../../lib/localTime';
 import { computeStats, moveSegments, UNLABELED } from './computeStats';
 import type { PlaceStat } from './computeStats';
 
@@ -55,17 +56,18 @@ export interface YearStatsResult {
   compare: YearCompare | null;
 }
 
-function overlapping(stays: Stay[], fromTs: string, toTs: string): Stay[] {
-  return stays.filter((s) => s.end_ts > fromTs && s.start_ts < toTs);
+function overlapping(stays: Stay[], fromDate: string, toDate: string): Stay[] {
+  return stays.filter(
+    (s) => wallMs(s.end_ts) > dayMs(fromDate) && wallMs(s.start_ts) < dayMs(toDate),
+  );
 }
 
-function recordedDays(stays: Stay[], fromTs: string, toTs: string): Set<string> {
+function recordedDays(stays: Stay[], fromDate: string, toDate: string): Set<string> {
   const days = new Set<string>();
   for (const s of stays) {
-    const start = s.start_ts > fromTs ? s.start_ts : fromTs;
-    const end = s.end_ts < toTs ? s.end_ts : toTs;
-    // 자정에 끝난 체류는 다음 날을 기록한 날로 세지 않는다
-    for (let d = start.slice(0, 10); dayStartTs(d) < end; d = addDaysStr(d, 1)) days.add(d);
+    for (const { date } of splitByDay(s.start_ts, s.end_ts)) {
+      if (date >= fromDate && date < toDate) days.add(date);
+    }
   }
   return days;
 }
@@ -126,23 +128,23 @@ export function computeYearStats(
   year: number,
   today: string,
 ): YearStatsResult {
-  const fromTs = dayStartTs(`${year}-01-01`);
-  const midTs = dayStartTs(`${year}-07-01`);
-  const toTs = dayStartTs(`${year + 1}-01-01`);
+  const fromDay = `${year}-01-01`;
+  const midDay = `${year}-07-01`;
+  const toDay = `${year + 1}-01-01`;
   const isCurrent = today.slice(0, 4) === String(year);
   const refDate = isCurrent ? today : `${year}-12-31`;
 
-  const total = computeStats(stays, fromTs, toTs);
+  const total = computeStats(stays, fromDay, toDay);
   const labeled = total.places.filter((p) => p.key !== UNLABELED);
-  const days = recordedDays(stays, fromTs, toTs);
+  const days = recordedDays(stays, fromDay, toDay);
 
-  const firstStays = overlapping(stays, fromTs, midTs);
-  const secondStays = overlapping(stays, midTs, toTs);
-  const first = computeStats(firstStays, fromTs, midTs).places;
-  const second = computeStats(secondStays, midTs, toTs).places;
+  const firstStays = overlapping(stays, fromDay, midDay);
+  const secondStays = overlapping(stays, midDay, toDay);
+  const first = computeStats(firstStays, fromDay, midDay).places;
+  const second = computeStats(secondStays, midDay, toDay).places;
   const halvesReady =
-    recordedDays(firstStays, fromTs, midTs).size >= MIN_COMPARE_DAYS &&
-    recordedDays(secondStays, midTs, toTs).size >= MIN_COMPARE_DAYS;
+    recordedDays(firstStays, fromDay, midDay).size >= MIN_COMPARE_DAYS &&
+    recordedDays(secondStays, midDay, toDay).size >= MIN_COMPARE_DAYS;
   const firstTop = longestLabeled(first);
   const secondTop = longestLabeled(second);
 
@@ -190,13 +192,13 @@ export function computeYearStats(
     if (count > 0 && lastDay - count >= SPARSE_MISSING_DAYS) sparseMonths.push({ month, days: count });
   }
 
-  const prevFromTs = dayStartTs(`${year - 1}-01-01`);
-  const prevToTs = isCurrent ? dayStartTs(sameDayPrevYear(addDaysStr(today, 1))) : fromTs;
-  const prevSame = overlapping(prevStays, prevFromTs, prevToTs);
-  const prevDays = recordedDays(prevSame, prevFromTs, prevToTs).size;
+  const prevFromDay = `${year - 1}-01-01`;
+  const prevToDay = isCurrent ? sameDayPrevYear(addDaysStr(today, 1)) : fromDay;
+  const prevSame = overlapping(prevStays, prevFromDay, prevToDay);
+  const prevDays = recordedDays(prevSame, prevFromDay, prevToDay).size;
   let compare: YearCompare | null = null;
   if (prevDays >= MIN_COMPARE_DAYS && days.size >= MIN_COMPARE_DAYS) {
-    const prevTotal = computeStats(prevSame, prevFromTs, prevToTs);
+    const prevTotal = computeStats(prevSame, prevFromDay, prevToDay);
     // 기록한 날 수가 해마다 달라 합계 대신 하루 평균으로 비교한다
     compare = {
       prevDays,

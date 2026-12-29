@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { detectStays } from './detectStays';
 import { DEFAULT_STAY_PARAMS } from './stayParams';
+import { toLocalIso } from '../../lib/localIso';
 import type { Point } from '../../db/points';
 
 // 본가 좌표, 그리고 반경 밖으로 확실히 벗어난 좌표(약 15km)
@@ -21,9 +22,9 @@ function homeWithBlackout(gapH: number): Point[] {
     pt('2026-07-19T00:00:00+09:00', HOME),
     pt('2026-07-19T00:10:00+09:00', HOME),
     // 여기서 gapH 시간 블랙아웃 후 같은 장소에서 재수집
-    pt(new Date(Date.parse('2026-07-19T00:10:00+09:00') + gapH * 3_600_000).toISOString(), HOME),
-    pt(new Date(Date.parse('2026-07-19T00:20:00+09:00') + gapH * 3_600_000).toISOString(), HOME),
-    pt(new Date(Date.parse('2026-07-19T00:30:00+09:00') + gapH * 3_600_000).toISOString(), HOME),
+    pt(toLocalIso(Date.parse('2026-07-19T00:10:00+09:00') + gapH * 3_600_000, 540), HOME),
+    pt(toLocalIso(Date.parse('2026-07-19T00:20:00+09:00') + gapH * 3_600_000, 540), HOME),
+    pt(toLocalIso(Date.parse('2026-07-19T00:30:00+09:00') + gapH * 3_600_000, 540), HOME),
   ];
 }
 

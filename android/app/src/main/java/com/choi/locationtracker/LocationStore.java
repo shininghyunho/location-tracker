@@ -26,18 +26,23 @@ class LocationStore extends SQLiteOpenHelper {
     }
 
     LocationStore(Context context) {
-        super(context, DB_NAME, null, 1);
+        super(context, DB_NAME, null, 2);
     }
 
     @Override
     public void onCreate(SQLiteDatabase db) {
         // AUTOINCREMENT: 지운 id를 다시 쓰지 않아야 "읽은 id만 삭제"가 새 기록을 지우지 않는다
         db.execSQL("CREATE TABLE locations (id INTEGER PRIMARY KEY AUTOINCREMENT, "
-                + "time_ms INTEGER NOT NULL UNIQUE, lat REAL NOT NULL, lng REAL NOT NULL, accuracy REAL)");
+                + "time_ms INTEGER NOT NULL UNIQUE, lat REAL NOT NULL, lng REAL NOT NULL, accuracy REAL, "
+                + "offset_min INTEGER)");
     }
 
     @Override
-    public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {}
+    public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+        // 2: 기록할 때 폰의 시간대(UTC와의 차이, 분). 앱을 여행이 끝난 뒤에 열어도 그곳의 날짜로 나누려고 함께 적는다.
+        // 이미 쌓인 기록은 비워 두고, 읽을 때 폰의 시간대로 본다
+        db.execSQL("ALTER TABLE locations ADD COLUMN offset_min INTEGER");
+    }
 
     // 같은 위치가 다시 전달되면 저장하지 않고 false를 돌려준다
     boolean insert(Location location) {
@@ -46,6 +51,7 @@ class LocationStore extends SQLiteOpenHelper {
         row.put("lat", location.getLatitude());
         row.put("lng", location.getLongitude());
         if (location.hasAccuracy()) row.put("accuracy", location.getAccuracy());
+        row.put("offset_min", LocalTime.phoneOffset(location.getTime()) / 60_000);
         return getWritableDatabase()
                 .insertWithOnConflict("locations", null, row, SQLiteDatabase.CONFLICT_IGNORE) != -1;
     }
@@ -54,7 +60,8 @@ class LocationStore extends SQLiteOpenHelper {
     List<JSObject> read(long afterId, int limit) {
         List<JSObject> records = new ArrayList<>();
         try (Cursor c = getReadableDatabase().rawQuery(
-                "SELECT id, time_ms, lat, lng, accuracy FROM locations WHERE id > ? ORDER BY id LIMIT " + limit,
+                "SELECT id, time_ms, lat, lng, accuracy, offset_min FROM locations "
+                        + "WHERE id > ? ORDER BY id LIMIT " + limit,
                 new String[]{String.valueOf(afterId)})) {
             while (c.moveToNext()) {
                 JSObject record = new JSObject();
@@ -63,6 +70,7 @@ class LocationStore extends SQLiteOpenHelper {
                 record.put("lat", c.getDouble(2));
                 record.put("lng", c.getDouble(3));
                 if (!c.isNull(4)) record.put("accuracy", c.getDouble(4));
+                if (!c.isNull(5)) record.put("offsetMin", c.getInt(5));
                 records.add(record);
             }
         }
@@ -73,10 +81,11 @@ class LocationStore extends SQLiteOpenHelper {
     List<StayDetector.Point> points() {
         List<StayDetector.Point> points = new ArrayList<>();
         try (Cursor c = getReadableDatabase().rawQuery(
-                "SELECT time_ms, lat, lng, accuracy FROM locations ORDER BY time_ms", null)) {
+                "SELECT time_ms, lat, lng, accuracy, offset_min FROM locations ORDER BY time_ms", null)) {
             while (c.moveToNext()) {
                 points.add(new StayDetector.Point(c.getLong(0), c.getDouble(1), c.getDouble(2),
-                        c.isNull(3) ? null : c.getDouble(3)));
+                        c.isNull(3) ? null : c.getDouble(3),
+                        c.isNull(4) ? LocalTime.phoneOffset(c.getLong(0)) : c.getInt(4) * 60_000));
             }
         }
         return points;

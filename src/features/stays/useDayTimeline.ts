@@ -9,6 +9,7 @@ import { detectStays } from './detectStays';
 import type { StayDraft } from './detectStays';
 import { DEFAULT_STAY_PARAMS } from './stayParams';
 import { haversineM } from '../../lib/geo';
+import { matchOffset } from '../../lib/localTime';
 import { addDaysStr, todayStr } from '../../lib/date';
 import { TIMELINE } from '../../lib/queryKeys';
 
@@ -66,7 +67,7 @@ async function saveFinalized(
 ): Promise<boolean> {
   const first = finalized[0] ?? ongoing;
   const bridged = lastStay != null && !lastStay.deleted && first != null && continuesStay(lastStay, first);
-  if (bridged) await updateStayEnd(lastStay!.id, first!.endTs);
+  if (bridged) await updateStayEnd(lastStay!.id, matchOffset(first!.endTs, lastStay!.end_ts));
 
   // 이어붙인 클러스터가 확정분이었다면 그 하나만 건너뛰고 나머지를 저장한다
   const toInsert = bridged && finalized.length > 0 ? finalized.slice(1) : finalized;
@@ -106,7 +107,7 @@ async function settlePage(lastStay: Stay | null, points: Point[]): Promise<Recom
     if (bridged || latest == null || latestIsHere) {
       liveStayId = lastStay.id;
       if (latestIsHere && Date.parse(latest.ts) > Date.parse(endTs)) {
-        await updateStayEnd(lastStay.id, latest.ts);
+        await updateStayEnd(lastStay.id, matchOffset(latest.ts, lastStay.end_ts));
       }
     }
   }

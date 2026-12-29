@@ -20,12 +20,14 @@ final class StayDetector {
         final double lat;
         final double lng;
         final Double accuracy; // null = 정보 없음
+        final int offset; // 기록한 곳의 시간대
 
-        Point(long time, double lat, double lng, Double accuracy) {
+        Point(long time, double lat, double lng, Double accuracy, int offset) {
             this.time = time;
             this.lat = lat;
             this.lng = lng;
             this.accuracy = accuracy;
+            this.offset = offset;
         }
     }
 
@@ -33,20 +35,28 @@ final class StayDetector {
     static final class Cluster {
         final long start;
         long end;
+        private final int firstOffset;
+        int endOffset;
         private double latSum;
         private double lngSum;
         private int count;
 
         private Cluster(Point first) {
             start = first.time;
+            firstOffset = first.offset;
             add(first);
         }
 
         private void add(Point p) {
             end = p.time;
+            endOffset = p.offset;
             latSum += p.lat;
             lngSum += p.lng;
             count++;
+        }
+
+        int startOffset() {
+            return LocalTime.matchOffset(start, firstOffset, end, endOffset);
         }
 
         double lat() {

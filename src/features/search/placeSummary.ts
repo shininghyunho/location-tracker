@@ -1,5 +1,6 @@
 import type { Stay } from '../../db/stays';
 import { DAY_MS, toDate } from '../../lib/date';
+import { compareTs } from '../../lib/localTime';
 
 export interface PlaceSummary {
   visitCount: number;
@@ -14,7 +15,7 @@ export function computePlaceSummary(stays: Stay[], today: string): PlaceSummary 
     0,
   );
   const lastEnd = stays.reduce<string | null>(
-    (max, s) => (max === null || s.end_ts > max ? s.end_ts : max),
+    (max, s) => (max === null || compareTs(s.end_ts, max) > 0 ? s.end_ts : max),
     null,
   );
   return {

@@ -14,13 +14,16 @@ export function collapseStayWindows(
   points: Point[],
   windows: StayWindow[],
 ): { lat: number; lng: number }[] {
-  const moving = points.filter(
-    (p) => !windows.some((w) => w.startTs <= p.ts && p.ts <= w.endTs),
-  );
-  return [
-    ...moving.map((p) => ({ ts: p.ts, lat: p.lat, lng: p.lng })),
-    ...windows.map((w) => ({ ts: w.startTs, lat: w.lat, lng: w.lng })),
-  ]
-    .sort((a, b) => (a.ts < b.ts ? -1 : 1))
+  const spans = windows.map((w) => ({
+    at: Date.parse(w.startTs),
+    end: Date.parse(w.endTs),
+    lat: w.lat,
+    lng: w.lng,
+  }));
+  const moving = points
+    .map((p) => ({ at: Date.parse(p.ts), lat: p.lat, lng: p.lng }))
+    .filter((p) => !spans.some((w) => w.at <= p.at && p.at <= w.end));
+  return [...moving, ...spans]
+    .sort((a, b) => a.at - b.at)
     .map(({ lat, lng }) => ({ lat, lng }));
 }

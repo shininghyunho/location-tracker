@@ -1,5 +1,6 @@
 import { Capacitor } from '@capacitor/core';
 import { getDb } from './client';
+import { compareTs } from '../lib/localTime';
 
 export interface Point {
   id: number;
@@ -20,7 +21,7 @@ let webLastId = 0;
 
 export async function insertPoint(p: NewPoint): Promise<void> {
   if (!isNative) {
-    if (webPoints.some((w) => w.ts === p.ts && w.source === p.source)) return;
+    if (webPoints.some((w) => w.source === p.source && compareTs(w.ts, p.ts) === 0)) return;
     webPoints.push({ ...p, id: ++webLastId });
     return;
   }
@@ -42,14 +43,14 @@ export async function getRecentPoints(limit = 50): Promise<Point[]> {
 export async function getCollectorPointsAfter(ts: string | null, limit: number): Promise<Point[]> {
   if (!isNative) {
     return webPoints
-      .filter((p) => p.source === 'collector' && (ts === null || p.ts > ts))
-      .sort((a, b) => (a.ts < b.ts ? -1 : 1))
+      .filter((p) => p.source === 'collector' && (ts === null || compareTs(p.ts, ts) > 0))
+      .sort((a, b) => compareTs(a.ts, b.ts))
       .slice(0, limit);
   }
   const db = await getDb();
   const res = ts === null
-    ? await db.query("SELECT * FROM points WHERE source = 'collector' ORDER BY ts LIMIT ?", [limit])
-    : await db.query("SELECT * FROM points WHERE source = 'collector' AND ts > ? ORDER BY ts LIMIT ?", [ts, limit]);
+    ? await db.query("SELECT * FROM points WHERE source = 'collector' ORDER BY julianday(ts) LIMIT ?", [limit])
+    : await db.query("SELECT * FROM points WHERE source = 'collector' AND julianday(ts) > julianday(?) ORDER BY julianday(ts) LIMIT ?", [ts, limit]);
   return (res.values ?? []) as Point[];
 }
 
@@ -57,12 +58,12 @@ export async function getCollectorPointsAfter(ts: string | null, limit: number):
 export async function getCollectorPointsBetween(fromTs: string, toTs: string): Promise<Point[]> {
   if (!isNative) {
     return webPoints
-      .filter((p) => p.source === 'collector' && p.ts >= fromTs && p.ts <= toTs)
-      .sort((a, b) => (a.ts < b.ts ? -1 : 1));
+      .filter((p) => p.source === 'collector' && compareTs(p.ts, fromTs) >= 0 && compareTs(p.ts, toTs) <= 0)
+      .sort((a, b) => compareTs(a.ts, b.ts));
   }
   const db = await getDb();
   const res = await db.query(
-    "SELECT * FROM points WHERE source = 'collector' AND ts >= ? AND ts <= ? ORDER BY ts",
+    "SELECT * FROM points WHERE source = 'collector' AND julianday(ts) >= julianday(?) AND julianday(ts) <= julianday(?) ORDER BY julianday(ts)",
     [fromTs, toTs],
   );
   return (res.values ?? []) as Point[];
@@ -96,31 +97,31 @@ export async function deletePoints(ids: number[]): Promise<number> {
 // 저장 용량 제한용 — beforeTs 이전 좌표를 오래된 것부터 최대 limit개 지운다. 반환값은 지운 행 수
 export async function deleteOldestPoints(beforeTs: string, limit: number): Promise<number> {
   if (!isNative) {
-    const oldest = (await getAllPoints()).filter((p) => p.ts < beforeTs).slice(0, limit);
+    const oldest = (await getAllPoints()).filter((p) => compareTs(p.ts, beforeTs) < 0).slice(0, limit);
     return deletePoints(oldest.map((p) => p.id));
   }
   const db = await getDb();
   const res = await db.run(
-    'DELETE FROM points WHERE id IN (SELECT id FROM points WHERE ts < ? ORDER BY ts LIMIT ?)',
+    'DELETE FROM points WHERE id IN (SELECT id FROM points WHERE julianday(ts) < julianday(?) ORDER BY julianday(ts) LIMIT ?)',
     [beforeTs, limit],
   );
   return res.changes?.changes ?? 0;
 }
 
-// ts가 로컬 오프셋 ISO 문자열이라 날짜는 앞 10자리 비교로 충분하다 (SQLite date()는 UTC 변환이라 부적합)
+// ts의 앞 10자리가 기록을 남긴 곳의 날짜다 (SQLite date()는 UTC로 바꾸므로 쓰지 않는다)
 export async function getPointsByDate(date: string): Promise<Point[]> {
   if (!isNative) {
-    return webPoints.filter((p) => p.ts.startsWith(date)).sort((a, b) => (a.ts < b.ts ? -1 : 1));
+    return webPoints.filter((p) => p.ts.startsWith(date)).sort((a, b) => compareTs(a.ts, b.ts));
   }
   const db = await getDb();
-  const res = await db.query('SELECT * FROM points WHERE substr(ts, 1, 10) = ? ORDER BY ts', [date]);
+  const res = await db.query('SELECT * FROM points WHERE substr(ts, 1, 10) = ? ORDER BY julianday(ts)', [date]);
   return (res.values ?? []) as Point[];
 }
 
 export async function getAllPoints(): Promise<Point[]> {
-  if (!isNative) return [...webPoints].sort((a, b) => (a.ts < b.ts ? -1 : 1));
+  if (!isNative) return [...webPoints].sort((a, b) => compareTs(a.ts, b.ts));
   const db = await getDb();
-  const res = await db.query('SELECT * FROM points ORDER BY ts');
+  const res = await db.query('SELECT * FROM points ORDER BY julianday(ts)');
   return (res.values ?? []) as Point[];
 }
 
@@ -136,7 +137,7 @@ export async function batchInsertPoints(
   let inserted = 0;
   if (!isNative) {
     for (const p of points) {
-      if (!webPoints.some((w) => w.ts === p.ts && w.source === p.source)) {
+      if (!webPoints.some((w) => w.source === p.source && compareTs(w.ts, p.ts) === 0)) {
         webPoints.push({ ...p, id: ++webLastId });
         inserted++;
       }
@@ -163,10 +164,10 @@ export async function batchInsertPoints(
 export async function getFirstCollectorPointTs(): Promise<string | null> {
   if (!isNative) {
     const ts = webPoints.filter((p) => p.source === 'collector').map((p) => p.ts);
-    return ts.length ? ts.sort()[0] : null;
+    return ts.sort(compareTs)[0] ?? null;
   }
   const db = await getDb();
-  const res = await db.query("SELECT MIN(ts) AS first FROM points WHERE source = 'collector'");
+  const res = await db.query("SELECT ts AS first FROM points WHERE source = 'collector' ORDER BY julianday(ts) LIMIT 1");
   return (res.values?.[0]?.first ?? null) as string | null;
 }
 

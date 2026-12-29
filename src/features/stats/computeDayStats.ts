@@ -1,4 +1,5 @@
-import { addDaysStr, DAY_MS, dayStartTs, fmtDuration, fmtMonthDay, HOUR_MS, toDate } from '../../lib/date';
+import { addDaysStr, DAY_MS, fmtDuration, fmtMonthDay, HOUR_MS, toDate } from '../../lib/date';
+import { compareTs, dayMs, wallMs } from '../../lib/localTime';
 import { median } from '../../lib/median';
 import { computeStats, UNLABELED } from './computeStats';
 import type { PlaceStat } from './computeStats';
@@ -147,13 +148,15 @@ function findUsualDiffs(day: DayFacts, past: DayFacts[]): UsualDiff[] {
     .slice(0, USUAL_LIMIT);
 }
 
-// 전날을 오늘과 같은 시각까지만 센다. untilTs를 걸친 이동은 끝나지 않은 것이라 뺀다
-function totalsUntil(history: DayHistory, date: string, untilTs: string): DayTotals | null {
-  const fromTs = dayStartTs(date);
-  const stays = history.stays.filter((s) => s.end_ts > fromTs && s.start_ts < untilTs);
+// 전날을 오늘과 같은 시각까지만 센다. untilMs(현지 시각)를 걸친 이동은 끝나지 않은 것이라 뺀다
+function totalsUntil(history: DayHistory, date: string, untilMs: number): DayTotals | null {
+  const fromMs = dayMs(date);
+  const stays = history.stays.filter(
+    (s) => wallMs(s.end_ts) > fromMs && wallMs(s.start_ts) < untilMs,
+  );
   if (stays.length === 0) return null;
   const segs = history.segments.filter(
-    (m) => m.startTs.slice(0, 10) === date && Date.parse(m.startTs) + m.ms <= Date.parse(untilTs),
+    (m) => m.startTs.slice(0, 10) === date && wallMs(m.startTs) + m.ms <= untilMs,
   );
   return {
     distanceM: segs.reduce((sum, m) => sum + m.distanceM, 0),
@@ -200,13 +203,12 @@ export function computeDayStats(
   const past = history.days.slice(0, idx);
   const isToday = date === today;
 
-  const fromTs = dayStartTs(date);
-  const toTs = dayStartTs(addDaysStr(date, 1));
-  const fromMs = Date.parse(fromTs);
-  const toMs = Date.parse(toTs);
-  const stays = history.stays.filter((s) => s.end_ts > fromTs && s.start_ts < toTs);
+  const nextDate = addDaysStr(date, 1);
+  const fromMs = dayMs(date);
+  const toMs = dayMs(nextDate);
+  const stays = history.stays.filter((s) => wallMs(s.end_ts) > fromMs && wallMs(s.start_ts) < toMs);
 
-  const { places: ranked, heatmap } = computeStats(stays, fromTs, toTs);
+  const { places: ranked, heatmap } = computeStats(stays, date, nextDate);
   const places = ranked
     .map((p) => ({
       ...p,
@@ -224,14 +226,14 @@ export function computeDayStats(
   const spans: TimeSpan[] = [
     ...stays.map((s) => ({
       key: s.label ?? UNLABELED,
-      fromH: toHour(Date.parse(s.start_ts)),
-      toH: toHour(Date.parse(s.end_ts)),
+      fromH: toHour(wallMs(s.start_ts)),
+      toH: toHour(wallMs(s.end_ts)),
     })),
     ...history.segments
       .map((m) => ({
         key: null,
-        fromH: toHour(Date.parse(m.startTs)),
-        toH: toHour(Date.parse(m.startTs) + m.ms),
+        fromH: toHour(wallMs(m.startTs)),
+        toH: toHour(wallMs(m.startTs) + m.ms),
       }))
       .filter((m) => m.toH > m.fromH),
   ].sort((a, b) => a.fromH - b.fromH);
@@ -256,12 +258,15 @@ export function computeDayStats(
   const usual = isToday ? [] : findUsualDiffs(day, past);
 
   const prevDate = addDaysStr(date, -1);
-  const lastTs = stays.reduce((max, s) => (s.end_ts > max ? s.end_ts : max), fromTs);
-  const cutoff = isToday && lastTs < toTs ? lastTs.slice(11, 16) : null;
+  const lastTs = stays
+    .map((s) => s.end_ts)
+    .sort(compareTs)
+    .at(-1)!; // 이 날의 기록이 있으므로 비지 않는다
+  const cutoff = isToday && wallMs(lastTs) < toMs ? lastTs.slice(11, 16) : null;
   const prevDay = history.days[idx - 1];
   let prevTotals: DayTotals | null = null;
   if (cutoff !== null) {
-    prevTotals = totalsUntil(history, prevDate, `${prevDate}${lastTs.slice(10)}`);
+    prevTotals = totalsUntil(history, prevDate, wallMs(lastTs) - DAY_MS);
   } else if (prevDay?.date === prevDate) {
     prevTotals = prevDay;
   }

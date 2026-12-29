@@ -1,7 +1,8 @@
 import type { Stay } from '../../db/stays';
 import { DEFAULT_STAY_PARAMS } from '../stays/stayParams';
 import { haversineM } from '../../lib/geo';
-import { addDaysStr, dayStartTs, HOUR_MS } from '../../lib/date';
+import { HOUR_MS } from '../../lib/date';
+import { dayMs, splitByDay } from '../../lib/localTime';
 import { t } from '../../i18n';
 
 // 이름 없는 장소를 묶는 키. 화면에는 언어에 맞춰 placeName으로 바꿔 보여준다.
@@ -73,42 +74,34 @@ export function moveSegments(stays: Stay[]): MoveSegment[] {
   return segs;
 }
 
-export function computeStats(stays: Stay[], fromTs: string, toTs: string): StatsResult {
+/** fromDate부터 toDate 전날까지. 날짜는 기록을 남긴 곳의 날짜다 */
+export function computeStats(stays: Stay[], fromDate: string, toDate: string): StatsResult {
   const acc = new Map<string, PlaceStat>();
   const weekdayByPlace: Record<string, number[]> = {};
   const heatmap: Record<string, number[][]> = {};
 
   for (const [i, s] of stays.entries()) {
     const key = s.label ?? UNLABELED;
-    // 경계에 걸친 stay는 기간 안쪽만 합산 — 밤샘 체류 이중 집계 방지(설계 §3 클리핑)
-    const start = s.start_ts > fromTs ? s.start_ts : fromTs;
-    const end = s.end_ts < toTs ? s.end_ts : toTs;
-
     const stat = acc.get(key) ?? { key, durationMs: 0, visitCount: 0 };
     if (!continuesVisit(stays[i - 1], s)) stat.visitCount++;
-    stat.durationMs += Date.parse(end) - Date.parse(start);
     acc.set(key, stat);
 
     const wd = (weekdayByPlace[key] ??= Array(7).fill(0));
     const hm = (heatmap[key] ??= Array.from({ length: 7 }, () => Array(24).fill(0)));
 
-    // 자정 경계로 쪼개 요일·시간대 칸에 누적(설계 §3)
-    let date = start.slice(0, 10);
-    let curMs = Date.parse(start);
-    const endMs = Date.parse(end);
-    while (curMs < endMs) {
-      const dayStartMs = Date.parse(dayStartTs(date));
-      const nextDayMs = Date.parse(dayStartTs(addDaysStr(date, 1)));
-      const segEnd = Math.min(endMs, nextDayMs);
-      const w = weekdayIdx(date);
-      wd[w] += segEnd - curMs;
-      for (let h = Math.floor((curMs - dayStartMs) / HOUR_MS); h < 24; h++) {
-        const hStart = dayStartMs + h * HOUR_MS;
-        if (hStart >= segEnd) break;
-        hm[w][h] += Math.min(segEnd, hStart + HOUR_MS) - Math.max(curMs, hStart);
+    // 자정 경계로 쪼개 요일·시간대 칸에 누적(설계 §3).
+    // 경계에 걸친 stay는 기간 안쪽만 합산 — 밤샘 체류 이중 집계 방지(설계 §3 클리핑)
+    for (const piece of splitByDay(s.start_ts, s.end_ts)) {
+      if (piece.date < fromDate || piece.date >= toDate) continue;
+      stat.durationMs += piece.ms;
+      const w = weekdayIdx(piece.date);
+      wd[w] += piece.ms;
+      const midnight = dayMs(piece.date);
+      for (let h = Math.floor((piece.fromMs - midnight) / HOUR_MS); h < 24; h++) {
+        const hStart = midnight + h * HOUR_MS;
+        if (hStart >= piece.toMs) break;
+        hm[w][h] += Math.min(piece.toMs, hStart + HOUR_MS) - Math.max(piece.fromMs, hStart);
       }
-      date = addDaysStr(date, 1);
-      curMs = segEnd;
     }
   }
 
