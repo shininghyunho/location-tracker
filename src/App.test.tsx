@@ -743,11 +743,10 @@ describe('체류 선택과 지도', () => {
       expect(within(cards()[0]).getByText('2026-05')).toBeTruthy();
     });
 
-    it('달력을 누르거나 옆으로 쓸어도 카드와 홈의 날짜는 그대로다', async () => {
+    it('달을 넘기거나 옆으로 쓸어도 카드와 홈의 날짜는 그대로다', async () => {
       await nameCafe('카페');
       await openWithCards();
       fireEvent.click(cards()[0]);
-      fireEvent.click(within(cards()[0]).getByText('15'));
       tap('이전 달');
       expect(within(cards()[0]).getByText('2026-05')).toBeTruthy();
 
@@ -757,6 +756,14 @@ describe('체류 선택과 지도', () => {
       expect(within(cards()[0]).getByText('2026-04')).toBeTruthy();
       expect(picked()).toEqual([true, false]);
       expect(button(/2026-06-10.*오늘/)).toBeTruthy();
+    });
+
+    it('달력의 날짜를 누르면 카드가 접힌다', async () => {
+      await nameCafe('카페');
+      await openWithCards();
+      fireEvent.click(cards()[0]);
+      fireEvent.click(within(cards()[0]).getByText('15'));
+      expect(picked()).toEqual([false, false]);
     });
 
     it('이름을 바꾸면 새 이름의 방문한 날을 보여주고, 이름을 지우면 없어진다', async () => {
