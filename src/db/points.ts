@@ -32,13 +32,6 @@ export async function insertPoint(p: NewPoint): Promise<void> {
   );
 }
 
-export async function getRecentPoints(limit = 50): Promise<Point[]> {
-  if (!isNative) return [...webPoints].reverse().slice(0, limit);
-  const db = await getDb();
-  const res = await db.query('SELECT * FROM points ORDER BY id DESC LIMIT ?', [limit]);
-  return (res.values ?? []) as Point[];
-}
-
 // 체류지 판정(F2)의 증분 입력 — 마지막 확정 stay 이후의 collector points를 시간순으로 최대 limit개
 export async function getCollectorPointsAfter(ts: string | null, limit: number): Promise<Point[]> {
   if (!isNative) {

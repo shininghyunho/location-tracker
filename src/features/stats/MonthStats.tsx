@@ -55,7 +55,7 @@ function SleepCalendar({ stats, month }: { stats: MonthStatsResult; month: strin
             {w}
           </span>
         ))}
-        {buildMonthGrid(month).cells.map((date, i) => {
+        {buildMonthGrid(month).map((date, i) => {
           const day = date === null ? undefined : byDate.get(date);
           if (!day) return <span key={`b${i}`} />;
           let look = `${NO_RECORD} text-slate-600 dark:text-slate-300`;

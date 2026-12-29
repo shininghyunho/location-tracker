@@ -1,12 +1,7 @@
-// 달력 한 달치 셀. 순수 함수 — 윤년·월 길이·요일 offset을 여기서 계산해 컴포넌트는 렌더만 한다
-export interface MonthGrid {
-  year: number;
-  month: number; // 1~12
-  cells: (string | null)[]; // null=선행 공백(일요일 시작 offset), 그 외 'YYYY-MM-DD'
-}
-
+// 달력 한 달치 셀. 순수 함수 — 윤년·월 길이·요일 offset을 여기서 계산해 컴포넌트는 렌더만 한다.
+// 셀: null=빈칸(일요일 시작), 그 외 'YYYY-MM-DD'
 // anchor: 'YYYY-MM' 또는 'YYYY-MM-DD' (앞 7자리만 사용)
-export function buildMonthGrid(anchor: string): MonthGrid {
+export function buildMonthGrid(anchor: string): (string | null)[] {
   const year = Number(anchor.slice(0, 4));
   const month = Number(anchor.slice(5, 7));
   const leadBlanks = new Date(year, month - 1, 1).getDay(); // 0=일 ~ 6=토
@@ -19,5 +14,5 @@ export function buildMonthGrid(anchor: string): MonthGrid {
   }
   // 항상 6행(42셀)으로 뒤를 채운다 — 월마다 행 수(4~6)가 달라지면 바텀시트 높이가 변해 상단 ◀▶가 튄다
   while (cells.length < 42) cells.push(null);
-  return { year, month, cells };
+  return cells;
 }

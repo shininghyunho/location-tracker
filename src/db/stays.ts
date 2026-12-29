@@ -37,20 +37,6 @@ export async function getCollectorStayByStart(startTs: string): Promise<Stay | n
   return (res.values?.[0] ?? null) as Stay | null;
 }
 
-// 증분 판정의 커서 — 이 시각 이후의 points만 다시 판정하면 된다.
-// deleted도 포함해야 한다 — 지운 stay를 빼면 커서가 뒤로 밀려 그 stay가 재판정으로 부활한다
-export async function getLastCollectorStayEnd(): Promise<string | null> {
-  if (!isNative) {
-    const ends = webStays.filter((s) => s.source === 'collector').map((s) => s.end_ts);
-    return ends.sort(compareTs).at(-1) ?? null;
-  }
-  const db = await getDb();
-  const res = await db.query(
-    "SELECT end_ts AS last FROM stays WHERE source = 'collector' ORDER BY julianday(end_ts) DESC LIMIT 1",
-  );
-  return (res.values?.[0]?.last ?? null) as string | null;
-}
-
 // 구글 기록 가져오기의 기준 시각용 — 첫 수집 체류의 시작(삭제분 포함)
 export async function getFirstCollectorStayStart(): Promise<string | null> {
   if (!isNative) {

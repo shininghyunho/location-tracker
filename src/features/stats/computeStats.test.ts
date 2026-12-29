@@ -10,6 +10,7 @@ const FROM = '2026-07-13';
 const TO = '2026-07-20';
 
 const HOUR = 3_600_000;
+const sum = (ms: number[]) => ms.reduce((a, b) => a + b, 0);
 
 let seq = 0;
 function stay(
@@ -24,11 +25,11 @@ function stay(
 describe('computeStats — 기간 경계 클리핑', () => {
   it('기간 시작 전에 시작한 체류는 기간 안쪽만 합산한다', () => {
     const s = stay('2026-07-12T22:00:00+09:00', '2026-07-13T02:00:00+09:00', HOME, '집');
-    const { places, weekdayByPlace } = computeStats([s], FROM, TO);
+    const { places, heatmap } = computeStats([s], FROM, TO);
     expect(places[0].durationMs).toBe(2 * HOUR);
     // 기간 밖 일요일(7/12) 몫은 버려지고 월요일에만 쌓인다
-    expect(weekdayByPlace['집'][0]).toBe(2 * HOUR);
-    expect(weekdayByPlace['집'][6]).toBe(0);
+    expect(sum(heatmap['집'][0])).toBe(2 * HOUR);
+    expect(sum(heatmap['집'][6])).toBe(0);
   });
 
   it('기간 끝을 넘는 체류는 끝 자정에서 잘린다', () => {
@@ -41,11 +42,11 @@ describe('computeStats — 기간 경계 클리핑', () => {
 describe('computeStats — 자정 분할과 히트맵 배분', () => {
   it('자정을 넘긴 체류는 요일별로 나눠 쌓인다', () => {
     const s = stay('2026-07-13T23:00:00+09:00', '2026-07-14T01:00:00+09:00', HOME, '집');
-    const { weekdayByPlace, heatmap } = computeStats([s], FROM, TO);
-    expect(weekdayByPlace['집'][0]).toBe(1 * HOUR); // 월 23시대
-    expect(weekdayByPlace['집'][1]).toBe(1 * HOUR); // 화 0시대
-    expect(heatmap['집'][0][23]).toBe(1 * HOUR);
-    expect(heatmap['집'][1][0]).toBe(1 * HOUR);
+    const { heatmap } = computeStats([s], FROM, TO);
+    expect(sum(heatmap['집'][0])).toBe(1 * HOUR);
+    expect(sum(heatmap['집'][1])).toBe(1 * HOUR);
+    expect(heatmap['집'][0][23]).toBe(1 * HOUR); // 월 23시대
+    expect(heatmap['집'][1][0]).toBe(1 * HOUR); // 화 0시대
   });
 
   it('시간대 중간에 걸친 구간은 칸별로 부분 배분되고 합이 총 시간과 같다', () => {
@@ -55,7 +56,7 @@ describe('computeStats — 자정 분할과 히트맵 배분', () => {
     expect(mon[10]).toBe(0.5 * HOUR);
     expect(mon[11]).toBe(1 * HOUR);
     expect(mon[12]).toBe(0.25 * HOUR);
-    expect(mon.reduce((a, b) => a + b, 0)).toBe(places[0].durationMs);
+    expect(sum(mon)).toBe(places[0].durationMs);
   });
 });
 

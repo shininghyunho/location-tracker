@@ -27,7 +27,7 @@ export function PlaceCalendar({ label, date }: { label: string; date?: string })
     queryFn: () => getVisitDaysByLabel(label, fromDate, toDate),
   });
   const visited = new Set(days);
-  const grid = buildMonthGrid(viewMonth);
+  const cells = buildMonthGrid(viewMonth);
   // 다음 달 첫날이 오늘보다 뒤면 미래 달 — ▶·왼쪽 스와이프 차단
   const nextDisabled = shiftPeriod('month', viewMonth, 1) > today;
 
@@ -93,7 +93,7 @@ export function PlaceCalendar({ label, date }: { label: string; date?: string })
           key={viewMonth}
           className={`grid grid-cols-7 gap-1 text-center ${slideClass(slideDir)}`}
         >
-          {grid.cells.map((cell, i) => {
+          {cells.map((cell, i) => {
             if (cell === null) return <div key={`b${i}`} className="h-8" />;
             const isFuture = cell > today;
             const went = visited.has(cell);

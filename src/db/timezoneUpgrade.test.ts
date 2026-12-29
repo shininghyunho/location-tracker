@@ -41,7 +41,6 @@ it('예전 기록을 그대로 두고, 시간대가 섞여도 실제 시각으�
   ])).toBe(1);
 
   expect((await stays.getLastCollectorStay())?.label).toBe('LA');
-  expect(await stays.getLastCollectorStayEnd()).toBe('2026-12-01T14:00:00.000-08:00');
   expect(await stays.getFirstCollectorStayStart()).toBe('2026-12-01T10:00:00.000+09:00');
   expect((await stays.getStaysByDate('2026-12-01')).map((s) => s.label)).toEqual(['서울', 'LA']);
   expect((await stays.getStaysByRange('2026-12-01', '2026-12-02')).map((s) => s.label)).toEqual(['서울', 'LA']);

@@ -21,7 +21,7 @@ export function CalendarSheet({ value, today, dataDays, onPick, onClose }: Calen
   const [viewMonth, setViewMonth] = useState(startOfPeriod('month', value)); // 'YYYY-MM-01'
   // 메인 화면과 동일하게 이동 방향의 slide-in을 한 번 재생 (열릴 땐 없음)
   const [slideDir, setSlideDir] = useState<SlideDir>(null);
-  const grid = buildMonthGrid(viewMonth);
+  const cells = buildMonthGrid(viewMonth);
   // 다음 달 첫날이 오늘보다 뒤면 미래 달 — ▶ 비활성
   const nextDisabled = shiftPeriod('month', viewMonth, 1) > today;
 
@@ -75,7 +75,7 @@ export function CalendarSheet({ value, today, dataDays, onPick, onClose }: Calen
           key={viewMonth}
           className={`grid grid-cols-7 gap-1 text-center ${slideClass(slideDir)}`}
         >
-          {grid.cells.map((cell, i) => {
+          {cells.map((cell, i) => {
             // 빈 셀도 날짜 셀과 같은 높이를 차지해야 6행 높이가 유지된다 — 안 그러면 빈 행이 찌부러진다
             if (cell === null) return <div key={`b${i}`} className="h-10" />;
             const isFuture = cell > today;
