@@ -1,7 +1,47 @@
-<?xml version='1.0' encoding='utf-8'?>
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 기본 문구는 영어다. 폰의 언어를 지원하지 않으면 이 문구가 나온다. 언어별 문구는 values-<언어>에 둔다(ADR-026) -->
 <resources>
-    <string name="app_name">위치트래커</string>
-    <string name="title_activity_main">위치트래커</string>
-    <string name="package_name">com.choi.locationtracker</string>
-    <string name="custom_url_scheme">com.choi.locationtracker</string>
+    <string name="package_name" translatable="false">com.choi.locationtracker</string>
+    <string name="custom_url_scheme" translatable="false">com.choi.locationtracker</string>
+    <string name="app_name">Location Tracker</string>
+    <string name="title_activity_main">Location Tracker</string>
+    <string name="error_location_permission">Location permission is off.</string>
+    <string name="error_battery_settings">Couldn’t open the battery settings.</string>
+    <string name="error_position_not_found">Couldn’t find your current location.</string>
+    <string name="error_position_failed">Couldn’t get your current location: %s</string>
+    <string name="error_backlog_read">Couldn’t read recorded locations: %s</string>
+    <string name="error_backlog_remove">Couldn’t clear recorded locations: %s</string>
+    <string name="collector_channel">Location recording</string>
+    <string name="collector_title">Recording your location</string>
+    <string name="collector_text">Your movements are being saved.</string>
+
+    <!-- 위젯. 시간 표기는 앱의 date.duration과 같다 -->
+    <string name="widget_link">Previous and current places</string>
+    <string name="widget_mini">Current place</string>
+    <string name="widget_list">Last three places</string>
+    <string name="widget_link_description">Shows where you were and where you are now, linked together. Make it bigger to see an earlier place too</string>
+    <string name="widget_mini_description">Shows where you are and how long you’ve been there. Make it bigger to see the previous place too</string>
+    <string name="widget_list_description">Shows the last three places you stayed, newest first. Make it bigger to see up to five</string>
+    <string name="widget_loading">Loading</string>
+    <string name="widget_now">Now</string>
+    <string name="widget_now_place">Current place</string>
+    <string name="widget_past_place">Previous place</string>
+    <string name="widget_no_past">No previous place</string>
+    <string name="widget_unnamed">Unnamed place</string>
+    <string name="widget_moving">On the move</string>
+    <string name="widget_no_record">No record</string>
+    <string name="widget_duration_hours">%1$dh %2$dm</string>
+    <string name="widget_duration_minutes">%1$dm</string>
+    <string name="widget_lasting">for %s</string>
+    <string name="widget_checked">as of %s</string>
+    <string name="widget_yesterday">yesterday %s</string>
+
+    <!-- 위젯 목록의 미리보기에 나오는 예시 -->
+    <string name="widget_sample_home">Home</string>
+    <string name="widget_sample_work">Work</string>
+    <string name="widget_sample_cafe">Cafe</string>
+    <string name="widget_sample_now_duration">for 1h 20m</string>
+    <string name="widget_sample_home_duration">8h 30m</string>
+    <string name="widget_sample_work_duration">4h 10m</string>
+    <string name="widget_sample_checked">as of 14:50</string>
 </resources>

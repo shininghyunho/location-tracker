@@ -14,13 +14,8 @@ import { TIMELINE } from '../../lib/queryKeys';
 import { BottomSheet } from '../../components/BottomSheet';
 import { canSuggestPlaces, fetchNearbyPlaces } from '../places/kakaoPlaces';
 import type { SuggestResult } from '../places/kakaoPlaces';
-
-const SUGGEST_ERROR_MSG = {
-  quota: '오늘 추천 한도를 다 썼어요. 내일 다시 시도해 주세요.',
-  auth: '추천 기능 설정에 문제가 있어요.',
-  network: '네트워크 오류로 추천을 가져오지 못했어요.',
-  unknown: '추천을 가져오지 못했어요. 이름을 직접 입력해 주세요.',
-} as const;
+import { t } from '../../i18n';
+import { RichText } from '../../components/RichText';
 
 export function LabelSheet({ stay, onClose }: { stay: Stay; onClose: () => void }) {
   const queryClient = useQueryClient();
@@ -94,13 +89,14 @@ export function LabelSheet({ stay, onClose }: { stay: Stay; onClose: () => void 
 
   return (
     <BottomSheet onClose={onClose} compact>
-      <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">장소 이름</h2>
+      <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">{t.label.title}</h2>
       {mergeCount !== null ? (
         <>
           <p className="pt-2 text-sm text-slate-600 dark:text-slate-300">
-            <span className="font-semibold text-slate-900 dark:text-slate-100">'{query}'</span>
-            은(는) 이미 다른 기록
-            {mergeCount}개가 쓰는 이름이에요. 저장하면 같은 장소로 합쳐져요.
+            <RichText
+              parts={t.label.merge(query, mergeCount)}
+              boldClass="font-semibold text-slate-900 dark:text-slate-100"
+            />
           </p>
           <div className="flex gap-2 pt-4">
             <button
@@ -108,7 +104,7 @@ export function LabelSheet({ stay, onClose }: { stay: Stay; onClose: () => void 
               onClick={() => setMergeCount(null)}
               className="flex-1 glass-button glass-press rounded-full py-3 text-sm font-semibold text-slate-700 dark:text-slate-200"
             >
-              취소
+              {t.common.cancel}
             </button>
             <button
               type="button"
@@ -116,7 +112,7 @@ export function LabelSheet({ stay, onClose }: { stay: Stay; onClose: () => void 
               disabled={saving}
               className="flex-1 rounded-full bg-blue-600 py-3 text-sm font-semibold text-white disabled:bg-blue-300 dark:disabled:bg-blue-900"
             >
-              {saving ? '합치는 중…' : '합치기'}
+              {saving ? t.label.merging : t.label.mergeButton}
             </button>
           </div>
         </>
@@ -128,7 +124,7 @@ export function LabelSheet({ stay, onClose }: { stay: Stay; onClose: () => void 
           <input
             value={value}
             onChange={(e) => setValue(e.target.value)}
-            placeholder="예: 집, 회사"
+            placeholder={t.label.placeholder}
             className="glass-button w-full rounded-[18px] px-4 py-3 text-sm text-slate-900 placeholder:text-slate-600 dark:text-slate-100 dark:placeholder:text-slate-400"
           />
           {suggestions.length > 0 && (
@@ -152,7 +148,7 @@ export function LabelSheet({ stay, onClose }: { stay: Stay; onClose: () => void 
               disabled={suggestLoading}
               className="mt-3 w-full glass-button glass-press rounded-full py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 disabled:opacity-40"
             >
-              {suggestLoading ? '주변 장소 찾는 중…' : '주변 장소 추천'}
+              {suggestLoading ? t.label.suggesting : t.label.suggest}
             </button>
           )}
           {suggest !== null &&
@@ -172,12 +168,12 @@ export function LabelSheet({ stay, onClose }: { stay: Stay; onClose: () => void 
                 </div>
               ) : (
                 <p className="pt-3 text-xs text-slate-600 dark:text-slate-400">
-                  주변에서 찾은 장소가 없어요
+                  {t.label.noSuggestions}
                 </p>
               )
             ) : (
               <p className="pt-3 text-xs text-slate-600 dark:text-slate-400">
-                {SUGGEST_ERROR_MSG[suggest.reason]}
+                {t.label.suggestError[suggest.reason]}
               </p>
             ))}
           <div className="flex gap-2 pt-4">
@@ -186,7 +182,7 @@ export function LabelSheet({ stay, onClose }: { stay: Stay; onClose: () => void 
               onClick={onClose}
               className="flex-1 glass-button glass-press rounded-full py-3 text-sm font-semibold text-slate-700 dark:text-slate-200"
             >
-              취소
+              {t.common.cancel}
             </button>
             <button
               type="button"
@@ -194,7 +190,7 @@ export function LabelSheet({ stay, onClose }: { stay: Stay; onClose: () => void 
               disabled={saving}
               className="flex-1 rounded-full bg-blue-600 py-3 text-sm font-semibold text-white disabled:bg-blue-300 dark:disabled:bg-blue-900"
             >
-              {saving ? '저장 중…' : '저장'}
+              {saving ? t.label.saving : t.label.save}
             </button>
           </div>
         </>

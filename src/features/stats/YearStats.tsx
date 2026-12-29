@@ -12,7 +12,9 @@ import { periodRange } from './period';
 import { Heatmap, PlaceList } from './PlaceList';
 import { Card, SUB } from './StatsCard';
 import { SummaryLines } from './SummaryLines';
-import { changePct, fmtMonthDay, yearSummary } from './yearSummary';
+import { fmtMonthDay, fmtMonthName } from '../../lib/date';
+import { changePct, yearSummary } from './yearSummary';
+import { fmt, t } from '../../i18n';
 
 // 순위마다 다른 색 — 막대 바로 위에 이름이 있어 색만으로 구분하지 않는다
 const RANK_COLORS = [
@@ -28,33 +30,35 @@ const RANK_COLORS = [
   'bg-yellow-700',
 ];
 
-const signed = (n: number, unit: string) =>
-  `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n).toLocaleString()}${unit}`;
+// format은 부호를 뺀 값을 받는다
+const signed = (n: number, format: (v: string) => string) =>
+  `${n > 0 ? '+' : n < 0 ? '−' : ''}${format(fmt.int(Math.abs(n)))}`;
 
 // 하루 평균은 비율로, 방문은 횟수로 변화를 보여줘서 다른 통계의 compareRow와 계산이 다르다
 function compareRows({ distancePerDayM: dist, movesPerDay: moves, places }: YearCompare): CompareRow[] {
   const change = (v: { prev: number; cur: number }) => {
     const p = changePct(v);
-    return p === null ? '-' : signed(p, '%');
+    return p === null ? '-' : signed(p, (v) => `${v}%`);
   };
+  const { cell } = t.stats;
   return [
     {
-      name: '하루 평균 이동 거리',
-      before: `${(dist.prev / 1000).toFixed(1)}km`,
-      after: `${(dist.cur / 1000).toFixed(1)}km`,
+      name: t.year.dailyDistance,
+      before: t.stats.km(dist.prev),
+      after: t.stats.km(dist.cur),
       change: change(dist),
     },
     {
-      name: '하루 평균 이동 횟수',
-      before: `${moves.prev.toFixed(1)}회`,
-      after: `${moves.cur.toFixed(1)}회`,
+      name: t.year.dailyTrips,
+      before: cell.times(fmt.fixed1(moves.prev)),
+      after: cell.times(fmt.fixed1(moves.cur)),
       change: change(moves),
     },
     ...places.map((p) => ({
-      name: `${p.name} 방문${p.labelCount > 1 ? ` (${p.labelCount}곳 합계)` : ''}`,
-      before: `${p.prev.toLocaleString()}회`,
-      after: `${p.cur.toLocaleString()}회`,
-      change: signed(p.cur - p.prev, '회'),
+      name: t.year.placeVisits(p.name, p.labelCount),
+      before: cell.times(fmt.int(p.prev)),
+      after: cell.times(fmt.int(p.cur)),
+      change: signed(p.cur - p.prev, cell.times),
     })),
   ];
 }
@@ -86,17 +90,19 @@ export function YearStats({ stays, year, today }: YearStatsProps) {
   if (stays.length === 0) {
     return (
       <p className="glass-card rounded-[22px] p-4 text-center text-sm text-slate-600 dark:text-slate-400">
-        이 기간의 체류 기록이 없습니다
+        {t.common.noStaysInPeriod}
       </p>
     );
   }
 
   const isCurrent = today.startsWith(String(year));
+  const thisYear = t.date.year(year);
+  const lastYear = t.date.year(year - 1);
 
   return (
     <>
       {summary.length > 0 && (
-        <Card title={`${year}년 요약`}>
+        <Card title={t.year.title(thisYear)}>
           <SummaryLines lines={summary} className="gap-2.5" />
         </Card>
       )}
@@ -108,23 +114,22 @@ export function YearStats({ stays, year, today }: YearStatsProps) {
         detail={(p) => <Heatmap grid={heatmap[p.key]} />}
         calendarDate={isCurrent ? today : `${year}-12-01`}
         ranked
-        empty="이름을 붙인 장소가 없습니다."
+        empty={t.year.noNamed}
         note={
           stats.unlabeledVisits > 0 && (
             <p className={`pt-2.5 ${SUB}`}>
-              이름 없는 장소 {stats.unlabeledVisits.toLocaleString()}회는 여러 장소가 섞여 있어
-              순위에서 뺐습니다.
+              {t.year.unnamedNote(stats.unlabeledVisits)}
             </p>
           )
         }
       />
 
-      <Card title="새로 자주 가는 곳" desc="상반기보다 하반기에 크게 늘어난 곳">
+      <Card title={t.year.rising} desc={t.year.risingDesc}>
         {stats.rising.length === 0 && (
           <p className={SUB}>
             {stats.halvesReady
-              ? '크게 늘어난 곳이 없습니다.'
-              : '상반기와 하반기 기록이 각각 30일 이상 있으면 보여줍니다.'}
+              ? t.year.risingEmpty
+              : t.year.risingNotReady}
           </p>
         )}
         <ul className="divide-y divide-slate-200 dark:divide-slate-700">
@@ -135,7 +140,8 @@ export function YearStats({ stays, year, today }: YearStatsProps) {
             >
               <span className="font-semibold">{p.key}</span>
               <span className="whitespace-nowrap tabular-nums">
-                <span className={SUB}>{p.firstHalf}회 →</span> <b>{p.secondHalf}회</b>
+                <span className={SUB}>{t.stats.cell.times(fmt.int(p.firstHalf))} →</span>{' '}
+                <b>{t.stats.visits(p.secondHalf)}</b>
               </span>
             </li>
           ))}
@@ -143,29 +149,28 @@ export function YearStats({ stays, year, today }: YearStatsProps) {
       </Card>
 
       <Card
-        title="발길이 끊긴 곳"
-        desc={isCurrent ? '자주 갔지만 90일 넘게 안 간 곳' : '자주 갔지만 연말까지 90일 넘게 안 간 곳'}
+        title={t.year.gone}
+        desc={isCurrent ? t.year.goneDescNow : t.year.goneDescPast}
       >
-        {stats.gone.length === 0 && <p className={SUB}>발길이 끊긴 곳이 없습니다.</p>}
+        {stats.gone.length === 0 && <p className={SUB}>{t.year.goneEmpty}</p>}
         <ul className="divide-y divide-slate-200 dark:divide-slate-700">
           {stats.gone.map((p) => (
             <li key={p.key} className="py-2 first:pt-0 last:pb-0">
               <div className="flex items-baseline justify-between gap-2">
                 <span className="font-semibold">{p.key}</span>
                 {isCurrent && (
-                  <span className="whitespace-nowrap tabular-nums">{p.daysAgo}일 전</span>
+                  <span className="whitespace-nowrap tabular-nums">{t.date.daysAgo(p.daysAgo)}</span>
                 )}
               </div>
               <p className={SUB}>
-                마지막 방문 {fmtMonthDay(p.lastDate)}, {isCurrent ? '올해' : `${year}년`}{' '}
-                {p.visitCount}회
+                {t.year.goneDetail(fmtMonthDay(p.lastDate), isCurrent ? null : thisYear, p.visitCount)}
               </p>
             </li>
           ))}
         </ul>
       </Card>
 
-      <Card title="월별 이동 거리" desc="체류한 장소 사이의 직선거리, km">
+      <Card title={t.year.monthly} desc={t.year.monthlyDesc}>
         <MonthlyDistanceChart
           year={year}
           monthlyM={stats.monthlyM}
@@ -173,32 +178,39 @@ export function YearStats({ stays, year, today }: YearStatsProps) {
         />
         {stats.sparseMonths.length > 0 && (
           <p className={`pt-2.5 ${SUB}`}>
-            {year}년 {stats.sparseMonths.map((m) => `${m.month}월은 ${m.days}일`).join(', ')}만
-            기록되어 실제보다 적습니다.
+            {t.year.sparse(
+              thisYear,
+              stats.sparseMonths.map((m) => ({ month: fmtMonthName(m.month - 1), days: m.days })),
+            )}
           </p>
         )}
       </Card>
 
       <Card
-        title={isCurrent ? '작년과 비교' : `${year - 1}년과 비교`}
+        title={isCurrent ? t.year.compareNow : t.year.comparePast(lastYear)}
         desc={
-          stats.compare ? `두 해 모두 1월 1일~${fmtMonthDay(stats.refDate)}` : undefined
+          stats.compare
+            ? t.year.compareDesc(fmtMonthDay(`${year}-01-01`), fmtMonthDay(stats.refDate))
+            : undefined
         }
       >
         {stats.compare ? (
           <>
             <CompareTable
-              heads={[`${year - 1}년`, `${year}년`, '변화']}
+              heads={[lastYear, thisYear, t.stats.change]}
               rows={compareRows(stats.compare)}
             />
             <p className={`pt-2.5 ${SUB}`}>
-              하루 평균은 기록이 있는 날({year - 1}년 {stats.compare.prevDays}일, {year}년{' '}
-              {stats.compare.curDays}일)로 나눴습니다. 이름을 붙이지 않은 방문은 장소별 횟수에 들어가지
-              않습니다.
+              {t.year.compareNote(
+                lastYear,
+                stats.compare.prevDays,
+                thisYear,
+                stats.compare.curDays,
+              )}
             </p>
           </>
         ) : (
-          <p className={SUB}>두 해 모두 기록이 30일 이상 있으면 보여줍니다.</p>
+          <p className={SUB}>{t.year.compareEmpty}</p>
         )}
       </Card>
     </>

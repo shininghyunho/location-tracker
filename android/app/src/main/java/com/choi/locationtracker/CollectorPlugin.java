@@ -68,7 +68,7 @@ public class CollectorPlugin extends Plugin {
     @PluginMethod
     public void start(PluginCall call) {
         if (!LocationPermission.hasForeground(getContext())) {
-            call.reject("위치 권한이 없습니다");
+            call.reject(text(R.string.error_location_permission));
             return;
         }
         CollectorState.setEnabled(getContext(), true);
@@ -126,7 +126,7 @@ public class CollectorPlugin extends Plugin {
                     Uri.parse("package:" + getContext().getPackageName())));
             call.resolve();
         } catch (ActivityNotFoundException e) {
-            call.reject("배터리 설정 창을 열지 못했습니다", e);
+            call.reject(text(R.string.error_battery_settings), e);
         }
     }
 
@@ -150,7 +150,7 @@ public class CollectorPlugin extends Plugin {
         if (LocationPermission.hasForeground(getContext())) {
             resolveCurrentPosition(call);
         } else {
-            call.reject("위치 권한이 없습니다");
+            call.reject(text(R.string.error_location_permission));
         }
     }
 
@@ -164,7 +164,7 @@ public class CollectorPlugin extends Plugin {
                 .getCurrentLocation(request, null)
                 .addOnSuccessListener(location -> {
                     if (location == null) {
-                        call.reject("현재 위치를 찾지 못했습니다");
+                        call.reject(text(R.string.error_position_not_found));
                         return;
                     }
                     JSObject result = new JSObject();
@@ -172,7 +172,12 @@ public class CollectorPlugin extends Plugin {
                     result.put("lng", location.getLongitude());
                     call.resolve(result);
                 })
-                .addOnFailureListener(e -> call.reject("현재 위치 조회 실패: " + e.getMessage(), e));
+                .addOnFailureListener(e -> call.reject(text(R.string.error_position_failed, e.getMessage()), e));
+    }
+
+    // 오류 문구는 화면에 그대로 나오므로 앱의 언어로 쓴다
+    private String text(int id, Object... args) {
+        return AppLanguage.localized(getContext()).getString(id, args);
     }
 
     private JSObject status() {

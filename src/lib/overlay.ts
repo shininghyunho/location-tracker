@@ -9,6 +9,7 @@ export type Overlay =
   | 'about'
   | 'licenses'
   | 'theme'
+  | 'language'
   | 'storage'
   | 'report'
   | null;

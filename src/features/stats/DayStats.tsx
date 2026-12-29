@@ -11,6 +11,7 @@ import { PlaceList } from './PlaceList';
 import { Card, SUB } from './StatsCard';
 import { pct, TRACK } from './statsFormat';
 import { SummaryCard } from './SummaryLines';
+import { t } from '../../i18n';
 
 const PLACE_COLORS = ['bg-blue-500', 'bg-emerald-500', 'bg-amber-500', 'bg-violet-500'];
 const ETC_COLOR = 'bg-slate-400';
@@ -20,7 +21,7 @@ function HourAxis({ hours }: { hours: number[] }) {
   return (
     <div className="mt-1 flex justify-between text-[10px] text-slate-600 dark:text-slate-400">
       {hours.map((h) => (
-        <span key={h}>{h}시</span>
+        <span key={h}>{t.date.clockHour(h)}</span>
       ))}
     </div>
   );
@@ -32,10 +33,10 @@ function DayBar({ stats, colorOf }: { stats: DayStatsResult; colorOf: (key: stri
   const legend = [
     ...colored.map((p) => ({ name: p.key, color: colorOf(p.key) })),
     ...(places.length > colored.length
-      ? [{ name: '이름 없는 장소·기타', color: ETC_COLOR }]
+      ? [{ name: t.stats.unnamedAndOther, color: ETC_COLOR }]
       : []),
-    ...(spans.some((s) => s.key === null) ? [{ name: '이동', color: MOVE_COLOR }] : []),
-    { name: '기록 없음', color: TRACK },
+    ...(spans.some((s) => s.key === null) ? [{ name: t.stats.moving, color: MOVE_COLOR }] : []),
+    { name: t.stats.noRecord, color: TRACK },
   ];
   return (
     <>
@@ -87,7 +88,7 @@ function UsualRow({ diff }: { diff: UsualDiff }) {
       <div className="flex items-baseline justify-between gap-2 font-semibold">
         <span>{key}</span>
         <span className="whitespace-nowrap">
-          {fmtDuration(Math.abs(ms - usualMs))} {ms > usualMs ? '더 오래' : '더 짧게'}
+          {t.day.usualDiff(fmtDuration(Math.abs(ms - usualMs)), ms > usualMs)}
         </span>
       </div>
       <div className={`relative my-2 h-2 rounded-r ${TRACK}`}>
@@ -98,19 +99,21 @@ function UsualRow({ diff }: { diff: UsualDiff }) {
         />
       </div>
       <p className={SUB}>
-        이날 {fmtDuration(ms)}, 평소 {fmtDuration(usualMs)}
+        {t.day.usualDetail(fmtDuration(ms), fmtDuration(usualMs))}
       </p>
     </li>
   );
 }
 
 function compareRows(cur: DayTotals, prev: DayTotals | null): CompareRow[] {
-  const km = (t: DayTotals) => Math.round(t.distanceM / 100);
+  const km = (totals: DayTotals) => Math.round(totals.distanceM / 100);
   return [
-    compareRow('이동 거리', prev && km(prev), km(cur), fmtTenth('km')),
-    timeRow('이동 시간', prev && prev.moveMs, cur.moveMs),
-    compareRow('이동 횟수', prev && prev.moves, cur.moves, (v) => `${v}회`),
-    compareRow('들른 곳', prev && prev.places, cur.places, (v) => `${v}곳`),
+    compareRow(t.stats.distance, prev && km(prev), km(cur), fmtTenth(t.stats.cell.km)),
+    timeRow(t.stats.moveTime, prev && prev.moveMs, cur.moveMs),
+    compareRow(t.stats.trips, prev && prev.moves, cur.moves, (v) => t.stats.cell.times(String(v))),
+    compareRow(t.stats.placesVisited, prev && prev.places, cur.places, (v) =>
+      t.stats.cell.places(String(v)),
+    ),
   ];
 }
 
@@ -125,7 +128,7 @@ export function DayStats({ history, date, today }: DayStatsProps) {
   if (!stats) {
     return (
       <p className="glass-card rounded-[22px] p-4 text-center text-sm text-slate-600 dark:text-slate-400">
-        이 날짜의 체류 기록이 없습니다
+        {t.common.noStaysOnDate}
       </p>
     );
   }
@@ -134,14 +137,13 @@ export function DayStats({ history, date, today }: DayStatsProps) {
   const labeled = stats.places.filter((p) => p.key !== UNLABELED);
   const colorOf = (key: string) =>
     PLACE_COLORS[labeled.findIndex((p) => p.key === key)] ?? ETC_COLOR;
-  const prevName = isToday ? '어제와' : '전날과';
 
   return (
     <>
       <SummaryCard type={stats.type} lines={stats.summary}>
         {stats.cutoff && (
           <p className={`pt-2.5 ${SUB}`}>
-            {stats.cutoff}까지의 기록입니다. 하루가 끝나면 달라질 수 있습니다.
+            {t.day.cutoff(stats.cutoff)}
           </p>
         )}
       </SummaryCard>
@@ -152,15 +154,15 @@ export function DayStats({ history, date, today }: DayStatsProps) {
         colorOf={colorOf}
         detail={(p) => <HourStrip hours={p.hours} />}
         calendarDate={date}
-        empty="이 날짜의 체류 기록이 없습니다"
+        empty={t.common.noStaysOnDate}
       />
 
-      <Card title="하루 24시간">
+      <Card title={t.day.timeline}>
         <DayBar stats={stats} colorOf={colorOf} />
       </Card>
 
       {stats.discoveries.length > 0 && (
-        <Card title={isToday ? '오늘의 발견' : '이날의 발견'}>
+        <Card title={isToday ? t.day.discoveriesToday : t.day.discoveries}>
           <ul className="divide-y divide-slate-200 dark:divide-slate-700">
             {stats.discoveries.map((d) => (
               <li key={`${d.kind}-${d.title}`} className="flex gap-2.5 py-2 first:pt-0 last:pb-0">
@@ -177,8 +179,8 @@ export function DayStats({ history, date, today }: DayStatsProps) {
 
       {stats.usual.length > 0 && (
         <Card
-          title="평소와 다르게 머문 곳"
-          desc={`세로선은 최근 90일 중 간 ${stats.isWeekend ? '주말' : '평일'}의 중앙값`}
+          title={t.day.usualTitle}
+          desc={t.day.usualDesc(stats.isWeekend)}
         >
           <ul className="divide-y divide-slate-200 dark:divide-slate-700">
             {stats.usual.map((u) => (
@@ -189,17 +191,24 @@ export function DayStats({ history, date, today }: DayStatsProps) {
       )}
 
       <Card
-        title={`${prevName} 비교`}
+        title={isToday ? t.day.compareToday : t.day.comparePast}
         desc={
           !stats.prevTotals
-            ? `${isToday ? '어제' : '전날'} 기록이 없어 ${isToday ? '오늘' : '이날'} 값만 보여줍니다.`
+            ? isToday
+              ? t.day.noPrevToday
+              : t.day.noPrevPast
             : stats.cutoff
-              ? `두 날 모두 0시~${stats.cutoff}`
+              ? t.day.bothUntil(stats.cutoff)
               : undefined
         }
       >
         <CompareTable
-          heads={stats.prevTotals && (isToday ? ['어제', '오늘', '변화'] : ['전날', '이날', '변화'])}
+          heads={
+            stats.prevTotals &&
+            (isToday
+              ? [t.day.yesterday, t.common.today, t.stats.change]
+              : [t.day.dayBefore, t.day.thisDay, t.stats.change])
+          }
           rows={compareRows(stats.totals, stats.prevTotals)}
         />
       </Card>

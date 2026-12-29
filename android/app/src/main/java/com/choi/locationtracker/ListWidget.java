@@ -19,7 +19,7 @@ public class ListWidget extends PlaceWidget {
         setTextOrHide(now, R.id.now_duration, wide ? null : text.duration);
         setTextOrHide(now, R.id.now_duration_end, wide ? text.duration : null);
         setTextOrHide(now, R.id.now_checked, wide && text.checked == null && !text.duration.isEmpty()
-                ? "지금" : text.checked);
+                ? context.getString(R.string.widget_now) : text.checked);
         views.addView(android.R.id.background, now);
 
         // 좁으면 확인 시각이 한 줄을 더 쓴다. 칸이 모자라서 이전 장소를 한 곳만 보여준다

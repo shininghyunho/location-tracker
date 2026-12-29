@@ -1,3 +1,5 @@
+import { t } from '../i18n';
+
 interface AppHeaderProps {
   isCollecting: boolean;
   onTitleTap: () => void;
@@ -13,7 +15,7 @@ export function AppHeader({ isCollecting, onTitleTap, onStatusTap }: AppHeaderPr
           onClick={onTitleTap}
           className="text-xl font-bold text-slate-900 dark:text-slate-100"
         >
-          위치트래커
+          {t.appName}
         </button>
       </h1>
       {/* 상태 표시만 — 시작/중지 행동은 시트 안(CollectorSheet)으로. 꺼짐은 amber로 시선 유도 */}
@@ -26,7 +28,7 @@ export function AppHeader({ isCollecting, onTitleTap, onStatusTap }: AppHeaderPr
             : 'text-amber-800 dark:text-amber-300'
         }`}
       >
-        {isCollecting ? '● 수집 중' : '○ 수집 꺼짐'}
+        {isCollecting ? t.home.collecting : t.home.notCollecting}
       </button>
     </header>
   );

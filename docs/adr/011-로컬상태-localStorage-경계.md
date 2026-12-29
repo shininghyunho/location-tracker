@@ -33,6 +33,7 @@
 | `searchHistory` | 최근 검색어 최대 10개 | `src/features/search/searchHistory.ts` |
 | `kakaoSuggestQuota` | 카카오 일일 콜 카운트·차단 상태 | `src/features/places/kakaoPlaces.ts` |
 | `themeMode` | 테마 3택(시스템일 땐 키 제거) | `src/lib/theme.ts` |
+| `language` | 앱에서 고른 언어(시스템일 땐 키 제거) | `src/i18n/index.ts` |
 | `backup.lastExportAt` | 마지막 백업 내보내기 시각 | `src/features/backup/exportBackup.ts` |
 | `cleanup.lastRunDay` | 마지막 자동 정리 날짜 | `src/features/cleanup/useAutoCleanup.ts` |
 | `storage.limitBytes` | 저장 용량 제한(제한 없음일 땐 키 제거) | `src/features/cleanup/storageLimit.ts` |

@@ -3,6 +3,7 @@ import { App as CapApp } from '@capacitor/app';
 import { Capacitor, registerPlugin, type PluginListenerHandle } from '@capacitor/core';
 import { appLog } from '../../lib/appLog';
 import { fetchLatestRelease, isNewer } from './release';
+import { t } from '../../i18n';
 
 interface AppUpdatePlugin {
   download(options: { url: string; sha256: string }): Promise<void>;
@@ -47,7 +48,7 @@ export async function runUpdate(): Promise<void> {
   if (state.step === 'checking' || state.step === 'downloading') return;
   setState({ step: 'checking' });
   let progress: PluginListenerHandle | undefined;
-  let failMessage = '새 버전을 확인하지 못했어요. 인터넷 연결을 확인하고 다시 눌러주세요.';
+  let failMessage = t.update.checkFailed;
   try {
     const [release, info] = await Promise.all([fetchLatestRelease(), CapApp.getInfo()]);
     if (!isNewer(release.version, info.version)) {
@@ -55,14 +56,14 @@ export async function runUpdate(): Promise<void> {
       return;
     }
     const { version } = release;
-    failMessage = '내려받지 못했어요. 다시 눌러주세요.';
+    failMessage = t.update.downloadFailed;
     setState({ step: 'downloading', version, percent: 0 });
     progress = await AppUpdate.addListener('progress', ({ percent }) => {
       if (state.step === 'downloading') setState({ step: 'downloading', version, percent });
     });
     await AppUpdate.download({ url: release.url, sha256: release.sha256 });
     setState({ step: 'ready', version });
-    failMessage = '설치 화면을 열지 못했어요. 다시 눌러주세요.';
+    failMessage = t.update.installFailed;
     await AppUpdate.install();
   } catch (e) {
     appLog('error', 'update', String(e));

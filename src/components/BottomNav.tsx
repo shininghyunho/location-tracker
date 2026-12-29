@@ -1,19 +1,18 @@
 import type { ReactNode } from 'react';
 import type { Tab } from '../lib/tab';
+import { t } from '../i18n';
 import { useSwipe } from '../lib/useSwipe';
 import { RedDot } from './RedDot';
 import { SelectionMarker } from './SelectionMarker';
 
-const TABS: { tab: Tab; label: string; icon: ReactNode }[] = [
+const TABS: { tab: Tab; icon: ReactNode }[] = [
   {
     tab: 'home',
-    label: '홈',
     icon: <path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z" />,
   },
-  { tab: 'stats', label: '통계', icon: <path d="M5 20v-7M12 20V4M19 20v-11" /> },
+  { tab: 'stats', icon: <path d="M5 20v-7M12 20V4M19 20v-11" /> },
   {
     tab: 'search',
-    label: '검색',
     icon: (
       <>
         <circle cx="11" cy="11" r="6.5" />
@@ -23,7 +22,6 @@ const TABS: { tab: Tab; label: string; icon: ReactNode }[] = [
   },
   {
     tab: 'settings',
-    label: '설정',
     icon: (
       <>
         <circle cx="12" cy="12" r="3" />
@@ -44,7 +42,7 @@ interface BottomNavProps {
 export function BottomNav({ current, hints, onSelect }: BottomNavProps) {
   // 통계 본문과 같은 방향: 왼쪽으로 쓸면 홈→통계→검색→설정→홈, 오른쪽으로 쓸면 반대로 돈다
   const turn = (delta: number) => {
-    const i = TABS.findIndex((t) => t.tab === current);
+    const i = TABS.findIndex((item) => item.tab === current);
     onSelect(TABS[(i + delta + TABS.length) % TABS.length].tab);
   };
   const swipe = useSwipe(
@@ -54,12 +52,13 @@ export function BottomNav({ current, hints, onSelect }: BottomNavProps) {
   return (
     <nav
       {...swipe}
-      aria-label="주요 화면"
+      aria-label={t.nav.label}
       className="shrink-0 overflow-hidden border-t border-[color:var(--glass-edge)] px-4 pb-6 pt-2 short:pb-2 wide:pb-3"
     >
       <div className="glass-nav relative mx-auto flex max-w-[30rem] h-16 items-center rounded-[32px] p-1">
         <SelectionMarker className="rounded-[28px] bg-blue-700/[0.12] dark:bg-blue-300/[0.18]" />
-        {TABS.map(({ tab, label, icon }) => {
+        {TABS.map(({ tab, icon }) => {
+          const label = t.nav[tab];
           const active = tab === current;
           const hint = hints[tab];
           return (

@@ -1,5 +1,12 @@
 import type { Stay } from '../../db/stays';
-import { addDaysStr, dayStartTs, fmtDuration, HOUR_MS, WEEKDAYS_FROM_MON } from '../../lib/date';
+import {
+  addDaysStr,
+  dayStartTs,
+  fmtDuration,
+  fmtWeekday,
+  fmtWeekdayLong,
+  HOUR_MS,
+} from '../../lib/date';
 import { haversineM } from '../../lib/geo';
 import { median } from '../../lib/median';
 import { DEFAULT_STAY_PARAMS } from '../stays/stayParams';
@@ -7,7 +14,8 @@ import { countSleeps, HOME_MIN_TOTAL_NIGHTS, SLEEP_TIME, sleepStayByDate } from 
 import { MOVE_MAX_GAP_MS, UNLABELED } from './computeStats';
 import type { MoveSegment } from './computeStats';
 import type { DayFacts, DayHistory, TimeSpan } from './dayHistory';
-import type { TextPart } from './yearSummary';
+import { t } from '../../i18n';
+import type { TextPart } from '../../i18n/richText';
 
 // 아래 기준값은 실데이터(2026-12-27)로 결과를 보고 정했다 — 실사용하며 조정할 설정값
 const PREV_WEEKS = 4; // '평소'를 구하는 직전 주 수
@@ -179,9 +187,9 @@ function weekType(
   split: WeekStatsResult['split'],
 ): string {
   const recorded = days.filter((d) => d.recorded);
-  if (!isCurrent && recorded.length < MIN_RECORDED_DAYS) return '기록이 부족한 주';
-  if (elapsedDays < MIN_ELAPSED_DAYS) return '아직 진행 중인 한 주';
-  if (awayNights >= AWAY_NIGHTS) return '집이 아닌 곳에서 지낸 주';
+  if (!isCurrent && recorded.length < MIN_RECORDED_DAYS) return t.week.types.sparse;
+  if (elapsedDays < MIN_ELAPSED_DAYS) return t.week.types.ongoing;
+  if (awayNights >= AWAY_NIGHTS) return t.week.types.away;
   const distanceM = sum(days, (d) => d.distanceM);
   if (
     past.length >= FAR_MIN_WEEKS &&
@@ -189,57 +197,43 @@ function weekType(
     distanceM >= median(past) * FAR_RATIO
   ) {
     const weekendShare = sum(days.slice(5), (d) => d.distanceM) / distanceM;
-    if (weekendShare >= FAR_SIDE_SHARE) return '주말에 멀리 이동한 주';
-    if (weekendShare <= 1 - FAR_SIDE_SHARE) return '평일에 멀리 이동한 주';
-    return '멀리 이동한 주';
+    if (weekendShare >= FAR_SIDE_SHARE) return t.week.types.farWeekend;
+    if (weekendShare <= 1 - FAR_SIDE_SHARE) return t.week.types.farWeekday;
+    return t.week.types.far;
   }
-  if (recorded.filter((d) => d.moves === 0).length >= HOMEBODY_DAYS) return '외출이 적은 주';
-  if (!split) return isCurrent ? '아직 진행 중인 한 주' : '기록이 부족한 주';
+  if (recorded.filter((d) => d.moves === 0).length >= HOMEBODY_DAYS) return t.week.types.home;
+  if (!split) return isCurrent ? t.week.types.ongoing : t.week.types.sparse;
   const diff = split.weekend.outMs - split.weekday.outMs;
-  if (diff >= OUT_DIFF_MS) return '주말 외출이 길었던 주';
-  if (diff <= -OUT_DIFF_MS) return '평일 외출이 길었던 주';
-  return '평일과 주말이 비슷한 주';
+  if (diff >= OUT_DIFF_MS) return t.week.types.weekendOut;
+  if (diff <= -OUT_DIFF_MS) return t.week.types.weekdayOut;
+  return t.week.types.even;
 }
 
 function summarize(days: WeekDay[]): TextPart[][] {
   const lines: TextPart[][] = [];
   const recorded = days.filter((d) => d.recorded);
-  const nameOf = (d: WeekDay) => `${WEEKDAYS_FROM_MON[days.indexOf(d)]}요일`;
   const [longest] = [...recorded].sort((a, b) => b.outMs - a.outMs);
   if (longest.outMs >= HOUR_MS) {
-    lines.push([
-      { text: nameOf(longest), bold: true },
-      { text: '에 가장 오래, ' },
-      { text: fmtDuration(longest.outMs), bold: true },
-      { text: ' 외출했습니다.' },
-    ]);
+    lines.push(t.week.longestOut(fmtWeekdayLong(longest.date), fmtDuration(longest.outMs)));
   }
   const [farthest] = [...recorded].sort((a, b) => b.distanceM - a.distanceM);
   if (farthest.distanceM >= 1000) {
     const distanceM = sum(days, (d) => d.distanceM);
-    lines.push([
-      { text: '이동 거리는 ' },
-      { text: `${Math.round(distanceM / 1000).toLocaleString()}km`, bold: true },
-      { text: '이고, 그중 ' },
-      { text: `${Math.round((farthest.distanceM / distanceM) * 100)}%`, bold: true },
-      { text: `를 ${nameOf(farthest)}에 이동했습니다.` },
-    ]);
+    const share = Math.round((farthest.distanceM / distanceM) * 100);
+    lines.push(
+      t.week.distanceShare(t.stats.kmInt(distanceM), share, fmtWeekdayLong(farthest.date)),
+    );
   }
   const still = recorded.filter((d) => d.moves === 0);
-  if (still.length > 0) {
-    lines.push([
-      { text: still.map(nameOf).join(', '), bold: true },
-      { text: '에는 다른 곳으로 이동하지 않았습니다.' },
-    ]);
-  }
+  if (still.length > 0) lines.push(t.week.stayedIn(still.map((d) => fmtWeekdayLong(d.date))));
   return lines;
 }
 
 function habitStatus(days: number, usualDays: number): string {
-  if (days - usualDays >= 1) return '평소보다 자주 감';
-  if (days === 0 && usualDays > 0) return '이번 주는 안 감';
-  if (days - usualDays <= -1) return '평소보다 덜 감';
-  return '평소만큼 감';
+  if (days - usualDays >= 1) return t.week.habit.more;
+  if (days === 0 && usualDays > 0) return t.week.habit.none;
+  if (days - usualDays <= -1) return t.week.habit.less;
+  return t.week.habit.same;
 }
 
 function findHabits(
@@ -338,7 +332,7 @@ export function computeWeekStats(
     const isDayOver = lastTs >= nextDay;
     elapsedMs = Date.parse(isDayOver ? nextDay : lastTs) - weekStartMs;
     cutoff = {
-      weekday: WEEKDAYS_FROM_MON[elapsed.length - 1],
+      weekday: fmtWeekday(lastDate),
       time: isDayOver ? '24:00' : lastTs.slice(11, 16),
     };
   }

@@ -24,9 +24,9 @@ import { useSwipe } from '../../lib/useSwipe';
 import { ChevronLeft, ChevronRight } from '../../components/icons';
 import { RedDot } from '../../components/RedDot';
 import { SelectionMarker } from '../../components/SelectionMarker';
+import { t } from '../../i18n';
 
 const UNITS: PeriodUnit[] = ['day', 'week', 'month', 'year'];
-const UNIT_LABELS: Record<PeriodUnit, string> = { day: '일', week: '주', month: '월', year: '연' };
 
 // 랭킹 상위 4곳은 고정 색, 나머지는 회색 '기타'(설계 §2)
 const PLACE_COLORS = ['bg-blue-500', 'bg-emerald-500', 'bg-amber-500', 'bg-violet-500'];
@@ -115,13 +115,13 @@ export function StatsPanel({ hints, onSeen }: StatsPanelProps) {
       colorOf={colorOf}
       detail={(p) => <Heatmap grid={stats.heatmap[p.key]} />}
       calendarDate={unit === 'month' ? anchor : undefined}
-      empty="이 기간의 체류 기록이 없습니다"
+      empty={t.common.noStaysInPeriod}
     />
   );
 
   return (
     <div className="absolute inset-0 flex flex-col px-4 pt-10 short:pt-2 wide:pt-4">
-      <h1 className="pb-3 text-xl font-bold leading-[44px] text-slate-900 dark:text-slate-100">통계</h1>
+      <h1 className="pb-3 text-xl font-bold leading-[44px] text-slate-900 dark:text-slate-100">{t.stats.title}</h1>
 
       <div className="flex flex-wrap items-center justify-between rounded-[26px] p-1 glass">
         <div className="relative flex gap-0.5">
@@ -131,13 +131,13 @@ export function StatsPanel({ hints, onSeen }: StatsPanelProps) {
               key={u}
               type="button"
               data-selected={unit === u || undefined}
-              aria-label={unseen.includes(u) ? `${UNIT_LABELS[u]} (아직 안 본 통계)` : undefined}
+              aria-label={unseen.includes(u) ? t.stats.unseen(t.stats.units[u]) : undefined}
               onClick={() => changeUnit(u)}
               className={`relative rounded-full px-2 py-2 text-sm font-semibold transition-colors duration-200 motion-reduce:transition-none ${
                 unit === u ? 'text-white' : 'text-slate-900 dark:text-slate-100'
               }`}
             >
-              {UNIT_LABELS[u]}
+              {t.stats.units[u]}
               {unseen.includes(u) && <RedDot className="absolute -right-0.5 top-[3px]" />}
             </button>
           ))}
@@ -146,7 +146,7 @@ export function StatsPanel({ hints, onSeen }: StatsPanelProps) {
           <button
             type="button"
             onClick={() => moveBy(-1)}
-            aria-label="이전 기간"
+            aria-label={t.stats.prevPeriod}
             className="px-1 py-2.5 text-slate-900 dark:text-slate-100"
           >
             <ChevronLeft />
@@ -158,7 +158,7 @@ export function StatsPanel({ hints, onSeen }: StatsPanelProps) {
             type="button"
             onClick={() => moveBy(1)}
             disabled={isCurrentPeriod(unit, anchor, today)}
-            aria-label="다음 기간"
+            aria-label={t.stats.nextPeriod}
             className="px-1 py-2.5 text-slate-900 disabled:opacity-35 dark:text-slate-100"
           >
             <ChevronRight />
@@ -168,7 +168,7 @@ export function StatsPanel({ hints, onSeen }: StatsPanelProps) {
 
       {unseen.length > 0 && (
         <p className="px-1 pt-2.5 text-[13px] leading-[18px] text-slate-900 dark:text-slate-100">
-          {unseen.map((u) => UNIT_LABELS[u]).join('·')} 통계도 볼 수 있어요.
+          {t.stats.unseenNote(unseen.map((u) => t.stats.units[u]))}
         </p>
       )}
 

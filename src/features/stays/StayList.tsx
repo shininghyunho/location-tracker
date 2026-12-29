@@ -6,6 +6,7 @@ import type { SlideDir } from '../../lib/slide';
 import type { StayDraft } from './detectStays';
 import { StayCard } from './StayCard';
 import type { Selection } from './selection';
+import { t } from '../../i18n';
 
 interface StayListProps {
   viewDate: string;
@@ -55,9 +56,9 @@ export function StayList({
               title={
                 isLive
                   ? s.label
-                    ? `${s.label}(현재 위치)`
-                    : '지금 여기'
-                  : (s.label ?? '이름 없는 장소')
+                    ? t.stay.hereNamed(s.label)
+                    : t.stay.here
+                  : (s.label ?? t.unnamedPlace)
               }
               placeLabel={s.label}
               live={isLive}
@@ -82,7 +83,7 @@ export function StayList({
         {/* 진행 중 카드에 삭제는 없다 — 저장 전이라 지울 row가 없고, 그 자리에 있는 한 재계산으로 곧 다시 뜬다 */}
         {ongoing && (
           <StayCard
-            title={ongoingLabel ? `${ongoingLabel}(현재 위치)` : '지금 여기'}
+            title={ongoingLabel ? t.stay.hereNamed(ongoingLabel) : t.stay.here}
             placeLabel={ongoingLabel}
             live
             viewDate={viewDate}
@@ -98,7 +99,7 @@ export function StayList({
 
         {!loading && stays.length === 0 && !ongoing && (
           <li className="p-6 text-center text-sm text-slate-600 dark:text-slate-300">
-            이 날짜의 체류 기록이 없습니다
+            {t.common.noStaysOnDate}
           </li>
         )}
       </ul>

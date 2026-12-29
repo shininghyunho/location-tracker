@@ -1,6 +1,7 @@
 import { runUpdate, useUpdateState } from './appUpdate';
 import type { Proposal } from './proposal';
 import { buttonText, statusText } from './updateText';
+import { t } from '../../i18n';
 
 interface UpdateDialogProps {
   proposal: Proposal;
@@ -24,14 +25,14 @@ export function UpdateDialog({ proposal, onClose }: UpdateDialogProps) {
         onClick={(e) => e.stopPropagation()}
       >
         <h2 id="update-title" className="text-lg font-bold text-slate-900 dark:text-slate-100">
-          새 버전이 나왔어요
+          {t.update.title}
         </h2>
         <p className="mt-2 text-sm text-slate-700 dark:text-slate-200">
           {proposal.current} → <span className="font-semibold">{proposal.latest}</span>
         </p>
         {/* 상태 문구가 나타나도 버튼 위치가 움직이지 않게 두 줄 높이를 비워 둔다 */}
         <p role="status" className="mt-1 min-h-10 text-sm text-slate-600 dark:text-slate-300">
-          {text ?? '업데이트해도 위치 기록은 그대로 남아요.'}
+          {text ?? t.update.keepsData}
         </p>
         <div className="mt-4 flex gap-2">
           <button
@@ -39,7 +40,7 @@ export function UpdateDialog({ proposal, onClose }: UpdateDialogProps) {
             onClick={onClose}
             className="flex-1 glass-button glass-press rounded-lg py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-200"
           >
-            {busy ? '닫기' : '나중에'}
+            {busy ? t.common.close : t.common.later}
           </button>
           <button
             type="button"

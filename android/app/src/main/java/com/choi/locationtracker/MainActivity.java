@@ -18,6 +18,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(CollectorPlugin.class); // super.onCreate가 브릿지를 만들기 전에 등록해야 한다
         registerPlugin(LocationBacklogPlugin.class);
+        registerPlugin(AppLanguage.class);
         DistributionPlugins.register(this);
         super.onCreate(savedInstanceState);
 

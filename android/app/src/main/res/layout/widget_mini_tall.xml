@@ -22,21 +22,21 @@
         <TextView
             android:id="@+id/now_name"
             style="@style/WidgetName"
-            android:text="카페"
+            android:text="@string/widget_sample_cafe"
             android:textSize="20sp" />
 
         <TextView
             android:id="@+id/now_duration"
             style="@style/WidgetDuration"
             android:layout_marginTop="3dp"
-            android:text="1시간 20분째"
+            android:text="@string/widget_sample_now_duration"
             android:textSize="15sp" />
 
         <TextView
             android:id="@+id/now_checked"
             style="@style/WidgetSub"
             android:layout_marginTop="2dp"
-            android:text="14:50 확인"
+            android:text="@string/widget_sample_checked"
             android:textSize="12sp" />
     </LinearLayout>
 
@@ -61,14 +61,15 @@
             android:orientation="vertical">
 
             <TextView
+                android:id="@+id/past_caption"
                 style="@style/WidgetSub"
-                android:text="이전 장소" />
+                android:text="@string/widget_past_place" />
 
             <TextView
                 android:id="@+id/past_name"
                 style="@style/WidgetName"
                 android:layout_marginTop="2dp"
-                android:text="회사"
+                android:text="@string/widget_sample_work"
                 android:textSize="16sp" />
         </LinearLayout>
 
@@ -90,7 +91,7 @@
                 style="@style/WidgetName"
                 android:layout_marginTop="2dp"
                 android:textStyle="normal"
-                android:text="4시간 10분"
+                android:text="@string/widget_sample_work_duration"
                 android:textSize="14sp" />
         </LinearLayout>
     </LinearLayout>

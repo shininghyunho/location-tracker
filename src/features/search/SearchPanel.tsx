@@ -4,16 +4,17 @@ import { getLabelVisitCounts, getStaysByLabel } from '../../db/labels';
 import { fmtDateWithDay, fmtDuration, HOUR_MS, todayStr } from '../../lib/date';
 import { computePlaceSummary } from './placeSummary';
 import { getSearchHistory, pushSearchHistory, removeSearchHistory } from './searchHistory';
+import { t } from '../../i18n';
 
 // 연간 하이라이트와 같은 표기 — 총량은 분까지 쓰면 길어 시간으로 반올림
 function fmtTotal(ms: number): string {
-  return ms < HOUR_MS ? fmtDuration(ms) : `${Math.round(ms / HOUR_MS).toLocaleString()}시간`;
+  return ms < HOUR_MS ? fmtDuration(ms) : t.date.hours(Math.round(ms / HOUR_MS));
 }
 
 function fmtDaysAgo(days: number): string {
-  if (days === 0) return '오늘';
-  if (days === 1) return '어제';
-  return `${days}일 전`;
+  if (days === 0) return t.common.today;
+  if (days === 1) return t.date.yesterday;
+  return t.date.daysAgo(days);
 }
 
 interface SearchPanelProps {
@@ -49,7 +50,7 @@ export function SearchPanel({ onPickDate }: SearchPanelProps) {
 
   return (
     <div className="absolute inset-0 mx-auto flex max-w-[40rem] flex-col px-4 pt-10 short:pt-2 wide:pt-4">
-      <h1 className="pb-3 text-xl font-bold leading-[44px] text-slate-900 dark:text-slate-100">장소 검색</h1>
+      <h1 className="pb-3 text-xl font-bold leading-[44px] text-slate-900 dark:text-slate-100">{t.search.title}</h1>
 
       <div className="flex items-center gap-2 rounded-full px-4 py-3 glass">
         <svg
@@ -66,7 +67,7 @@ export function SearchPanel({ onPickDate }: SearchPanelProps) {
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="장소 이름으로 검색"
+          placeholder={t.search.placeholder}
           className="w-full bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-600 dark:text-slate-100 dark:placeholder:text-slate-300"
         />
       </div>
@@ -77,7 +78,7 @@ export function SearchPanel({ onPickDate }: SearchPanelProps) {
             {q === '' && recent.length > 0 && (
               <section className="glass-card rounded-[22px] py-2">
                 <h3 className="px-4 pb-1 pt-2 text-sm font-bold text-slate-900 dark:text-slate-100">
-                  최근 검색
+                  {t.search.recent}
                 </h3>
                 {recent.map((l) => (
                   <div key={l} className="flex items-center">
@@ -91,7 +92,7 @@ export function SearchPanel({ onPickDate }: SearchPanelProps) {
                     <button
                       type="button"
                       onClick={() => setHistory(removeSearchHistory(l))}
-                      aria-label={`${l} 검색 기록 삭제`}
+                      aria-label={t.search.removeRecent(l)}
                       className="px-4 py-2.5 text-sm text-slate-600 dark:text-slate-400"
                     >
                       ✕
@@ -103,7 +104,7 @@ export function SearchPanel({ onPickDate }: SearchPanelProps) {
             <section className="glass-card rounded-[22px] py-2">
               {q === '' && (
                 <h3 className="px-4 pb-1 pt-2 text-sm font-bold text-slate-900 dark:text-slate-100">
-                  최다 방문
+                  {t.search.mostVisited}
                 </h3>
               )}
               {matches.map((p) => (
@@ -117,13 +118,13 @@ export function SearchPanel({ onPickDate }: SearchPanelProps) {
                     {p.label}
                   </span>
                   <span className="shrink-0 text-xs tabular-nums text-slate-600 dark:text-slate-400">
-                    {p.visits.toLocaleString()}회
+                    {t.stats.visits(p.visits)}
                   </span>
                 </button>
               ))}
               {matches.length === 0 && (
                 <p className="p-4 text-center text-sm text-slate-600 dark:text-slate-400">
-                  일치하는 장소가 없습니다
+                  {t.search.noMatch}
                 </p>
               )}
             </section>
@@ -136,20 +137,20 @@ export function SearchPanel({ onPickDate }: SearchPanelProps) {
                   {selected}
                 </span>
                 <span className="rounded-full bg-blue-600/10 px-2 py-0.5 text-[10px] font-semibold text-blue-700 dark:bg-blue-400/20 dark:text-blue-200">
-                  라벨
+                  {t.search.labelMark}
                 </span>
               </div>
               <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-                방문 {summary.visitCount.toLocaleString()}회 · 총 {fmtTotal(summary.totalMs)}
+                {t.search.summary(summary.visitCount, fmtTotal(summary.totalMs))}
                 {summary.lastVisitDaysAgo !== null &&
-                  ` · 마지막 방문 ${fmtDaysAgo(summary.lastVisitDaysAgo)}`}
+                  ` · ${t.search.lastVisit(fmtDaysAgo(summary.lastVisitDaysAgo))}`}
               </p>
             </section>
 
             <section className="glass-card rounded-[22px] p-4">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">최근 방문</h3>
+              <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">{t.search.recentVisits}</h3>
               <p className="pb-1 pt-0.5 text-xs text-slate-600 dark:text-slate-400">
-                날짜를 누르면 그 날 타임라인으로 이동해요
+                {t.search.recentVisitsDesc}
               </p>
               <ul>
                 {visits.map((v) => (

@@ -3,11 +3,12 @@ import { BottomSheet } from '../../components/BottomSheet';
 import { OptionList } from '../../components/OptionList';
 import { getThemeMode, setThemeMode } from '../../lib/theme';
 import type { ThemeMode } from '../../lib/theme';
+import { t } from '../../i18n';
 
-const OPTIONS: { value: ThemeMode; label: string; desc: string }[] = [
-  { value: 'system', label: '시스템 설정', desc: '폰의 다크 모드 설정을 따라가요' },
-  { value: 'light', label: '라이트 모드', desc: '항상 밝은 화면으로 보여요' },
-  { value: 'dark', label: '다크 모드', desc: '항상 어두운 화면으로 보여요' },
+const options = (): { value: ThemeMode; label: string; desc: string }[] => [
+  { value: 'system', label: t.theme.system, desc: t.theme.systemDesc },
+  { value: 'light', label: t.theme.light, desc: t.theme.lightDesc },
+  { value: 'dark', label: t.theme.dark, desc: t.theme.darkDesc },
 ];
 
 interface ThemeSheetProps {
@@ -24,14 +25,14 @@ export function ThemeSheet({ onClose }: ThemeSheetProps) {
 
   return (
     <BottomSheet onClose={onClose}>
-      <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">테마</h2>
-      <OptionList options={OPTIONS} value={mode} onSelect={select} />
+      <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">{t.theme.title}</h2>
+      <OptionList options={options()} value={mode} onSelect={select} />
       <button
         type="button"
         onClick={onClose}
         className="mt-5 w-full glass-button glass-press rounded-full py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-200"
       >
-        닫기
+        {t.common.close}
       </button>
     </BottomSheet>
   );

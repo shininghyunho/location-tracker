@@ -2,9 +2,12 @@ import type { Stay } from '../../db/stays';
 import { DEFAULT_STAY_PARAMS } from '../stays/stayParams';
 import { haversineM } from '../../lib/geo';
 import { addDaysStr, dayStartTs, HOUR_MS } from '../../lib/date';
+import { t } from '../../i18n';
 
+// 이름 없는 장소를 묶는 키. 화면에는 언어에 맞춰 placeName으로 바꿔 보여준다.
 // 라벨이 실제로 이 문구와 같아도 한 묶음으로 보이는 것뿐이라 개인용 MVP에선 허용
 export const UNLABELED = '이름 없는 장소';
+export const placeName = (key: string) => (key === UNLABELED ? t.unnamedPlace : key);
 
 // 3시간 초과 간격은 수집 공백(앱 꺼짐)으로 보고 이동에서 제외 — 실사용하며 조정할 설정값(설계 §3)
 export const MOVE_MAX_GAP_MS = 3 * HOUR_MS;

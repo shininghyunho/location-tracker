@@ -1,11 +1,15 @@
 // 날짜 문자열(YYYY-MM-DD)·시간 표기 공용 유틸 — 단일 타임존 가정(설계 §3)
 
+import { fmt, t } from '../i18n';
+
 export const HOUR_MS = 3_600_000;
 export const DAY_MS = 86_400_000;
 
 // 달력은 일요일부터, 주 통계와 요일별 표는 월요일부터 시작한다
-export const WEEKDAYS_FROM_SUN = ['일', '월', '화', '수', '목', '금', '토'];
-export const WEEKDAYS_FROM_MON = ['월', '화', '수', '목', '금', '토', '일'];
+const weekdaysFrom = (firstDate: string) =>
+  Array.from({ length: 7 }, (_, i) => fmtWeekday(addDaysStr(firstDate, i)));
+export const weekdaysFromSun = () => weekdaysFrom('2026-01-04');
+export const weekdaysFromMon = () => weekdaysFrom('2026-01-05');
 
 // 정오 기준 Date — 자정 기준이면 타임존 경계에서 날짜가 밀릴 수 있다
 export function toDate(dateStr: string): Date {
@@ -26,11 +30,17 @@ export function addDaysStr(dateStr: string, delta: number): string {
   return toDateStr(d);
 }
 
-const DAY_NAMES = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
+// 아래 표기는 모두 지금 고른 언어를 따른다. 예시는 한국어
+export const fmtWeekday = (dateStr: string) => fmt.weekday(toDate(dateStr)); // '일'
+export const fmtWeekdayLong = (dateStr: string) => fmt.weekdayLong(toDate(dateStr)); // '일요일'
+export const fmtMonthDay = (dateStr: string) => fmt.monthDay(toDate(dateStr)); // '7월 5일'
+export const fmtMonthDayWeekday = (dateStr: string) =>
+  t.date.monthDayWeekday(fmtMonthDay(dateStr), fmtWeekday(dateStr)); // '7월 5일 (일)'
+export const fmtMonth = (dateStr: string) => t.date.month(dateStr, fmt.monthName(toDate(dateStr))); // '2026-07'
+export const fmtMonthName = (idx: number) => fmt.monthName(new Date(2026, idx, 1)); // 0 → '1월'
 
-export function fmtDateWithDay(dateStr: string): string {
-  return `${dateStr}(${DAY_NAMES[toDate(dateStr).getDay()]})`;
-}
+export const fmtDateWithDay = (dateStr: string) =>
+  t.date.withWeekday(dateStr, fmtWeekday(dateStr), fmtMonthDay(dateStr)); // '2026-07-05(일요일)'
 
 // '2026-07-05' → 5
 export const dayNo = (dateStr: string) => Number(dateStr.slice(8, 10));
@@ -42,5 +52,5 @@ export function dayStartTs(dateStr: string): string {
 export function fmtDuration(ms: number): string {
   const min = Math.round(ms / 60_000);
   const h = Math.floor(min / 60);
-  return h > 0 ? `${h}시간 ${min % 60}분` : `${min}분`;
+  return t.date.duration(h, min % 60);
 }

@@ -4,13 +4,14 @@ import { BottomSheet } from '../../components/BottomSheet';
 import { OptionList } from '../../components/OptionList';
 import { getUsedBytes } from '../../db/client';
 import { fmtBytes, getStorageLimit, setStorageLimit, STORAGE_LIMITS } from './storageLimit';
+import { t } from '../../i18n';
 
-const OPTIONS: { value: number | null; label: string; desc: string }[] = [
-  { value: null, label: '제한 없음', desc: '용량 때문에 기록을 지우지 않아요' },
+const options = (): { value: number | null; label: string; desc: string }[] => [
+  { value: null, label: t.storage.unlimited, desc: t.storage.unlimitedDesc },
   ...STORAGE_LIMITS.map((limit) => ({
     value: limit,
     label: fmtBytes(limit),
-    desc: `${fmtBytes(limit)}를 넘으면 오래된 위치부터 지워요`,
+    desc: t.storage.limitDesc(fmtBytes(limit)),
   })),
 ];
 
@@ -28,9 +29,7 @@ export function StorageSheet({ onClose }: StorageSheetProps) {
       const now = await getUsedBytes();
       if (
         now > value &&
-        !window.confirm(
-          `지금 ${fmtBytes(now)}를 쓰고 있어요. ${fmtBytes(value)}로 제한하면 오래된 위치가 지워지고 되돌릴 수 없어요. 계속할까요?`,
-        )
+        !window.confirm(t.storage.confirm(fmtBytes(now), fmtBytes(value)))
       ) {
         return;
       }
@@ -41,21 +40,20 @@ export function StorageSheet({ onClose }: StorageSheetProps) {
 
   return (
     <BottomSheet onClose={onClose}>
-      <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">저장 용량</h2>
+      <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">{t.storage.title}</h2>
       <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-        현재 사용량 {used === undefined ? '확인 중…' : fmtBytes(used)}
+        {t.storage.used(used === undefined ? t.storage.checking : fmtBytes(used))}
       </p>
-      <OptionList options={OPTIONS} value={limit} onSelect={(v) => void select(v)} />
+      <OptionList options={options()} value={limit} onSelect={(v) => void select(v)} />
       <p className="mt-2.5 text-xs text-slate-600 dark:text-slate-400">
-        앱을 열 때 하루 한 번 확인해요. 위치를 지운 날은 지도에 이동 경로가 나오지 않지만, 머문 장소와
-        통계는 남아요.
+        {t.storage.note}
       </p>
       <button
         type="button"
         onClick={onClose}
         className="mt-5 w-full glass-button glass-press rounded-full py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-200"
       >
-        닫기
+        {t.common.close}
       </button>
     </BottomSheet>
   );

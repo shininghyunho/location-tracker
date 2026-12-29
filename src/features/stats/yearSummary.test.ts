@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { YearStatsResult } from './computeYearStats';
-import { josa, yearSummary } from './yearSummary';
+import { josa } from '../../i18n/josa';
+import { yearSummary } from './yearSummary';
 
 const EMPTY: YearStatsResult = {
   refDate: '2026-12-27',

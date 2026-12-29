@@ -1,22 +1,24 @@
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { ChevronDown } from '../../components/icons';
-import { fmtDuration, WEEKDAYS_FROM_MON } from '../../lib/date';
-import { UNLABELED } from './computeStats';
+import { fmtDuration, weekdaysFromMon } from '../../lib/date';
+import { placeName, UNLABELED } from './computeStats';
 import type { PlaceStat } from './computeStats';
 import { PlaceCalendar } from './PlaceCalendar';
 import { finishTapHint, shouldShowTapHint } from './placeTapHint';
 import { Card, SUB } from './StatsCard';
 import { TapHint } from './TapHint';
+import { t } from '../../i18n';
 
 // 요일별 시간대 표 — 주·월·연에서 장소를 펼치면 나온다
 export function Heatmap({ grid }: { grid: number[][] }) {
+  const weekdays = weekdaysFromMon();
   const maxCell = Math.max(1, ...grid.flat());
   return (
     <div className="mt-2 flex flex-col gap-0.5">
       {grid.map((row, w) => (
-        <div key={WEEKDAYS_FROM_MON[w]} className="flex items-center gap-0.5">
-          <span className="w-4 text-[10px] text-slate-600 dark:text-slate-400">{WEEKDAYS_FROM_MON[w]}</span>
+        <div key={weekdays[w]} className="flex items-center gap-0.5">
+          <span className="w-6 text-[10px] text-slate-600 dark:text-slate-400">{weekdays[w]}</span>
           {row.map((ms, h) => (
             <div
               key={h}
@@ -26,12 +28,10 @@ export function Heatmap({ grid }: { grid: number[][] }) {
           ))}
         </div>
       ))}
-      <div className="flex justify-between pl-4 text-[10px] text-slate-600 dark:text-slate-400">
-        <span>0시</span>
-        <span>6시</span>
-        <span>12시</span>
-        <span>18시</span>
-        <span>24시</span>
+      <div className="flex justify-between pl-6 text-[10px] text-slate-600 dark:text-slate-400">
+        {[0, 6, 12, 18, 24].map((h) => (
+          <span key={h}>{t.date.clockHour(h)}</span>
+        ))}
       </div>
     </div>
   );
@@ -70,7 +70,10 @@ export function PlaceList<P extends PlaceStat>({
   };
   const max = Math.max(1, ...places.map((p) => p[barBy]));
   return (
-    <Card title="머문 곳" desc={barBy === 'durationMs' ? '오래 머문 순서' : '많이 간 순서'}>
+    <Card
+      title={t.stats.placesTitle}
+      desc={barBy === 'durationMs' ? t.stats.byDuration : t.stats.byVisits}
+    >
       {places.length === 0 && <p className={SUB}>{empty}</p>}
       <ul className="flex flex-col gap-0.5">
         {places.map((p, i) => {
@@ -88,10 +91,10 @@ export function PlaceList<P extends PlaceStat>({
                     className={`min-w-0 grow font-semibold ${unlabeled ? 'text-slate-600 dark:text-slate-300' : ''}`}
                   >
                     {ranked && `${i + 1}. `}
-                    {p.key}
+                    {placeName(p.key)}
                   </span>
                   <span className="whitespace-nowrap tabular-nums text-slate-600 dark:text-slate-300">
-                    {fmtDuration(p.durationMs)} · {p.visitCount.toLocaleString()}회
+                    {fmtDuration(p.durationMs)} · {t.stats.visits(p.visitCount)}
                   </span>
                   <span
                     className={`shrink-0 transition-transform motion-reduce:transition-none ${

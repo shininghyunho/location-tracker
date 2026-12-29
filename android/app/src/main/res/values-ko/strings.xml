@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">위치트래커</string>
+    <string name="title_activity_main">위치트래커</string>
+    <string name="error_location_permission">위치 권한이 없습니다</string>
+    <string name="error_battery_settings">배터리 설정 창을 열지 못했습니다</string>
+    <string name="error_position_not_found">현재 위치를 찾지 못했습니다</string>
+    <string name="error_position_failed">현재 위치 조회 실패: %s</string>
+    <string name="error_backlog_read">백로그 읽기 실패: %s</string>
+    <string name="error_backlog_remove">백로그 삭제 실패: %s</string>
+    <string name="collector_channel">위치 수집</string>
+    <string name="collector_title">위치 수집 중</string>
+    <string name="collector_text">이동 기록을 저장하고 있습니다.</string>
+
+    <!-- 위젯. 시간 표기는 앱의 date.duration과 같다 -->
+    <string name="widget_link">이전 장소와 지금 장소</string>
+    <string name="widget_mini">지금 장소</string>
+    <string name="widget_list">최근 장소 세 곳</string>
+    <string name="widget_link_description">바로 전에 있던 곳에서 지금 있는 곳까지 이어서 보여줍니다. 키우면 그 전 장소도 나옵니다</string>
+    <string name="widget_mini_description">지금 있는 곳과 머문 시간을 보여줍니다. 키우면 이전 장소도 함께 나옵니다</string>
+    <string name="widget_list_description">최근에 머문 세 곳을 최신순으로 보여줍니다. 키우면 다섯 곳까지 나옵니다</string>
+    <string name="widget_loading">불러오는 중</string>
+    <string name="widget_now">지금</string>
+    <string name="widget_now_place">지금 장소</string>
+    <string name="widget_past_place">이전 장소</string>
+    <string name="widget_no_past">이전 장소 없음</string>
+    <string name="widget_unnamed">이름 없는 장소</string>
+    <string name="widget_moving">이동 중</string>
+    <string name="widget_no_record">기록 없음</string>
+    <string name="widget_duration_hours">%1$d시간 %2$d분</string>
+    <string name="widget_duration_minutes">%1$d분</string>
+    <string name="widget_lasting">%s째</string>
+    <string name="widget_checked">%s 확인</string>
+    <string name="widget_yesterday">어제 %s</string>
+
+    <!-- 위젯 목록의 미리보기에 나오는 예시 -->
+    <string name="widget_sample_home">집</string>
+    <string name="widget_sample_work">회사</string>
+    <string name="widget_sample_cafe">카페</string>
+    <string name="widget_sample_now_duration">1시간 20분째</string>
+    <string name="widget_sample_home_duration">8시간 30분</string>
+    <string name="widget_sample_work_duration">4시간 10분</string>
+    <string name="widget_sample_checked">14:50 확인</string>
+</resources>

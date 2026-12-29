@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { BottomSheet } from '../../components/BottomSheet';
 import type { LocationPermission } from './collectorPlugin';
+import { t } from '../../i18n';
 
 interface CollectorSheetProps {
   isCollecting: boolean;
@@ -17,13 +18,13 @@ interface CollectorSheetProps {
 function permLabel(status: LocationPermission | null): string {
   switch (status) {
     case 'always':
-      return '항상 허용';
+      return t.collector.always;
     case 'whenInUse':
-      return '앱 사용 중만 허용';
+      return t.collector.whenInUse;
     case 'denied':
-      return '거부됨';
+      return t.collector.denied;
     default:
-      return '미확인';
+      return t.collector.unknown;
   }
 }
 
@@ -42,10 +43,10 @@ export function CollectorSheet({
   const [confirmStop, setConfirmStop] = useState(false);
   return (
     <BottomSheet onClose={onClose}>
-      <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">수집 상태</h2>
+      <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">{t.collector.title}</h2>
       <dl className="mt-3 space-y-1.5 text-sm">
         <div className="flex justify-between">
-          <dt className="text-slate-600 dark:text-slate-300">상태</dt>
+          <dt className="text-slate-600 dark:text-slate-300">{t.collector.status}</dt>
           <dd
             className={
               isCollecting
@@ -53,29 +54,29 @@ export function CollectorSheet({
                 : 'font-semibold text-slate-600 dark:text-slate-300'
             }
           >
-            {isCollecting ? '켜짐 · 1분 간격' : '꺼짐'}
+            {isCollecting ? t.collector.on : t.collector.off}
           </dd>
         </div>
         <div className="flex justify-between">
-          <dt className="text-slate-600 dark:text-slate-300">위치 권한</dt>
+          <dt className="text-slate-600 dark:text-slate-300">{t.collector.permission}</dt>
           <dd className="text-slate-700 dark:text-slate-300">{permLabel(permStatus)}</dd>
         </div>
         <div className="flex justify-between">
-          <dt className="text-slate-600 dark:text-slate-300">누적 위치</dt>
+          <dt className="text-slate-600 dark:text-slate-300">{t.collector.total}</dt>
           <dd className="text-slate-700 dark:text-slate-300">
-            {totalPoints.toLocaleString()} points
+            {t.collector.points(totalPoints)}
           </dd>
         </div>
       </dl>
       {isCollecting && batteryExempt === false && (
         <div className="mt-3 rounded-[18px] bg-amber-50 p-3 text-sm text-amber-800 dark:bg-amber-950 dark:text-amber-200">
-          <p>배터리 절약 때문에 기록이 끊길 수 있어요.</p>
+          <p>{t.collector.batteryWarning}</p>
           <button
             type="button"
             onClick={onBattery}
             className="mt-2 rounded-full bg-amber-500 px-3 py-1.5 text-xs font-semibold text-white"
           >
-            끊기지 않게 설정
+            {t.collector.batteryFix}
           </button>
         </div>
       )}
@@ -86,12 +87,12 @@ export function CollectorSheet({
             onClick={onStart}
             className="w-full rounded-full bg-blue-600 py-2.5 text-sm font-semibold text-white"
           >
-            수집 시작
+            {t.collector.start}
           </button>
         ) : confirmStop ? (
           <div>
             <p className="text-sm text-red-700 dark:text-red-300">
-              중지하면 다시 켤 때까지 이동이 기록되지 않아요.
+              {t.collector.stopWarning}
             </p>
             <div className="mt-2 flex gap-2">
               <button
@@ -99,14 +100,14 @@ export function CollectorSheet({
                 onClick={() => setConfirmStop(false)}
                 className="flex-1 glass-button glass-press rounded-full py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-200"
               >
-                계속 수집
+                {t.collector.keep}
               </button>
               <button
                 type="button"
                 onClick={onStop}
                 className="flex-1 rounded-full bg-red-600 py-2.5 text-sm font-semibold text-white"
               >
-                정말 중지
+                {t.collector.confirmStop}
               </button>
             </div>
           </div>
@@ -116,7 +117,7 @@ export function CollectorSheet({
             onClick={() => setConfirmStop(true)}
             className="w-full glass-button glass-press rounded-full py-2.5 text-sm font-semibold text-red-700 dark:text-red-300"
           >
-            수집 중지
+            {t.collector.stop}
           </button>
         )}
       </div>

@@ -5,8 +5,8 @@ import { MOVE_MAX_GAP_MS, UNLABELED } from './computeStats';
 import { findNewPlaces, HISTORY_MIN_DAYS } from './dayHistory';
 import type { DayFacts, DayHistory } from './dayHistory';
 import { shiftPeriod } from './period';
-import { josa } from './yearSummary';
-import type { TextPart } from './yearSummary';
+import { t } from '../../i18n';
+import type { TextPart } from '../../i18n/richText';
 
 // 아래 기준값은 실데이터(2026-12-27)로 결과를 보고 정했다 — 실사용하며 조정할 설정값
 export const SLEEP_TIME = 'T04:00:00.000+09:00'; // 이 시각에 머문 곳을 그날 잔 곳으로 본다
@@ -14,7 +14,7 @@ const HOME_MIN_NIGHTS = 3; // 한 달에 이만큼 잔 곳은 들르는 곳이 �
 export const HOME_MIN_TOTAL_NIGHTS = 20; // 전체 기간에 이만큼 잔 곳은 그 달에 하루만 들러도 지내는 곳이다
 const MIN_DAYS = 10;
 const MIN_RECORDED_RATIO = 0.8; // 기록이 이보다 많이 빠지면 간격·유형을 말하지 않는다
-const FAR_RATIO = 1.7; // 지난 달들의 하루 평균 이동 거리 중앙값의 몇 배부터 '멀리 이동한 달'인지
+const FAR_RATIO = 1.7; // 지난 달들의 하루 평균 이동 거리 중앙값의 몇 배부터 t.month.types.far인지
 const FAR_MIN_MONTHS = 3;
 const SECOND_HOME_NIGHTS = 5;
 const OFTEN_DAYS = 12;
@@ -211,52 +211,35 @@ function pastDailyDistances(history: DayHistory, month: string): number[] {
 
 // 위에서부터 먼저 맞는 유형 하나만 고른다
 function monthType(m: MonthData, moved: boolean, pastDaily: number[], isCurrent: boolean): string {
-  if (isCurrent && m.dates.length < MIN_DAYS) return '아직 진행 중인 달';
-  if (!m.enough) return '기록이 부족한 달';
-  if (moved) return '지내는 곳이 바뀐 달';
+  if (isCurrent && m.dates.length < MIN_DAYS) return t.month.types.ongoing;
+  if (!m.enough) return t.month.types.sparse;
+  if (moved) return t.month.types.moved;
   const daily = m.distanceM / m.recorded.length;
   if (pastDaily.length >= FAR_MIN_MONTHS && daily >= median(pastDaily) * FAR_RATIO) {
-    return '멀리 이동한 달';
+    return t.month.types.far;
   }
   const lived = labeledSleeps(m).filter((s) => s.nights >= SECOND_HOME_NIGHTS).length;
-  if (lived >= 2) return `${lived === 2 ? '두' : '여러'} 곳에서 지낸 달`;
+  if (lived >= 2) return lived === 2 ? t.month.types.twoHomes : t.month.types.manyHomes;
   const [often] = byDaysDesc(m);
-  if (often && often[1].length >= OFTEN_DAYS) return `${often[0]}에 자주 간 달`;
-  if (m.recorded.filter((d) => d.moves === 0).length >= HOMEBODY_DAYS) return '외출이 적은 달';
-  return '평소와 비슷한 달';
+  if (often && often[1].length >= OFTEN_DAYS) return t.month.typeOften(often[0]);
+  if (m.recorded.filter((d) => d.moves === 0).length >= HOMEBODY_DAYS) return t.month.types.home;
+  return t.month.types.usual;
 }
 
 function summarize(m: MonthData, moved: { from: string; to: string } | null): TextPart[][] {
   const lines: TextPart[][] = [];
   const [first, second] = labeledSleeps(m);
+  const stay = (s: SleepCount) => ({ place: s.key, nights: s.nights });
   if (moved) {
-    lines.push([
-      { text: '가장 많이 잔 곳이 ' },
-      { text: `${moved.from}에서 ${moved.to}${josa(moved.to, '으로')}`, bold: true },
-      { text: ' 바뀌었습니다.' },
-    ]);
+    lines.push(t.month.movedHome(moved.from, moved.to));
   } else if (first) {
-    const line: TextPart[] = [{ text: first.key, bold: true }, { text: `에서 ${first.nights}일` }];
-    if (second && second.nights >= HOME_MIN_NIGHTS) {
-      line.push(
-        { text: ', ' },
-        { text: second.key, bold: true },
-        { text: `에서 ${second.nights}일` },
-      );
-    }
-    lines.push([...line, { text: ' 잤습니다.' }]);
+    lines.push(
+      t.month.slept(stay(first), second && second.nights >= HOME_MIN_NIGHTS ? stay(second) : null),
+    );
   }
 
   const [often] = byDaysDesc(m);
-  if (often && often[1].length >= 3) {
-    lines.push([
-      { text: '지낸 곳을 빼면 ' },
-      { text: often[0], bold: true },
-      { text: '에 가장 자주, ' },
-      { text: `${often[1].length}일`, bold: true },
-      { text: ' 갔습니다.' },
-    ]);
-  }
+  if (often && often[1].length >= 3) lines.push(t.month.often(often[0], often[1].length));
 
   const top3 = m.recorded
     .map((d) => d.distanceM)
@@ -264,11 +247,7 @@ function summarize(m: MonthData, moved: { from: string; to: string } | null): Te
     .slice(0, 3)
     .reduce((sum, v) => sum + v, 0);
   if (m.enough && m.distanceM >= TOP3_MIN_M && top3 >= m.distanceM * TOP3_SHARE) {
-    lines.push([
-      { text: `이동 거리 ${Math.round(m.distanceM / 1000).toLocaleString()}km 중 ` },
-      { text: `${Math.round((top3 / m.distanceM) * 100)}%`, bold: true },
-      { text: '를 3일 동안 이동했습니다.' },
-    ]);
+    lines.push(t.month.top3(t.stats.kmInt(m.distanceM), Math.round((top3 / m.distanceM) * 100)));
   }
   return lines;
 }
@@ -294,13 +273,13 @@ function findKeyDays(m: MonthData, newCount: Map<string, number>): KeyDay[] {
       unnamed: day.places - day.msByLabel.size,
     });
   };
-  const km = (v: number) => `${(v / 1000).toFixed(1)}km`;
-  add('가장 멀리 이동한 날', (d) => d.distanceM, 10_000, km);
-  add('여러 곳에 들른 날', (d) => d.places, 4, (v) => `${v}곳`);
-  add('새로운 곳에 많이 간 날', (d) => newCount.get(d.date) ?? 0, 2, (v) => `새로운 곳 ${v}곳`);
+  const { keyDay } = t.month;
+  add(keyDay.farthest, (d) => d.distanceM, 10_000, t.stats.km);
+  add(keyDay.many, (d) => d.places, 4, t.stats.placeCount);
+  add(keyDay.fresh, (d) => newCount.get(d.date) ?? 0, 2, t.month.newPlaceCount);
   while (found.length < KEY_DAY_LIMIT) {
     const before = found.length;
-    add('그다음 멀리 이동한 날', (d) => d.distanceM, 10_000, km);
+    add(keyDay.nextFarthest, (d) => d.distanceM, 10_000, t.stats.km);
     if (found.length === before) break;
   }
   return found;
@@ -372,10 +351,10 @@ function findStreaks(m: MonthData, sleepOf: Map<string, string>): Streak[] {
     return run && { name, ...run };
   };
   return [
-    longest(byDaysDesc(m).map(([key, dates]) => named(`${key}에 간 날`, (d) => dates.includes(d)))),
-    longest(labeledSleeps(m).map(({ key }) => named(`${key}에서 잔 날`, (d) => sleepOf.get(d) === key))),
-    named('외출한 날', (d) => (moves.get(d) ?? 0) > 0),
-    named('외출하지 않은 날', (d) => moves.get(d) === 0),
+    longest(byDaysDesc(m).map(([key, dates]) => named(t.month.streakVisit(key), (d) => dates.includes(d)))),
+    longest(labeledSleeps(m).map(({ key }) => named(t.month.streakSleep(key), (d) => sleepOf.get(d) === key))),
+    named(t.month.streakOut, (d) => (moves.get(d) ?? 0) > 0),
+    named(t.month.streakIn, (d) => moves.get(d) === 0),
   ].filter((s) => s !== null);
 }
 

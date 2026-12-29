@@ -85,10 +85,11 @@ abstract class PlaceWidget extends AppWidgetProvider {
         if (manager == null) return; // 위젯을 지원하지 않는 기기
         try {
             WidgetText text = null;
+            Context localized = AppLanguage.localized(context);
             for (PlaceWidget widget : new PlaceWidget[]{new LinkWidget(), new MiniWidget(), new ListWidget()}) {
                 for (int id : manager.getAppWidgetIds(new ComponentName(context, widget.getClass()))) {
                     if (text == null) text = read(context);
-                    manager.updateAppWidget(id, widget.renderForSizes(context, text, id, manager.getAppWidgetOptions(id)));
+                    manager.updateAppWidget(id, widget.renderForSizes(localized, text, id, manager.getAppWidgetOptions(id)));
                 }
             }
         } catch (RuntimeException e) {
@@ -119,7 +120,7 @@ abstract class PlaceWidget extends AppWidgetProvider {
 
     private static WidgetText read(Context context) {
         try (AppDatabase db = AppDatabase.open(context)) {
-            return new WidgetText(PlaceTimeline.load(db, LocationStore.get(context), PAST_LIMIT),
+            return new WidgetText(context, PlaceTimeline.load(db, LocationStore.get(context), PAST_LIMIT),
                     CollectorState.isEnabled(context), System.currentTimeMillis());
         }
     }

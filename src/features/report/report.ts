@@ -4,6 +4,7 @@ import { Device } from '@capacitor/device';
 import { appLog } from '../../lib/appLog';
 import { getErrorLog } from '../../lib/errorLog';
 import type { ReportImage } from './image';
+import { t } from '../../i18n';
 
 const REPORT_URL = 'https://location-tracker-report.shininghyunho.workers.dev/reports';
 const TIMEOUT_MS = 15_000;
@@ -15,14 +16,8 @@ const APP_VERSION_MAX = 30;
 const DEVICE_MAX = 100;
 const ERROR_MAX = 300;
 
-export type Category = 'record' | 'button' | 'screen' | 'other';
-
-export const CATEGORIES: { value: Category; label: string; desc: string }[] = [
-  { value: 'record', label: '기록이 안 되거나 틀려요', desc: '머문 곳이나 이동이 실제와 달라요' },
-  { value: 'button', label: '버튼을 눌러도 안 돼요', desc: '가져오기, 내보내기, 저장 등' },
-  { value: 'screen', label: '화면이 이상해요', desc: '글자가 잘리거나 겹쳐 보여요' },
-  { value: 'other', label: '그 밖의 문제', desc: '다음 단계에서 직접 적어요' },
-];
+export const CATEGORIES = ['record', 'button', 'screen', 'other'] as const;
+export type Category = (typeof CATEGORIES)[number];
 
 export interface ReportDraft {
   category: Category | null;
@@ -51,9 +46,9 @@ async function readAppVersion(): Promise<string> {
 async function readDevice(): Promise<string> {
   try {
     const { manufacturer, model, platform, osVersion } = await Device.getInfo();
-    return `${manufacturer} ${model}, ${platform === 'android' ? '안드로이드' : platform} ${osVersion}`;
+    return `${manufacturer} ${model}, ${platform === 'android' ? t.report.android : platform} ${osVersion}`;
   } catch {
-    return '알 수 없음';
+    return t.report.unknownDevice;
   }
 }
 
@@ -66,7 +61,7 @@ export async function buildReport(category: Category, message: string): Promise<
     appVersion: appVersion.slice(0, APP_VERSION_MAX),
     device: device.slice(0, DEVICE_MAX),
     errors: getErrorLog().map(({ tag, message: text, count }) =>
-      `[${tag}] ${text}${count > 1 ? ` (${count}번)` : ''}`.slice(0, ERROR_MAX),
+      `[${tag}] ${text}${count > 1 ? ` ${t.report.repeated(count)}` : ''}`.slice(0, ERROR_MAX),
     ),
   };
 }

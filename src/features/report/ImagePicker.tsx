@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import type { ChangeEvent } from 'react';
 import { IMAGE_TYPES, imageSrc, MAX_IMAGES, toReportImage } from './image';
 import type { ReportImage } from './image';
+import { t } from '../../i18n';
 
 interface ImagePickerProps {
   images: ReportImage[];
@@ -32,8 +33,8 @@ export function ImagePicker({ images, busy, onBusyChange, onAdd, onRemove }: Ima
       if (image) added.push(image);
     }
     onAdd(added);
-    if (added.length < picked.length) setNotice('추가하지 못한 이미지가 있어요. PNG, JPG, WebP만 넣을 수 있어요.');
-    else if (files.length > room) setNotice(`이미지는 ${MAX_IMAGES}장까지 넣을 수 있어요.`);
+    if (added.length < picked.length) setNotice(t.report.imageRejected);
+    else if (files.length > room) setNotice(t.report.imageLimit(MAX_IMAGES));
     else setNotice(null);
     onBusyChange(false);
   };
@@ -41,7 +42,7 @@ export function ImagePicker({ images, busy, onBusyChange, onAdd, onRemove }: Ima
   return (
     <div className="mt-3">
       <div className="flex justify-between text-sm">
-        <span className="font-semibold text-slate-900 dark:text-slate-100">이미지 (선택)</span>
+        <span className="font-semibold text-slate-900 dark:text-slate-100">{t.report.images}</span>
         <span className="font-semibold text-slate-600 dark:text-slate-300">
           {images.length}/{MAX_IMAGES}
         </span>
@@ -49,10 +50,10 @@ export function ImagePicker({ images, busy, onBusyChange, onAdd, onRemove }: Ima
       <div className="mt-2 grid grid-cols-3 gap-2">
         {images.map((image, i) => (
           <div key={image.id} className={`relative overflow-hidden ring-1 ring-slate-900/15 dark:ring-white/20 ${SLOT}`}>
-            <img src={imageSrc(image)} alt={`첨부 이미지 ${i + 1}`} className="h-full w-full object-cover" />
+            <img src={imageSrc(image)} alt={t.report.imageAlt(i + 1)} className="h-full w-full object-cover" />
             <button
               type="button"
-              aria-label={`이미지 ${i + 1} 빼기`}
+              aria-label={t.report.imageRemove(i + 1)}
               onClick={() => {
                 setNotice(null);
                 onRemove(image.id);
@@ -70,19 +71,19 @@ export function ImagePicker({ images, busy, onBusyChange, onAdd, onRemove }: Ima
         {room > 0 && (
           <button
             type="button"
-            aria-label="이미지 추가"
+            aria-label={t.report.imageAdd}
             disabled={busy}
             onClick={() => inputRef.current?.click()}
             className={`glass-press flex flex-col items-center justify-center gap-1 border-[1.5px] border-dashed border-slate-500 text-sm font-semibold text-blue-700 disabled:opacity-60 dark:border-slate-400 dark:text-blue-300 ${SLOT}`}
           >
             {busy ? (
-              '넣는 중…'
+              t.report.adding
             ) : (
               <>
                 <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
                   <path d="M12 5v14M5 12h14" />
                 </svg>
-                추가
+                {t.report.add}
               </>
             )}
           </button>
@@ -94,7 +95,7 @@ export function ImagePicker({ images, busy, onBusyChange, onAdd, onRemove }: Ima
       <input
         ref={inputRef}
         type="file"
-        aria-label="이미지 파일"
+        aria-label={t.report.imageFile}
         accept={IMAGE_TYPES.join(',')}
         multiple
         className="hidden"

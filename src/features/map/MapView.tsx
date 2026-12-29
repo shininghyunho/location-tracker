@@ -3,6 +3,7 @@ import { Capacitor } from '@capacitor/core';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { Collector } from '../collector/collectorPlugin';
+import { t } from '../../i18n';
 
 interface LatLng {
   lat: number;
@@ -201,7 +202,7 @@ export function MapView({
         type="button"
         onClick={onMyLocation}
         disabled={locating}
-        aria-label="내 위치"
+        aria-label={t.home.myLocation}
         className={`glass glass-press absolute right-2.5 top-2.5 z-map-control rounded-full p-2.5 text-slate-900 disabled:text-slate-400 dark:text-slate-100 dark:disabled:text-slate-500 ${
           locating ? 'animate-pulse' : ''
         }`}

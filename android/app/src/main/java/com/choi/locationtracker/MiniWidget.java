@@ -44,11 +44,12 @@ public class MiniWidget extends PlaceWidget {
                 wide ? R.layout.widget_mini_wide : R.layout.widget_mini);
         if (prefs(context).getBoolean(String.valueOf(widgetId), false)) {
             WidgetText.Past past = text.past.isEmpty() ? null : text.past.get(0);
-            setTextOrHide(views, R.id.caption, "이전 장소");
-            views.setTextViewText(R.id.name, past == null ? "기록 없음" : past.name);
+            setTextOrHide(views, R.id.caption, context.getString(R.string.widget_past_place));
+            views.setTextViewText(R.id.name, past == null ? context.getString(R.string.widget_no_record) : past.name);
             setTextOrHide(views, R.id.duration, past == null ? null : past.duration);
         } else {
-            setTextOrHide(views, R.id.caption, wide && text.checked == null ? "지금 장소" : text.checked);
+            setTextOrHide(views, R.id.caption, wide && text.checked == null
+                    ? context.getString(R.string.widget_now_place) : text.checked);
             views.setTextViewText(R.id.name, text.name);
             setTextOrHide(views, R.id.duration, text.duration);
         }
@@ -67,7 +68,8 @@ public class MiniWidget extends PlaceWidget {
         views.setTextViewText(R.id.now_name, text.name);
         setTextOrHide(views, R.id.now_duration, text.duration);
         setTextOrHide(views, R.id.now_checked, text.checked);
-        views.setTextViewText(R.id.past_name, past == null ? "기록 없음" : past.name);
+        views.setTextViewText(R.id.past_caption, context.getString(R.string.widget_past_place));
+        views.setTextViewText(R.id.past_name, past == null ? context.getString(R.string.widget_no_record) : past.name);
         views.setTextViewText(R.id.past_range, past == null ? null : past.range);
         views.setTextViewText(R.id.past_duration, past == null ? null : past.duration);
         views.setViewVisibility(R.id.past_time, wide && past != null ? View.VISIBLE : View.GONE);

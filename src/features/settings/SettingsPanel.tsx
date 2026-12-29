@@ -3,6 +3,7 @@ import { RedDot } from '../../components/RedDot';
 import type { Overlay } from '../../lib/overlay';
 import type { Hints } from '../hints/hints';
 import type { ImportProgress } from '../import/importTimeline';
+import { t } from '../../i18n';
 
 interface SettingsPanelProps {
   importing: ImportProgress | null;
@@ -11,12 +12,17 @@ interface SettingsPanelProps {
 }
 
 // hint는 빨간 점이 있는 동안에만 이름 아래에 보여 주는 설명
-const ITEMS: { overlay: Overlay; label: string; hint?: { key: 'theme' | 'about'; text: string } }[] = [
-  { overlay: 'backup', label: '내보내기' },
-  { overlay: 'storage', label: '저장 용량' },
-  { overlay: 'theme', label: '테마', hint: { key: 'theme', text: '밝은 화면과 어두운 화면 고르기' } },
-  { overlay: 'report', label: '버그 신고' },
-  { overlay: 'about', label: '앱 정보', hint: { key: 'about', text: '앱 소개와 버전 확인' } },
+const items = (): {
+  overlay: NonNullable<Overlay>;
+  label: string;
+  hint?: { key: 'theme' | 'about'; text: string };
+}[] => [
+  { overlay: 'backup', label: t.settings.export },
+  { overlay: 'storage', label: t.settings.storage },
+  { overlay: 'theme', label: t.settings.theme, hint: { key: 'theme', text: t.settings.themeHint } },
+  { overlay: 'language', label: t.settings.language },
+  { overlay: 'report', label: t.settings.report },
+  { overlay: 'about', label: t.settings.about, hint: { key: 'about', text: t.settings.aboutHint } },
 ];
 
 const ROW =
@@ -30,7 +36,7 @@ export function SettingsPanel({ importing, hints, onOpen }: SettingsPanelProps) 
       : '';
   return (
     <div className="absolute inset-0 mx-auto max-w-[40rem] overflow-y-auto overscroll-contain px-4 pb-3 pt-10 short:pt-2 wide:pt-4 text-slate-900 dark:text-slate-100">
-      <h1 className="text-xl font-bold leading-[44px]">설정</h1>
+      <h1 className="text-xl font-bold leading-[44px]">{t.settings.title}</h1>
       <div className="glass-card mt-3 overflow-hidden rounded-[22px] py-1.5">
         <button
           type="button"
@@ -39,16 +45,16 @@ export function SettingsPanel({ importing, hints, onOpen }: SettingsPanelProps) 
           className={ROW}
         >
           <span className={NAME}>
-            {importing ? `가져오는 중…${percent}` : '가져오기'}
-            {hints.importGuide && <RedDot label="새 안내 있음" />}
+            {importing ? `${t.home.importing}${percent}` : t.settings.import}
+            {hints.importGuide && <RedDot label={t.common.newGuide} />}
           </span>
           <ChevronRight />
         </button>
-        {ITEMS.map(({ overlay, label, hint }) => {
+        {items().map(({ overlay, label, hint }) => {
           const shown = hint && hints.features.includes(hint.key) ? hint : null;
           return (
             <button
-              key={label}
+              key={overlay}
               type="button"
               onClick={() => onOpen(overlay)}
               className={`${ROW} ${shown ? 'py-2.5' : ''}`}
@@ -56,7 +62,7 @@ export function SettingsPanel({ importing, hints, onOpen }: SettingsPanelProps) 
               <span>
                 <span className={NAME}>
                   {label}
-                  {shown && <RedDot label="새 안내 있음" />}
+                  {shown && <RedDot label={t.common.newGuide} />}
                 </span>
                 {shown && (
                   <span className="block text-[13px] leading-[18px] text-slate-600 dark:text-slate-300">
