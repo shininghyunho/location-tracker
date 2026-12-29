@@ -829,6 +829,7 @@ describe('언어', () => {
   it('고르면 시트를 연 채로 화면 전체가 바뀌고, 다시 열어도 남는다', async () => {
     await openApp();
     openTab('설정');
+    expect(button('Language').textContent).toBe('Language🇰🇷');
     tap('Language'); // 이름은 번역하지 않는다
     expect(button(/한국어.*\+82/).textContent).toContain('🇰🇷한국어+82');
     expect(button(/English.*\+1/).textContent).toContain('🇺🇸English+1');
@@ -837,6 +838,7 @@ describe('언어', () => {
     expect(button(/English.*\+1/).dataset.selected).toBe('true');
     tap('Close');
     expect(page()).toBe('Settings');
+    expect(button('Language').textContent).toBe('Language🇺🇸');
     openTab('Stats');
     expect(page()).toBe('Stats');
     expect(store.get('language')).toBe('en');

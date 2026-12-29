@@ -3,7 +3,7 @@ import { RedDot } from '../../components/RedDot';
 import type { Overlay } from '../../lib/overlay';
 import type { Hints } from '../hints/hints';
 import type { ImportProgress } from '../import/importTimeline';
-import { LANGUAGE_TITLE, t } from '../../i18n';
+import { LANGUAGE_TITLE, LANGUAGES, t, useLanguage } from '../../i18n';
 
 interface SettingsPanelProps {
   importing: ImportProgress | null;
@@ -30,6 +30,7 @@ const ROW =
 const NAME = 'flex items-center gap-[7px]';
 
 export function SettingsPanel({ importing, hints, onOpen }: SettingsPanelProps) {
+  const flag = LANGUAGES[useLanguage()].flag; // '시스템 설정'이면 실제로 보이는 언어의 국기
   const percent =
     importing && importing.total > 0
       ? ` ${Math.round((importing.done / importing.total) * 100)}%`
@@ -62,6 +63,11 @@ export function SettingsPanel({ importing, hints, onOpen }: SettingsPanelProps) 
               <span>
                 <span className={NAME}>
                   {label}
+                  {overlay === 'language' && (
+                    <span className="text-xl leading-none" aria-hidden="true">
+                      {flag}
+                    </span>
+                  )}
                   {shown && <RedDot label={t.common.newGuide} />}
                 </span>
                 {shown && (
