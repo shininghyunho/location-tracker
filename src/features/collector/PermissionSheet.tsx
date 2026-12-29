@@ -25,6 +25,7 @@ export function PermissionSheet({ onConfirm, onClose }: PermissionSheetProps) {
         <li>하루 이동 경로를 지도에 표시</li>
         <li>머문 곳과 시간을 타임라인에 자동 기록</li>
         <li>장소별 머문 시간 통계</li>
+        <li>홈 화면 위젯에 지금 장소와 이전 장소 표시</li>
       </ul>
       <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
         약 1분마다 위치와 시각을 이 폰에 저장하고, 개발자에게 보내지 않아요. 홈 위쪽의 수집 상태에서 언제든
