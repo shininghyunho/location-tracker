@@ -45,3 +45,30 @@ it('이름 없는 장소는 시간대만 나온다', async () => {
   expect(screen.getByText('시간대')).toBeTruthy();
   expect(screen.queryByRole('button', { name: '이전 달' })).toBeNull();
 });
+
+const isOpen = () => screen.queryByText('시간대') !== null;
+
+it.each([
+  ['달력의 날짜', '15'],
+  ['시간대', '시간대'],
+])('펼친 %s를 누르면 접힌다', async (_, text) => {
+  await openPlace('카페');
+  fireEvent.click(screen.getByText(text));
+  expect(isOpen()).toBe(false);
+});
+
+it('이름 없는 장소도 시간대를 누르면 접힌다', async () => {
+  await openPlace(UNLABELED);
+  fireEvent.click(screen.getByText('시간대'));
+  expect(isOpen()).toBe(false);
+});
+
+it('달을 넘기는 버튼을 누르면 접히지 않고 달만 바뀐다', async () => {
+  await openPlace('카페');
+  const month = () => screen.getByRole('button', { name: '이전 달' }).nextElementSibling!.textContent;
+  const before = month();
+  fireEvent.click(screen.getByRole('button', { name: '이전 달' }));
+  await act(async () => {});
+  expect(isOpen()).toBe(true);
+  expect(month()).not.toBe(before);
+});
