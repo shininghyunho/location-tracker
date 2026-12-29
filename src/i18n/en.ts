@@ -258,7 +258,7 @@ export const en: Messages = {
   import: {
     title: 'Import Google Timeline',
     stepAlt: (step) => `Import step ${step}`,
-    images: ['tl01.webp', 'tl02.webp', 'tl03.webp', 'tl04.webp', 'tl05.en.webp'],
+    images: ['tl01.en.webp', 'tl02.en.webp', 'tl03.en.webp', 'tl04.en.webp', 'tl05.en.webp'],
     captions: [
       'Search for “Location services” in Android Settings',
       'Tap “Location services” in the results',
@@ -266,7 +266,7 @@ export const en: Messages = {
       'Choose your Google account, then tap “Export Timeline data” to save the Timeline.json file',
       'Tap the button below and select the Timeline.json file you just saved. That’s it!',
     ],
-    screenshotNote: 'This screenshot is in Korean. Your menu names may differ slightly.',
+    screenshotNote: null,
     pickFile: 'Choose file',
     done: (points, stays) => `Import complete: ${int(points)} locations and ${int(stays)} stays added`,
     empty:

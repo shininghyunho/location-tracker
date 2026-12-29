@@ -244,7 +244,7 @@ export const ko = {
   import: {
     title: '구글 타임라인 가져오기',
     stepAlt: (step: number) => `가져오기 ${step}단계`,
-    // public/guide의 화면 사진. 이 언어로 찍은 사진이 없는 단계는 한국어 사진을 적는다
+    // public/guide의 화면 사진. 이 언어로 찍은 사진이 없으면 영어 사진을 적는다
     images: ['tl01.webp', 'tl02.webp', 'tl03.webp', 'tl04.webp', 'tl05.webp'],
     // 화면 사진과 순서가 같다
     captions: [
@@ -254,7 +254,7 @@ export const ko = {
       '구글 계정을 고른 뒤 "타임라인 데이터 내보내기"로 타임라인.json을 저장해요',
       '아래 버튼을 눌러 방금 저장한 타임라인.json을 선택하면 끝!',
     ],
-    screenshotNote: null as string | null, // 한국어 사진을 쓰는 단계에 보여줄 안내
+    screenshotNote: null as string | null, // 화면 사진이 이 언어가 아닐 때의 안내
     pickFile: '파일 선택',
     done: (points: number, stays: number) =>
       `가져오기 완료: 위치 ${int(points)}건 · 체류 ${int(stays)}건 추가`,

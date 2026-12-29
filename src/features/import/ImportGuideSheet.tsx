@@ -3,17 +3,15 @@ import { BottomSheet } from '../../components/BottomSheet';
 import { slideClass } from '../../lib/slide';
 import type { SlideDir } from '../../lib/slide';
 import { useSwipe } from '../../lib/useSwipe';
-import { LANGUAGES, t } from '../../i18n';
+import { t } from '../../i18n';
 
 interface ImportGuideSheetProps {
   onPickFile: () => void; // 마지막 스텝 '파일 선택' — 부모가 파일 선택기 열기+닫기 처리
   onClose: () => void;
 }
 
+// 구글 타임라인 내보내기는 설정 앱 메뉴를 타야 해서 텍스트만으론 못 따라간다 — 스크린샷 스텝 카드로 안내.
 // 한국어 스크린샷 원본 = docs/resource/tl01~05.png (가이드 문서와 공용), 앱 번들용은 540px webp
-const KOREAN_IMAGES = LANGUAGES.ko.messages.import.images;
-
-// 구글 타임라인 내보내기는 설정 앱 메뉴를 타야 해서 텍스트만으론 못 따라간다 — 스크린샷 스텝 카드로 안내
 export function ImportGuideSheet({ onPickFile, onClose }: ImportGuideSheetProps) {
   const [step, setStep] = useState(0);
   // 메인 화면과 동일하게 이동 방향의 slide-in을 한 번 재생 (열릴 땐 없음)
@@ -55,7 +53,7 @@ export function ImportGuideSheet({ onPickFile, onClose }: ImportGuideSheetProps)
           <p className="mt-3 min-h-10 text-center text-sm leading-relaxed text-slate-600 dark:text-slate-300">
             {captions[step]}
           </p>
-          {screenshotNote && KOREAN_IMAGES.includes(images[step]) && (
+          {screenshotNote && (
             <p className="mt-1 text-center text-xs text-slate-600 dark:text-slate-400">
               {screenshotNote}
             </p>
