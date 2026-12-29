@@ -11,10 +11,12 @@ vi.mock('@capacitor/core', () => ({ CapacitorHttp: { get } }));
 vi.mock('../../db/labels', () => ({
   countStaysByLabel: vi.fn(async () => 0),
   getAllLabels: vi.fn(async () => []),
-  getNearbyLabels: vi.fn(async () => []),
   relabelByName: vi.fn(),
-  relabelNearbyUnlabeled: vi.fn(),
   updateStayLabel: vi.fn(),
+}));
+vi.mock('./nearestLabel', () => ({
+  getNearbyLabels: vi.fn(async () => []),
+  relabelNearbyUnlabeled: vi.fn(),
 }));
 
 const stay = { id: 1, lat: 37.5, lng: 127, label: null } as unknown as Stay;

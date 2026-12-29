@@ -10,7 +10,7 @@ import java.util.Collections;
 import java.util.List;
 
 // 위젯이 보여줄 지금 장소와 이전 장소. 앱 DB에 저장된 체류에, 앱이 아직 처리하지 않은 좌표를 이어서 계산한다.
-// useDayTimeline.ts의 settlePage와 같은 계산이지만 결과를 저장하지 않는다. 저장은 앱만 한다(ADR-024)
+// recomputeStays.ts의 settlePage와 같은 계산이지만 결과를 저장하지 않는다. 저장은 앱만 한다(ADR-024)
 final class PlaceTimeline {
 
     // 앱 DB에 SELECT를 실행하는 함수. 폰에서는 AppDatabase, 테스트에서는 안드로이드 기본 SQLite를 쓴다

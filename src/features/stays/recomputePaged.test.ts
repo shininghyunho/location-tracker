@@ -1,6 +1,6 @@
 import '../../db/testDb';
 import { expect, it } from 'vitest';
-import { recomputeStays } from './useDayTimeline';
+import { recomputeStays } from './recomputeStays';
 import { insertPoint } from '../../db/points';
 import { getAllStays } from '../../db/stays';
 

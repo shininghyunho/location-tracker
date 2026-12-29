@@ -1,18 +1,21 @@
 import type { Stay } from '../../db/stays';
-import { addDaysStr, dayNo, HOUR_MS } from '../../lib/date';
-import { dayMs, splitByDay } from '../../lib/localTime';
+import { addDaysStr, dayNo } from '../../lib/date';
 import { median } from '../../lib/median';
 import { MOVE_MAX_GAP_MS, UNLABELED } from './computeStats';
-import { findNewPlaces, HISTORY_MIN_DAYS } from './dayHistory';
-import type { DayFacts, DayHistory } from './dayHistory';
+import {
+  countSleeps,
+  findNewPlaces,
+  HISTORY_MIN_DAYS,
+  HOME_MIN_TOTAL_NIGHTS,
+  sleepStayByDate,
+} from './dayHistory';
+import type { DayFacts, DayHistory, SleepCount } from './dayHistory';
 import { shiftPeriod } from './period';
 import { t } from '../../i18n';
 import type { TextPart } from '../../i18n/richText';
 
 // 아래 기준값은 실데이터(2026-12-27)로 결과를 보고 정했다 — 실사용하며 조정할 설정값
-export const SLEEP_MS = 4 * HOUR_MS; // 현지 새벽 4시. 이 시각에 머문 곳을 그날 잔 곳으로 본다
 const HOME_MIN_NIGHTS = 3; // 한 달에 이만큼 잔 곳은 들르는 곳이 아니라 지내는 곳이다
-export const HOME_MIN_TOTAL_NIGHTS = 20; // 전체 기간에 이만큼 잔 곳은 그 달에 하루만 들러도 지내는 곳이다
 const MIN_DAYS = 10;
 const MIN_RECORDED_RATIO = 0.8; // 기록이 이보다 많이 빠지면 간격·유형을 말하지 않는다
 const FAR_RATIO = 1.7; // 지난 달들의 하루 평균 이동 거리 중앙값의 몇 배부터 t.month.types.far인지
@@ -28,11 +31,6 @@ const REGULAR_MIN_DAYS = 4;
 const REGULAR_LIMIT = 4;
 const COMPARE_PLACE_LIMIT = 3;
 const KEY_DAY_LIMIT = 3;
-
-export interface SleepCount {
-  key: string;
-  nights: number;
-}
 
 export interface MonthDay {
   date: string;
@@ -128,28 +126,8 @@ function monthDates(month: string): string[] {
   return dates;
 }
 
-/** 날짜 → 그날 새벽에 머문 체류. 주 통계도 같은 규칙을 쓴다 */
-export function sleepStayByDate(stays: Stay[]): Map<string, Stay> {
-  const map = new Map<string, Stay>();
-  for (const s of stays) {
-    for (const { date, fromMs, toMs } of splitByDay(s.start_ts, s.end_ts)) {
-      const sleepAt = dayMs(date) + SLEEP_MS;
-      if (fromMs <= sleepAt && sleepAt < toMs) map.set(date, s);
-    }
-  }
-  return map;
-}
-
 const sleepByDate = (stays: Stay[]) =>
   new Map([...sleepStayByDate(stays)].map(([d, s]) => [d, s.label ?? UNLABELED]));
-
-export function countSleeps(keys: Iterable<string>): SleepCount[] {
-  const counts = new Map<string, number>();
-  for (const key of keys) counts.set(key, (counts.get(key) ?? 0) + 1);
-  return [...counts]
-    .map(([key, nights]) => ({ key, nights }))
-    .sort((a, b) => b.nights - a.nights);
-}
 
 function collectMonth(
   history: DayHistory,
