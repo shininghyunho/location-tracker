@@ -175,6 +175,15 @@
   .glass-press:active {
     background-color: var(--glass-press);
   }
+  /* 누르는 카드 안에 있지만 눌러도 카드가 반응하지 않는 칸 — 카드가 하얗게 변하거나 글자가 선택되지 않게 한다 */
+  .press-free {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .glass-card:has(.press-free:active) {
+    background-color: var(--glass-bg);
+  }
 
   .glass-map {
     border-radius: 28px;

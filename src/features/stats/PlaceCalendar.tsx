@@ -56,7 +56,7 @@ export function PlaceCalendar({ label, date }: { label: string; date?: string })
 
   return (
     <div
-      className="mt-3 border-t border-slate-900/10 pt-3 dark:border-white/10"
+      className="press-free mt-3 border-t border-slate-900/10 pt-3 dark:border-white/10"
       {...guardedSwipe}
     >
       <div className="flex items-center justify-between pb-2">
