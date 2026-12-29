@@ -14,6 +14,7 @@ import { deletePoints, getAllPoints, insertPoint } from './db/points';
 import { deleteStay, getAllStays, insertStay } from './db/stays';
 import { fmtDateWithDay, todayStr, addDaysStr } from './lib/date';
 import { toLocalIso } from './lib/localIso';
+import { TIMELINE } from './lib/queryKeys';
 
 type MapProps = Parameters<typeof MapView>[0];
 
@@ -671,6 +672,130 @@ describe('체류 선택과 지도', () => {
     fireEvent.click(within(cards()[0]).getByRole('button', { name: '삭제' }));
     await waitFor(() => expect(cards()).toHaveLength(1));
     expect(h.map!.focus).toBeNull();
+  });
+
+  // 아래 '진행 중 체류를 수정' 테스트는 지금까지의 체류를 저장해 이후 테스트에 진행 중 카드가 안 생기므로 그보다 먼저 둔다
+  describe('방문한 날 달력', () => {
+    const calendar = (i: number) => within(cards()[i]).queryByRole('button', { name: '이전 달' });
+    const summary = () => screen.queryByText(/^이달 (\d+일 방문|방문 없음)/)?.textContent;
+    const nameCafe = async (label: string) => {
+      const stay = (await getAllStays()).find((s) => !s.deleted)!;
+      await updateStayLabel(stay.id, label);
+      // 같은 달의 다른 날에도 간 적이 있다
+      await insertStay({
+        start_ts: '2026-06-03T09:00:00.000+09:00',
+        end_ts: '2026-06-03T10:00:00.000+09:00',
+        ...CAFE,
+        label,
+        source: 'import',
+      });
+    };
+
+    it('이름 붙인 카드를 펼치면 버튼 아래에 나오고, 접으면 없어진다', async () => {
+      await nameCafe('카페');
+      await openWithCards();
+      expect(calendar(0)).toBeNull();
+      fireEvent.click(cards()[0]);
+      await waitFor(() => expect(summary()).toBe('이달 2일 방문 · 최고 1일 연속'));
+      const remove = within(cards()[0]).getByRole('button', { name: '삭제' });
+      expect(remove.compareDocumentPosition(calendar(0)!)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+      expect(calendar(1)).toBeNull();
+
+      fireEvent.click(cards()[0]);
+      await waitFor(() => expect(cards()[0].textContent).not.toContain('2026-06'));
+    });
+
+    it('이름 없는 장소에는 나오지 않는다', async () => {
+      await openWithCards();
+      fireEvent.click(cards()[0]);
+      expect(picked()).toEqual([true, false]);
+      expect(calendar(0)).toBeNull();
+      fireEvent.click(cards()[1]);
+      expect(calendar(1)).toBeNull();
+    });
+
+    it('진행 중인 카드에도 이름이 있으면 나온다', async () => {
+      await insertStay({
+        start_ts: '2026-06-03T09:00:00.000+09:00',
+        end_ts: '2026-06-03T10:00:00.000+09:00',
+        ...HERE,
+        label: '집',
+        source: 'import',
+      });
+      await openWithCards();
+      await waitFor(() => expect(screen.getByText('집(현재 위치)')).toBeTruthy());
+      fireEvent.click(cards()[1]);
+      expect(calendar(1)).not.toBeNull();
+    });
+
+    it('보고 있는 날짜가 든 달부터 보여준다', async () => {
+      await insertStay({
+        start_ts: '2026-05-31T09:00:00.000+09:00',
+        end_ts: '2026-05-31T10:00:00.000+09:00',
+        ...CAFE,
+        label: '카페',
+        source: 'import',
+      });
+      await openWithCards();
+      for (let i = 0; i < 10; i++) tap('전날');
+      await waitFor(() => expect(cards()[0].textContent).toContain('카페'));
+      fireEvent.click(cards()[0]);
+      expect(within(cards()[0]).getByText('2026-05')).toBeTruthy();
+    });
+
+    it('달력을 누르거나 옆으로 쓸어도 카드와 홈의 날짜는 그대로다', async () => {
+      await nameCafe('카페');
+      await openWithCards();
+      fireEvent.click(cards()[0]);
+      fireEvent.click(within(cards()[0]).getByText('15'));
+      tap('이전 달');
+      expect(within(cards()[0]).getByText('2026-05')).toBeTruthy();
+
+      const day = within(cards()[0]).getByText('15');
+      fireEvent.touchStart(day, { changedTouches: [{ clientX: 100, clientY: 0 }] });
+      fireEvent.touchEnd(day, { changedTouches: [{ clientX: 200, clientY: 0 }] });
+      expect(within(cards()[0]).getByText('2026-04')).toBeTruthy();
+      expect(picked()).toEqual([true, false]);
+      expect(button(/2026-06-10.*오늘/)).toBeTruthy();
+    });
+
+    it('이름을 바꾸면 새 이름의 방문한 날을 보여주고, 이름을 지우면 없어진다', async () => {
+      await nameCafe('카페');
+      await insertStay({
+        start_ts: '2026-06-05T09:00:00.000+09:00',
+        end_ts: '2026-06-05T10:00:00.000+09:00',
+        ...CAFE,
+        label: '빵집',
+        source: 'import',
+      });
+      await openWithCards();
+      fireEvent.click(cards()[0]);
+      await waitFor(() => expect(summary()).toMatch(/^이달 2일/));
+      const rename = (value: string) => {
+        fireEvent.click(within(cards()[0]).getByRole('button', { name: '수정' }));
+        fireEvent.change(screen.getByRole('textbox'), { target: { value } });
+        tap('저장');
+      };
+
+      rename('빵집');
+      await waitFor(() => tap('합치기'));
+      await waitFor(() => expect(summary()).toMatch(/^이달 3일/));
+      await waitFor(() => expect(heading('장소 이름')).toBeNull());
+
+      rename('');
+      await waitFor(() => expect(calendar(0)).toBeNull());
+    });
+
+    it('기록이 바뀌어 홈을 새로 읽으면 펼친 달력도 함께 읽는다', async () => {
+      await nameCafe('카페');
+      await openWithCards();
+      fireEvent.click(cards()[0]);
+      await waitFor(() => expect(summary()).toMatch(/^이달 2일/));
+      const old = (await getAllStays()).find((s) => !s.deleted && s.start_ts.startsWith('2026-06-03'))!;
+      await deleteStay(old.id);
+      await act(() => client.invalidateQueries({ queryKey: [TIMELINE] }));
+      await waitFor(() => expect(summary()).toMatch(/^이달 1일/));
+    });
   });
 
   it('진행 중 체류를 수정하면 저장한 뒤 이름 시트를 열고 선택을 푼다', async () => {

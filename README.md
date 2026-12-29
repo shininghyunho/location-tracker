@@ -13,6 +13,10 @@
 
 <img src="docs/resource/labeling.gif" width="300" alt="이름 없는 장소에 김밥집이라고 이름을 붙이는 화면">
 
+## 이번 달엔 며칠 갔지?
+
+<img src="docs/resource/place-calendar.gif" width="300" alt="회사와 카페 카드를 눌러 방문한 날 달력을 보는 화면">
+
 ## 한 주, 한 달을 한눈에
 
 <img src="docs/resource/stats.gif" width="300" alt="주 통계와 월 통계를 보는 화면">
@@ -20,6 +24,10 @@
 ## 거기 언제 갔더라?
 
 <img src="docs/resource/search.gif" width="300" alt="카페를 검색해 방문한 날로 이동하는 화면">
+
+## 앱을 열지 않아도
+
+<img src="docs/resource/widget.png" width="300" alt="지금 장소와 머문 시간, 이전 장소를 보여주는 홈 화면 위젯 세 가지">
 
 </div>
 
