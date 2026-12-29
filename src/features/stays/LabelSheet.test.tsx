@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Stay } from '../../db/stays';
-import { updateStayLabel } from '../../db/labels';
+import { countStaysByLabel, updateStayLabel } from '../../db/labels';
 import { LabelSheet } from './LabelSheet';
 
 const { get } = vi.hoisted(() => ({ get: vi.fn() }));
@@ -137,6 +137,24 @@ describe('장소 이름 창의 주변 장소 추천', () => {
     tapSuggest();
     await screen.findByText(/추천을 가져오지 못했어요. 이름을 직접/);
     expect(screen.queryByText('주변 장소 찾는 중…')).toBeNull();
+    await expectCanSaveTypedName();
+  });
+});
+
+describe('장소 이름 저장 실패', () => {
+  it.each([
+    ['같은 이름 확인', () => vi.mocked(countStaysByLabel).mockRejectedValueOnce(new Error('db'))],
+    ['저장', () => vi.mocked(updateStayLabel).mockRejectedValueOnce(new Error('db'))],
+  ])('%s에 실패하면 창을 닫지 않고 다시 저장할 수 있다', async (_, failOnce) => {
+    failOnce();
+    openSheet();
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: '회사' } });
+    fireEvent.click(screen.getByRole('button', { name: '저장' }));
+    await waitFor(() => expect(console.error).toHaveBeenCalled());
+    expect(onClose).not.toHaveBeenCalled();
+    await waitFor(() =>
+      expect(screen.getByRole<HTMLButtonElement>('button', { name: '저장' }).disabled).toBe(false),
+    );
     await expectCanSaveTypedName();
   });
 });

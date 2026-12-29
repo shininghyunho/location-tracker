@@ -3,8 +3,14 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getCollectorPointsAfter, getPointsByDate } from '../../db/points';
 import type { Point } from '../../db/points';
 import { findNearestLabel } from '../../db/labels';
-import { getLastCollectorStay, getStaysByDate, insertStay, updateStayEnd } from '../../db/stays';
-import type { Stay } from '../../db/stays';
+import {
+  getCollectorStayByStart,
+  getLastCollectorStay,
+  getStaysByDate,
+  insertStay,
+  updateStayEnd,
+} from '../../db/stays';
+import type { NewStay, Stay } from '../../db/stays';
 import { detectStays } from './detectStays';
 import type { StayDraft } from './detectStays';
 import { DEFAULT_STAY_PARAMS } from './stayParams';
@@ -35,10 +41,36 @@ export interface RecomputeResult {
 // 백로그가 십만 건대로 밀려오면 한 번에 읽는 것만으로 메모리가 터지므로 pageSize씩 나눠 판정한다.
 // 동시에 두 번 돌면 같은 체류를 두 번 저장하려다 유니크 제약에 걸려서, 호출을 줄 세운다.
 let queue: Promise<unknown> = Promise.resolve();
-export function recomputeStays(pageSize = 5000): Promise<RecomputeResult> {
-  const run = queue.then(() => recomputeAll(pageSize));
+function enqueue<T>(job: () => Promise<T>): Promise<T> {
+  const run = queue.then(job);
   queue = run.catch(() => {});
   return run;
+}
+
+export function recomputeStays(pageSize = 5000): Promise<RecomputeResult> {
+  return enqueue(() => recomputeAll(pageSize));
+}
+
+// 진행 중 체류를 지금 확정한다. 화면의 진행 중 카드는 최대 30초 전 결과라서,
+// 차례를 기다리는 사이 재계산이나 앞선 누름이 이미 저장했으면 그 체류를 돌려준다
+export function saveOngoing(ongoing: StayDraft): Promise<Stay> {
+  return enqueue(async () => {
+    const saved = await getCollectorStayByStart(ongoing.startTs);
+    if (saved) return saved;
+    const stay = await toNewStay(ongoing);
+    return { ...stay, id: await insertStay(stay), deleted: 0 };
+  });
+}
+
+async function toNewStay(s: StayDraft): Promise<NewStay> {
+  return {
+    start_ts: s.startTs,
+    end_ts: s.endTs,
+    lat: s.lat,
+    lng: s.lng,
+    label: await findNearestLabel(s.lat, s.lng),
+    source: 'collector',
+  };
 }
 
 async function recomputeAll(pageSize: number): Promise<RecomputeResult> {
@@ -71,16 +103,7 @@ async function saveFinalized(
 
   // 이어붙인 클러스터가 확정분이었다면 그 하나만 건너뛰고 나머지를 저장한다
   const toInsert = bridged && finalized.length > 0 ? finalized.slice(1) : finalized;
-  for (const s of toInsert) {
-    await insertStay({
-      start_ts: s.startTs,
-      end_ts: s.endTs,
-      lat: s.lat,
-      lng: s.lng,
-      label: await findNearestLabel(s.lat, s.lng),
-      source: 'collector',
-    });
-  }
+  for (const s of toInsert) await insertStay(await toNewStay(s));
   return bridged;
 }
 

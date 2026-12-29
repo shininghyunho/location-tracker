@@ -24,6 +24,19 @@ export async function insertStay(s: NewStay): Promise<number> {
   return res.changes?.lastId ?? -1;
 }
 
+// 이미 저장된 체류인지 확인용. 유니크 인덱스와 같은 조건이라 삭제분도 포함한다
+export async function getCollectorStayByStart(startTs: string): Promise<Stay | null> {
+  if (!isNative) {
+    return webStays.find((s) => s.source === 'collector' && compareTs(s.start_ts, startTs) === 0) ?? null;
+  }
+  const db = await getDb();
+  const res = await db.query(
+    "SELECT * FROM stays WHERE source = 'collector' AND julianday(start_ts) = julianday(?)",
+    [startTs],
+  );
+  return (res.values?.[0] ?? null) as Stay | null;
+}
+
 // 증분 판정의 커서 — 이 시각 이후의 points만 다시 판정하면 된다.
 // deleted도 포함해야 한다 — 지운 stay를 빼면 커서가 뒤로 밀려 그 stay가 재판정으로 부활한다
 export async function getLastCollectorStayEnd(): Promise<string | null> {
