@@ -24,16 +24,8 @@ export function ThemeSheet({ onClose }: ThemeSheetProps) {
   };
 
   return (
-    <BottomSheet onClose={onClose}>
-      <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">{t.theme.title}</h2>
+    <BottomSheet onClose={onClose} title={t.theme.title} closeButton>
       <OptionList options={options()} value={mode} onSelect={select} />
-      <button
-        type="button"
-        onClick={onClose}
-        className="mt-5 w-full glass-button glass-press rounded-full py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-200"
-      >
-        {t.common.close}
-      </button>
     </BottomSheet>
   );
 }

@@ -94,8 +94,7 @@ export function LabelSheet({ stay, onClose }: { stay: Stay; onClose: () => void 
   };
 
   return (
-    <BottomSheet onClose={onClose} compact>
-      <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">{t.label.title}</h2>
+    <BottomSheet onClose={onClose} compact title={t.label.title}>
       {mergeCount !== null ? (
         <>
           <p className="pt-2 text-sm text-slate-600 dark:text-slate-300">

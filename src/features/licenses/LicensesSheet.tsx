@@ -19,8 +19,7 @@ export function LicensesSheet({ onClose }: LicensesSheetProps) {
   }, []);
 
   return (
-    <BottomSheet onClose={onClose}>
-      <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">{t.about.licenses}</h2>
+    <BottomSheet onClose={onClose} title={t.about.licenses} closeButton>
       <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
         {t.licenses.intro}
       </p>
@@ -39,13 +38,6 @@ export function LicensesSheet({ onClose }: LicensesSheetProps) {
           ))}
         </ul>
       )}
-      <button
-        type="button"
-        onClick={onClose}
-        className="mt-5 w-full glass-button glass-press rounded-full py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-200"
-      >
-        {t.common.close}
-      </button>
     </BottomSheet>
   );
 }

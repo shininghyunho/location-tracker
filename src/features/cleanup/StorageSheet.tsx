@@ -39,8 +39,7 @@ export function StorageSheet({ onClose }: StorageSheetProps) {
   };
 
   return (
-    <BottomSheet onClose={onClose}>
-      <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">{t.storage.title}</h2>
+    <BottomSheet onClose={onClose} title={t.storage.title} closeButton>
       <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
         {t.storage.used(used === undefined ? t.storage.checking : fmtBytes(used))}
       </p>
@@ -48,13 +47,6 @@ export function StorageSheet({ onClose }: StorageSheetProps) {
       <p className="mt-2.5 text-xs text-slate-600 dark:text-slate-400">
         {t.storage.note}
       </p>
-      <button
-        type="button"
-        onClick={onClose}
-        className="mt-5 w-full glass-button glass-press rounded-full py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-200"
-      >
-        {t.common.close}
-      </button>
     </BottomSheet>
   );
 }

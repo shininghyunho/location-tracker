@@ -12,10 +12,7 @@ interface PermissionSheetProps {
 // 동의 버튼을 눌러야만 진행한다 — 배경 탭과 뒤로가기는 동의가 아니다.
 export function PermissionSheet({ onConfirm, onClose }: PermissionSheetProps) {
   return (
-    <BottomSheet onClose={onClose}>
-      <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">
-        {t.permission.title}
-      </h2>
+    <BottomSheet onClose={onClose} title={t.permission.title}>
       <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
         <RichText parts={t.permission.intro} boldClass="text-slate-900 dark:text-slate-100" />
       </p>

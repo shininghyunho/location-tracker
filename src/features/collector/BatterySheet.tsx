@@ -12,10 +12,7 @@ interface BatterySheetProps {
 // 수집은 이미 켜진 뒤라 '나중에'를 눌러도 꺼지지 않는다.
 export function BatterySheet({ onConfirm, onClose }: BatterySheetProps) {
   return (
-    <BottomSheet onClose={onClose}>
-      <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">
-        {t.battery.title}
-      </h2>
+    <BottomSheet onClose={onClose} title={t.battery.title}>
       <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
         <RichText parts={t.battery.body} />
       </p>
