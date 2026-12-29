@@ -30,6 +30,7 @@ import { ImportGuideSheet } from './features/import/ImportGuideSheet';
 import { useHints } from './features/hints/hints';
 import { useImportFile } from './features/import/useImportFile';
 import { AboutSheet } from './features/about/AboutSheet';
+import { LicensesSheet } from './features/licenses/LicensesSheet';
 import { ThemeSheet } from './features/theme/ThemeSheet';
 import { UpdateDialog } from './features/update/UpdateDialog';
 import { useUpdateProposal } from './features/update/proposal';
@@ -115,7 +116,8 @@ function App() {
       return true;
     }
     if (overlay) {
-      setOverlay(null);
+      // 라이선스는 앱 정보에서 열므로 앱 정보로 돌아간다
+      setOverlay(overlay === 'licenses' ? 'about' : null);
       return true;
     }
     if (showProposal) {
@@ -397,7 +399,8 @@ function App() {
         />
       )}
       {overlay === 'backup' && <BackupSheet onClose={() => setOverlay(null)} />}
-      {overlay === 'about' && <AboutSheet onClose={() => setOverlay(null)} />}
+      {overlay === 'about' && <AboutSheet onLicenses={() => setOverlay('licenses')} onClose={() => setOverlay(null)} />}
+      {overlay === 'licenses' && <LicensesSheet onClose={() => setOverlay('about')} />}
       {overlay === 'storage' && <StorageSheet onClose={() => setOverlay(null)} />}
       {overlay === 'theme' && <ThemeSheet onClose={() => setOverlay(null)} />}
       {overlay === 'report' && (

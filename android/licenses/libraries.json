@@ -1,0 +1,28 @@
+{
+  "net.zetetic:sqlcipher-android:4.10.0": {
+    "license": "BSD-3-Clause",
+    "file": "sqlcipher-android.txt",
+    "includes": [
+      { "name": "SQLCipher", "version": "4.10.0", "license": "BSD-3-Clause", "file": "sqlcipher-core.txt" },
+      { "name": "OpenSSL", "version": "3.0.17", "license": "Apache-2.0", "file": "Apache-2.0.txt" }
+    ]
+  },
+  "io.ionic.libs:ionfilesystem-android:1.1.0": { "license": "MIT", "file": "ionfilesystem-android.txt" },
+  "org.apache.cordova:framework:14.0.1": { "license": "Apache-2.0", "file": "cordova-android.txt" },
+  "com.google.guava:listenablefuture:1.0": { "license": "Apache-2.0", "file": "Apache-2.0.txt" },
+  "com.google.crypto.tink:tink-android:1.8.0": {
+    "license": "Apache-2.0",
+    "file": "Apache-2.0.txt",
+    "includes": [{ "name": "Protocol Buffers", "version": "", "license": "BSD-3-Clause", "file": "protobuf.txt" }]
+  },
+  "androidx.webkit:webkit:1.14.0": {
+    "license": "Apache-2.0",
+    "file": "Apache-2.0.txt",
+    "includes": [{ "name": "Chromium", "version": "", "license": "BSD-3-Clause", "file": "chromium.txt" }]
+  },
+  "androidx.emoji2:emoji2:1.3.0": {
+    "license": "Apache-2.0",
+    "file": "Apache-2.0.txt",
+    "includes": [{ "name": "FlatBuffers", "version": "", "license": "Apache-2.0", "file": "Apache-2.0.txt" }]
+  }
+}

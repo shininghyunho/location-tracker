@@ -407,6 +407,33 @@ describe('앱 정보', () => {
     const path = decodeURIComponent(href.split('/blob/main/')[1]);
     expect(existsSync(path)).toBe(true);
   });
+
+  it('외부 라이브러리 라이선스는 이름을 눌러 전문을 보고, 닫으면 앱 정보로 돌아온다', async () => {
+    const files: Record<string, unknown> = {
+      '/licenses.json': [{ name: 'react', version: '18.3.1', identifier: 'MIT', text: 'React 라이선스 전문' }],
+    };
+    vi.stubGlobal('fetch', async (path: string) => ({ ok: path in files, json: async () => files[path] }));
+    await openApp();
+    openTab('설정');
+    tap('앱 정보');
+    tap('외부 라이브러리 라이선스');
+    const row = await screen.findByRole('button', { name: /^react/ });
+    expect(screen.queryByText('React 라이선스 전문')).toBeNull();
+    fireEvent.click(row);
+    expect(screen.getByText('React 라이선스 전문')).toBeTruthy();
+    tap('닫기');
+    expect(heading('위치트래커')).toBeTruthy();
+    expect(heading('외부 라이브러리 라이선스')).toBeNull();
+  });
+
+  it('라이선스 목록을 읽지 못하면 알린다', async () => {
+    vi.stubGlobal('fetch', async () => ({ ok: false, status: 404 }));
+    await openApp();
+    openTab('설정');
+    tap('앱 정보');
+    tap('외부 라이브러리 라이선스');
+    expect((await screen.findByRole('alert')).textContent).toBe('목록을 불러오지 못했어요.');
+  });
 });
 
 describe('배터리 최적화 제외 안내', () => {
@@ -518,6 +545,20 @@ describe('안드로이드 뒤로가기', () => {
     expect(h.minimize).not.toHaveBeenCalled();
     back();
     expect(h.minimize).toHaveBeenCalledTimes(1);
+  });
+
+  it('라이선스 화면에서는 앱 정보로 돌아간다', async () => {
+    vi.stubGlobal('fetch', async () => ({ ok: true, json: async () => [] }));
+    await openOnDevice();
+    openTab('설정');
+    tap('앱 정보');
+    tap('외부 라이브러리 라이선스');
+    expect(heading('외부 라이브러리 라이선스')).toBeTruthy();
+    back();
+    expect(heading('위치트래커')).toBeTruthy();
+    back();
+    expect(heading('위치트래커')).toBeNull();
+    expect(page()).toBe('설정');
   });
 
   it('업데이트 제안은 홈에서만 나오고, 뒤로가기로 미룰 수 있다', async () => {

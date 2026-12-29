@@ -1,0 +1,117 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+import groovy.xml.XmlSlurper
+import java.util.zip.ZipFile
+
+// 앱에 실제로 들어가는 안드로이드 라이브러리의 라이선스를 모아 public/licenses-android.json으로 앱에 넣는다(ADR-025).
+// 라이선스를 알 수 없는 라이브러리가 있으면 빌드를 멈춘다. 그때는 android/licenses/libraries.json에 추가한다
+abstract class LicensesTask extends DefaultTask {
+    @Input abstract ListProperty<String> getModules()     // group:name:version
+    @Input abstract MapProperty<String, String> getLocalPackages() // npm으로 받은 안드로이드 코드: package.json 경로 → 내용
+    @InputDirectory @PathSensitive(PathSensitivity.RELATIVE) abstract DirectoryProperty getLicenseDir()
+    @OutputDirectory abstract DirectoryProperty getOutputDir()
+
+    private final List<String> texts = []
+    private final List<Map> libraries = []
+
+    protected void add(String name, String version, String license, String text) {
+        def body = text.trim()
+        if (!body) throw new GradleException("라이선스 문구가 비어 있습니다: ${name} ${version}")
+        def index = texts.indexOf(body)
+        if (index < 0) {
+            texts << body
+            index = texts.size() - 1
+        }
+        def entry = [name: name, version: version, license: license, text: index]
+        if (!libraries.contains(entry)) libraries << entry
+    }
+
+    protected String licenseFile(String name) { licenseDir.file(name).get().asFile.getText('UTF-8') }
+
+    protected File download(String notation) {
+        def config = project.configurations.detachedConfiguration(project.dependencies.create(notation))
+        config.transitive = false
+        return config.singleFile
+    }
+
+    @TaskAction
+    void write() {
+        def manual = new JsonSlurper().parseText(licenseFile('libraries.json'))
+
+        localPackages.get().each { path, json ->
+            def pkg = new JsonSlurper().parseText(json)
+            add(pkg.name, pkg.version, pkg.license, new File(new File(path).parentFile, 'LICENSE').getText('UTF-8'))
+        }
+
+        modules.get().each { id ->
+            def (group, artifact, version) = id.split(':')
+            def name = "${group}:${artifact}".toString()
+            if (manual[id]) {
+                def entry = manual[id]
+                add(name, version, entry.license, licenseFile(entry.file))
+                entry.includes.each { add("${it.name} (${artifact}에 포함)".toString(), it.version, it.license, licenseFile(it.file)) }
+                return
+            }
+            // 직접 적은 항목은 버전이 바뀌면 안에 든 코드도 바뀔 수 있으므로 다시 확인하게 한다
+            if (manual.keySet().any { it.startsWith("${name}:") }) {
+                throw new GradleException("${name}의 버전이 ${version}(으)로 바뀌었습니다. 라이선스를 다시 확인하고 android/licenses/libraries.json을 고치세요.")
+            }
+            def pom = new XmlSlurper().parse(download("${id}@pom"))
+            if (pom.packaging.text() == 'pom') return // 버전 정보만 있고 코드가 없다
+            def urls = pom.licenses.license.collect { it.url.text().trim() }
+            if (urls && urls.every { it ==~ /https?:\/\/www\.apache\.org\/licenses\/LICENSE-2\.0(\.txt)?/ }) {
+                add(name, version, 'Apache-2.0', licenseFile('Apache-2.0.txt'))
+            } else if (urls == ['https://developer.android.com/studio/terms.html']) {
+                add(name, version, 'Android SDK License', "Android Software Development Kit License\n${urls[0]}")
+                addThirdParty(download("${id}@aar"))
+            } else {
+                throw new GradleException("라이선스를 알 수 없는 라이브러리입니다: ${id} ${urls}. android/licenses/libraries.json에 추가하세요.")
+            }
+        }
+
+        def out = outputDir.file('public/licenses-android.json').get().asFile
+        out.parentFile.mkdirs()
+        out.setText(JsonOutput.toJson([libraries: libraries, texts: texts]), 'UTF-8')
+    }
+
+    // Google Play 서비스 라이브러리는 안에 든 외부 코드의 라이선스 전문을 파일로 함께 준다. 위치는 바이트 단위다
+    protected void addThirdParty(File aar) {
+        new ZipFile(aar).withCloseable { zip ->
+            def index = zip.getEntry('third_party_licenses.json')
+            if (index == null) return
+            def bytes = zip.getInputStream(zip.getEntry('third_party_licenses.txt')).bytes
+            new JsonSlurper().parse(zip.getInputStream(index)).each { name, at ->
+                add("${name} (Google Play 서비스에 포함)".toString(), '', '', new String(bytes, at.start, at.length, 'UTF-8'))
+            }
+        }
+    }
+}
+
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        def components = variant.runtimeConfiguration.incoming.resolutionResult.rootComponent.map { root ->
+            def seen = new LinkedHashSet()
+            def queue = [root]
+            while (queue) {
+                def c = queue.pop()
+                if (seen.add(c)) queue.addAll(c.dependencies.findAll { it instanceof ResolvedDependencyResult }*.selected)
+            }
+            return seen*.id
+        }
+        def task = tasks.register("collect${variant.name.capitalize()}Licenses", LicensesTask) {
+            licenseDir = rootProject.file('licenses')
+            modules = components.map { ids -> ids.findAll { it instanceof ModuleComponentIdentifier }*.displayName.toSorted() }
+            localPackages = components.map { ids ->
+                // app은 우리 코드이고, capacitor-cordova-android-plugins는 Capacitor가 만드는 빈 모듈이다
+                ids.findAll { it instanceof ProjectComponentIdentifier && !(it.projectPath in [':app', ':capacitor-cordova-android-plugins']) }
+                    .collectEntries { id ->
+                        def dir = project(id.projectPath).projectDir
+                        while (!new File(dir, 'package.json').exists()) dir = dir.parentFile
+                        def json = new File(dir, 'package.json')
+                        [(json.path): json.getText('UTF-8')]
+                    }
+            }
+        }
+        variant.sources.assets.addGeneratedSourceDirectory(task, { it.outputDir })
+    }
+}

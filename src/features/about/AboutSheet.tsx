@@ -8,10 +8,11 @@ import { UpdateButton } from '../update/UpdateButton';
 const PRIVACY_URL = `https://github.com/shininghyunho/location-tracker/blob/main/docs/${encodeURIComponent('03_개인정보처리방침.md')}`;
 
 interface AboutSheetProps {
+  onLicenses: () => void;
   onClose: () => void;
 }
 
-export function AboutSheet({ onClose }: AboutSheetProps) {
+export function AboutSheet({ onLicenses, onClose }: AboutSheetProps) {
   // 설치된 앱의 versionName을 그대로 표기 — 버전 올려도 문구 수정 불필요
   const [version, setVersion] = useState('');
   useEffect(() => {
@@ -62,6 +63,13 @@ export function AboutSheet({ onClose }: AboutSheetProps) {
         >
           개인정보처리방침
         </a>
+        <button
+          type="button"
+          onClick={onLicenses}
+          className="mt-1 block w-fit py-1 text-blue-700 underline dark:text-blue-300"
+        >
+          외부 라이브러리 라이선스
+        </button>
       </div>
       <button
         type="button"
