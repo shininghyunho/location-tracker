@@ -6,8 +6,9 @@ import { dayMs, splitByDay } from '../../lib/localTime';
 import { t } from '../../i18n';
 
 // 이름 없는 장소를 묶는 키. 화면에는 언어에 맞춰 placeName으로 바꿔 보여준다.
-// 라벨이 실제로 이 문구와 같아도 한 묶음으로 보이는 것뿐이라 개인용 MVP에선 허용
-export const UNLABELED = '이름 없는 장소';
+// 이름은 앞뒤 공백을 지우고 저장하므로 공백 한 칸은 사용자가 붙인 이름과 겹치지 않는다.
+// 빈 문자열은 거짓으로 취급돼 '값이 없음'과 섞이므로 쓰지 않는다
+export const UNLABELED = ' ';
 export const placeName = (key: string) => (key === UNLABELED ? t.unnamedPlace : key);
 
 // 3시간 초과 간격은 수집 공백(앱 꺼짐)으로 보고 이동에서 제외 — 실사용하며 조정할 설정값(설계 §3)
