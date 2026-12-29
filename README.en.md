@@ -8,7 +8,7 @@
 Your phone automatically records where you were today and for how long.<br>
 **Your records are stored only on your phone.**
 
-[**Get the Android app**](https://github.com/shininghyunho/location-tracker/releases/download/v0.17.0-beta/location-tracker-v0.17.0-beta.apk)
+[**Get the Android app**](https://github.com/shininghyunho/location-tracker/releases/download/v0.18.0-beta/location-tracker-v0.18.0-beta.apk)
 
 The images below show the app in Korean.
 
@@ -40,7 +40,7 @@ Unlimited by default. You can also set a limit of 500 MB, 1 GB, or 5 GB.
 
 <img src="docs/resource/storage.png" width="300" alt="Checking current usage and choosing a storage limit">
 
-## Available in 11 languages
+## Available in 14 languages
 
 The app follows your phone’s language. You can also change it in **Language** under Settings.
 
@@ -56,7 +56,7 @@ No login needed. Reports are posted publicly on GitHub.
 
 ## Getting started
 
-1. Download and install the [APK](https://github.com/shininghyunho/location-tracker/releases/download/v0.17.0-beta/location-tracker-v0.17.0-beta.apk)
+1. Download and install the [APK](https://github.com/shininghyunho/location-tracker/releases/download/v0.18.0-beta/location-tracker-v0.18.0-beta.apk)
 2. Tap **Not recording** to start recording
 3. Set the location permission to **Allow all the time**
 
