@@ -1,3 +1,4 @@
+import '../../db/testDb';
 import { describe, expect, it } from 'vitest';
 import { recomputeStays } from './useDayTimeline';
 import { insertPoint } from '../../db/points';

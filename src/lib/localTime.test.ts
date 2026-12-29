@@ -1,3 +1,4 @@
+import '../db/testDb';
 import { afterEach, describe, expect, it } from 'vitest';
 import { matchOffset, splitByDay } from './localTime';
 import { toLocalIso } from './localIso';

@@ -1,3 +1,4 @@
+import '../../db/testDb';
 import { expect, it } from 'vitest';
 import { thinOldStays } from './thinOldStays';
 import { getAllPoints, insertPoint } from '../../db/points';

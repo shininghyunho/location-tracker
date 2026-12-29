@@ -1,3 +1,4 @@
+import '../../db/testDb';
 import { expect, it } from 'vitest';
 import { getImportCutoff } from './importTimeline';
 import { insertPoint } from '../../db/points';
