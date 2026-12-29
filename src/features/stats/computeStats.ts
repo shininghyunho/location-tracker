@@ -32,8 +32,7 @@ export interface MoveStat {
 
 export interface StatsResult {
   places: PlaceStat[]; // visitCount 내림차순, 같으면 durationMs 내림차순
-  weekdayByPlace: Record<string, number[]>; // key → 요일별 ms (0=월 … 6=일)
-  heatmap: Record<string, number[][]>; // key → [요일7][시간대24] ms
+  heatmap: Record<string, number[][]>; // key → [요일7(0=월 … 6=일)][시간대24] ms
   move: MoveStat;
 }
 
@@ -77,7 +76,6 @@ export function moveSegments(stays: Stay[]): MoveSegment[] {
 /** fromDate부터 toDate 전날까지. 날짜는 기록을 남긴 곳의 날짜다 */
 export function computeStats(stays: Stay[], fromDate: string, toDate: string): StatsResult {
   const acc = new Map<string, PlaceStat>();
-  const weekdayByPlace: Record<string, number[]> = {};
   const heatmap: Record<string, number[][]> = {};
 
   for (const [i, s] of stays.entries()) {
@@ -86,7 +84,6 @@ export function computeStats(stays: Stay[], fromDate: string, toDate: string): S
     if (!continuesVisit(stays[i - 1], s)) stat.visitCount++;
     acc.set(key, stat);
 
-    const wd = (weekdayByPlace[key] ??= Array(7).fill(0));
     const hm = (heatmap[key] ??= Array.from({ length: 7 }, () => Array(24).fill(0)));
 
     // 자정 경계로 쪼개 요일·시간대 칸에 누적(설계 §3).
@@ -95,7 +92,6 @@ export function computeStats(stays: Stay[], fromDate: string, toDate: string): S
       if (piece.date < fromDate || piece.date >= toDate) continue;
       stat.durationMs += piece.ms;
       const w = weekdayIdx(piece.date);
-      wd[w] += piece.ms;
       const midnight = dayMs(piece.date);
       for (let h = Math.floor((piece.fromMs - midnight) / HOUR_MS); h < 24; h++) {
         const hStart = midnight + h * HOUR_MS;
@@ -120,7 +116,6 @@ export function computeStats(stays: Stay[], fromDate: string, toDate: string): S
         b.visitCount - a.visitCount ||
         b.durationMs - a.durationMs,
     ),
-    weekdayByPlace,
     heatmap,
     move,
   };
