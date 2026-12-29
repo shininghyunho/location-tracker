@@ -12,13 +12,14 @@ import {
 import { appLog } from '../../lib/appLog';
 import { TIMELINE } from '../../lib/queryKeys';
 import { BottomSheet } from '../../components/BottomSheet';
-import { fetchNearbyPlaces, hasKakaoKey } from '../places/kakaoPlaces';
+import { canSuggestPlaces, fetchNearbyPlaces } from '../places/kakaoPlaces';
 import type { SuggestResult } from '../places/kakaoPlaces';
 
 const SUGGEST_ERROR_MSG = {
   quota: '오늘 추천 한도를 다 썼어요. 내일 다시 시도해 주세요.',
   auth: '추천 기능 설정에 문제가 있어요.',
   network: '네트워크 오류로 추천을 가져오지 못했어요.',
+  unknown: '추천을 가져오지 못했어요. 이름을 직접 입력해 주세요.',
 } as const;
 
 export function LabelSheet({ stay, onClose }: { stay: Stay; onClose: () => void }) {
@@ -27,14 +28,22 @@ export function LabelSheet({ stay, onClose }: { stay: Stay; onClose: () => void 
   const [saving, setSaving] = useState(false);
   // 다른 곳에서 쓰는 이름으로 저장하려 할 때 합칠 대상 수 — null이면 확인 단계 아님
   const [mergeCount, setMergeCount] = useState<number | null>(null);
+  // 창을 열 때 한 번만 확인한다 — 못 쓰는 날(한도 초과·키 거부)에는 버튼을 숨긴다
+  const [canSuggest] = useState(canSuggestPlaces);
   // 좌표가 외부(카카오)로 나가는 기능이라 자동 조회 없이 버튼을 눌렀을 때만 채운다
   const [suggest, setSuggest] = useState<SuggestResult | null>(null);
   const [suggestLoading, setSuggestLoading] = useState(false);
 
   const onSuggest = async () => {
     setSuggestLoading(true);
-    setSuggest(await fetchNearbyPlaces(stay.lat, stay.lng));
-    setSuggestLoading(false);
+    try {
+      setSuggest(await fetchNearbyPlaces(stay.lat, stay.lng));
+    } catch (e) {
+      appLog('error', 'suggest', String(e));
+      setSuggest({ ok: false, reason: 'unknown' });
+    } finally {
+      setSuggestLoading(false);
+    }
   };
 
   const { data: nearbyLabels = [] } = useQuery({
@@ -136,7 +145,7 @@ export function LabelSheet({ stay, onClose }: { stay: Stay; onClose: () => void 
               ))}
             </div>
           )}
-          {hasKakaoKey && suggest === null && (
+          {canSuggest && suggest === null && (
             <button
               type="button"
               onClick={onSuggest}
