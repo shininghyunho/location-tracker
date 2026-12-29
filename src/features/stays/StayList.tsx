@@ -59,6 +59,7 @@ export function StayList({
                     : '지금 여기'
                   : (s.label ?? '이름 없는 장소')
               }
+              placeLabel={s.label}
               live={isLive}
               nameHint={s.id === hintId}
               viewDate={viewDate}
@@ -82,6 +83,7 @@ export function StayList({
         {ongoing && (
           <StayCard
             title={ongoingLabel ? `${ongoingLabel}(현재 위치)` : '지금 여기'}
+            placeLabel={ongoingLabel}
             live
             viewDate={viewDate}
             startTs={ongoing.startTs}

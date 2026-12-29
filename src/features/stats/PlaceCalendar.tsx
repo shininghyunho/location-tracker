@@ -6,12 +6,14 @@ import { getVisitDaysByLabel } from '../../db/labels';
 import { buildMonthGrid } from '../calendar/monthGrid';
 import { periodRange, shiftPeriod, startOfPeriod } from './period';
 import { todayStr, WEEKDAYS_FROM_SUN } from '../../lib/date';
+import { TIMELINE } from '../../lib/queryKeys';
 import { slideClass } from '../../lib/slide';
 import type { SlideDir } from '../../lib/slide';
 import { longestStreak } from './attendance';
 import { useSwipe } from '../../lib/useSwipe';
 
-// date가 든 달부터 보여준다 — 지난 날의 일 통계에서 펼치면 그날이 든 달이 나온다
+// 통계의 '머문 곳'과 홈의 체류 카드가 함께 쓴다.
+// date가 든 달부터 보여준다 — 지난 날의 일 통계나 홈에서 펼치면 그날이 든 달이 나온다
 export function PlaceCalendar({ label, date }: { label: string; date?: string }) {
   const today = todayStr();
   const [viewMonth, setViewMonth] = useState(() => startOfPeriod('month', date ?? today)); // 'YYYY-MM-01'
@@ -20,7 +22,7 @@ export function PlaceCalendar({ label, date }: { label: string; date?: string })
   const { fromTs, toTs } = periodRange('month', viewMonth);
 
   const { data: days = [], isPending } = useQuery({
-    queryKey: ['visitDays', label, viewMonth],
+    queryKey: [TIMELINE, 'visitDays', label, viewMonth],
     queryFn: () => getVisitDaysByLabel(label, fromTs, toTs),
   });
   const visited = new Set(days);
@@ -40,7 +42,7 @@ export function PlaceCalendar({ label, date }: { label: string; date?: string })
     },
     () => moveMonth(-1),
   );
-  // 통계 패널의 일·주·월·연 스와이프가 달력 위 제스처를 가로채지 않게 전파를 막고, 달만 넘긴다
+  // 통계의 일·주·월·연 스와이프나 홈의 날짜 스와이프가 달력 위 제스처를 가로채지 않게 전파를 막고, 달만 넘긴다
   const guardedSwipe = {
     onTouchStart: (e: TouchEvent) => {
       e.stopPropagation();
