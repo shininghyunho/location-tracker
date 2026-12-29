@@ -72,7 +72,6 @@ export const ko = {
     storage: '저장 용량',
     theme: '테마',
     themeHint: '밝은 화면과 어두운 화면 고르기',
-    language: '언어',
     report: '버그 신고',
     about: '앱 정보',
     aboutHint: '앱 소개와 버전 확인',
@@ -89,7 +88,6 @@ export const ko = {
   },
 
   language: {
-    title: '언어',
     system: '시스템 설정',
     systemDesc: '폰의 언어를 따라가요. 지원하지 않는 언어면 영어로 보여요',
   },
