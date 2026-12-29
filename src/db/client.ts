@@ -3,7 +3,11 @@ import { CapacitorSQLite, SQLiteConnection, SQLiteDBConnection } from '@capacito
 
 const DB_NAME = 'tracker';
 
-const SCHEMA = `
+// 표를 만들고 예전 버전의 DB를 정리한다. 중복을 찾는 DELETE가 전체를 훑으므로 한 번만 실행하고,
+// 끝나면 DB 파일의 user_version에 1을 적는다(적기 전에는 0). 플러그인이 전체를 트랜잭션 하나로 실행해서
+// 중간에 실패하면 버전도 0으로 남고, 다음에 열 때 처음부터 다시 한다.
+// 이미 1인 폰에서는 실행되지 않으므로, 표를 바꿀 때는 여기를 고치지 말고 2로 올리는 SQL을 따로 추가한다
+const SCHEMA_V1 = `
 CREATE TABLE IF NOT EXISTS points (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   ts TEXT NOT NULL,
@@ -42,6 +46,8 @@ DROP INDEX IF EXISTS idx_stays_start_source;
 -- 재-import 멱등성(F6): 같은 시각·같은 source의 stay는 하나만. 인덱스 생성 전에 기존 중복부터 정리한다.
 DELETE FROM stays WHERE id NOT IN (SELECT MIN(id) FROM stays GROUP BY julianday(start_ts), source);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_stays_time_source ON stays (julianday(start_ts), source);
+
+PRAGMA user_version = 1;
 `;
 
 const sqlite = new SQLiteConnection(CapacitorSQLite);
@@ -51,9 +57,8 @@ export function getDb(): Promise<SQLiteDBConnection> {
   dbPromise ??= (async () => {
     const db = await sqlite.createConnection(DB_NAME, false, 'no-encryption', 1, false);
     await db.open();
-    await db.execute(SCHEMA);
-    // 기존 설치 DB 마이그레이션 — 컬럼이 이미 있으면 에러가 나므로 무시한다
-    await db.execute('ALTER TABLE stays ADD COLUMN deleted INTEGER NOT NULL DEFAULT 0').catch(() => {});
+    const res = await db.query('SELECT user_version FROM pragma_user_version');
+    if (res.values![0].user_version < 1) await db.execute(SCHEMA_V1);
     return db;
   })();
   return dbPromise;
