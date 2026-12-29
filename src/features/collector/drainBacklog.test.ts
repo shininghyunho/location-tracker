@@ -1,3 +1,4 @@
+import '../../db/testDb';
 import { describe, expect, it } from 'vitest';
 import { drainBacklog } from './drainBacklog';
 import type { LocationBacklogPlugin } from './drainBacklog';

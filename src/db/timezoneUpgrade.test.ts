@@ -1,23 +1,16 @@
-import { DatabaseSync } from 'node:sqlite';
-import { expect, it, vi } from 'vitest';
+import { testDb } from './testDb';
+import { expect, it } from 'vitest';
+import * as points from './points';
+import * as stays from './stays';
 
-// 시간대를 고치기 전 버전의 DB를 새 버전으로 열었을 때를 폰과 같은 SQL로 확인한다(ADR-027)
-const h = vi.hoisted(() => ({ db: null as unknown }));
-vi.mock('@capacitor/core', () => ({ Capacitor: { isNativePlatform: () => true } }));
-vi.mock('@capacitor-community/sqlite', () => ({
-  CapacitorSQLite: {},
-  SQLiteConnection: class {
-    createConnection = async () => h.db;
-  },
-}));
-
+// 시간대를 고치기 전 버전의 DB를 새 버전으로 열었을 때를 확인한다(ADR-027)
 const point = (ts: string) => ({ ts, lat: 1, lng: 2, accuracy_m: null, source: 'collector' as const });
 const stay = (start_ts: string, end_ts: string, label: string) => ({
   start_ts, end_ts, lat: 1, lng: 2, label, source: 'collector' as const,
 });
 
 it('예전 기록을 그대로 두고, 시간대가 섞여도 실제 시각으로 정렬하고 중복을 거른다', async () => {
-  const raw = new DatabaseSync(':memory:');
+  const { raw } = testDb;
   raw.exec(`
     CREATE TABLE points (id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT NOT NULL, lat REAL NOT NULL,
       lng REAL NOT NULL, accuracy_m REAL, source TEXT NOT NULL);
@@ -31,18 +24,6 @@ it('예전 기록을 그대로 두고, 시간대가 섞여도 실제 시각으�
     INSERT INTO stays (start_ts, end_ts, lat, lng, label, source) VALUES
       ('2026-12-01T10:00:00.000+09:00', '2026-12-01T15:00:00.000+09:00', 1, 2, '서울', 'collector');
   `);
-  type Value = string | number | null;
-  h.db = {
-    open: async () => {},
-    execute: async (sql: string) => raw.exec(sql),
-    query: async (sql: string, v: Value[] = []) => ({ values: raw.prepare(sql).all(...v) }),
-    run: async (sql: string, v: Value[] = []) => {
-      const r = raw.prepare(sql).run(...v);
-      return { changes: { changes: Number(r.changes), lastId: Number(r.lastInsertRowid) } };
-    },
-  };
-  const points = await import('./points');
-  const stays = await import('./stays');
 
   expect((await points.getAllPoints()).map((p) => p.ts)).toEqual(['2026-12-01T15:00:00.123+09:00']);
 

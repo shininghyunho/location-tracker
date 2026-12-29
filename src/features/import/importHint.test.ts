@@ -1,3 +1,4 @@
+import '../../db/testDb';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { dismissImportHint, resolveImportHint } from './importHint';
 import { insertPoint } from '../../db/points';

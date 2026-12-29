@@ -1,12 +1,12 @@
+import { testDb } from '../../db/testDb';
 import { DatabaseSync } from 'node:sqlite';
 import { beforeEach, expect, it, vi } from 'vitest';
 import type { NewPoint } from '../../db/points';
 import type { BackupStay } from './backup';
 
 // 앱을 지우고 다시 설치한 뒤 복원하는 과정을 폰과 같은 SQL로 확인한다. 기기 기능만 대체한다
-const h = vi.hoisted(() => ({ db: null as unknown, file: '' }));
+const h = vi.hoisted(() => ({ file: '' }));
 
-vi.mock('@capacitor/core', () => ({ Capacitor: { isNativePlatform: () => true } }));
 vi.mock('@capacitor/filesystem', () => ({
   Directory: { Cache: 'CACHE' },
   Encoding: { UTF8: 'utf8' },
@@ -18,27 +18,11 @@ vi.mock('@capacitor/filesystem', () => ({
   },
 }));
 vi.mock('@capacitor/share', () => ({ Share: { share: async () => ({}) } }));
-vi.mock('@capacitor-community/sqlite', () => ({
-  CapacitorSQLite: {},
-  SQLiteConnection: class {
-    createConnection = async () => h.db;
-  },
-}));
-
-type Value = string | number | null;
 
 // 새로 설치한 앱: 빈 DB와 초기화된 코드
 async function installApp() {
   const raw = new DatabaseSync(':memory:');
-  h.db = {
-    open: async () => {},
-    execute: async (sql: string) => raw.exec(sql),
-    query: async (sql: string, values: Value[] = []) => ({ values: raw.prepare(sql).all(...values) }),
-    run: async (sql: string, values: Value[] = []) => {
-      const r = raw.prepare(sql).run(...values);
-      return { changes: { changes: Number(r.changes), lastId: Number(r.lastInsertRowid) } };
-    },
-  };
+  testDb.raw = raw;
   vi.resetModules();
   const rows = (table: string, order: string) =>
     raw

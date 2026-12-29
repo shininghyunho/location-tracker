@@ -1,3 +1,4 @@
+import '../../db/testDb';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { enforceStorageLimit, fmtBytes, getStorageLimit, setStorageLimit, STORAGE_LIMITS } from './storageLimit';
 import { countPoints, getAllPoints, insertPoint } from '../../db/points';
@@ -5,7 +6,8 @@ import { getAllStays, insertStay } from '../../db/stays';
 
 const LIMIT = STORAGE_LIMITS[0];
 // 좌표 10개가 정확히 한도인 DB를 흉내 낸다
-vi.mock('../../db/client', () => ({
+vi.mock('../../db/client', async (original) => ({
+  ...(await original<object>()),
   getUsedBytes: async () => ((await countPoints()) * LIMIT) / 10,
 }));
 

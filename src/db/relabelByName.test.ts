@@ -1,3 +1,4 @@
+import './testDb';
 import { describe, expect, it } from 'vitest';
 import { countStaysByLabel, relabelByName } from './labels';
 import { insertStay } from './stays';

@@ -1,0 +1,37 @@
+import { DatabaseSync } from 'node:sqlite';
+import { afterAll, expect, vi } from 'vitest';
+
+// 테스트에서 폰과 같은 SQL을 실행한다. 테스트 파일의 첫 import로 둔다 —
+// db 모듈이 먼저 읽히면 웹용 배열 코드로 돌아가므로, 끝날 때 DB를 열었는지 확인한다.
+// raw는 앱이 DB를 열기 전에 옛 표를 만들거나, 앱을 새로 설치한 상태로 바꿀 때 쓴다
+export const testDb = { raw: new DatabaseSync(':memory:') };
+
+type Value = string | number | null;
+let opened = false;
+
+vi.mock('@capacitor/core', () => ({
+  Capacitor: { isNativePlatform: () => true },
+  registerPlugin: () => ({}),
+}));
+vi.mock('@capacitor-community/sqlite', () => ({
+  CapacitorSQLite: {},
+  SQLiteConnection: class {
+    createConnection = async () => {
+      opened = true;
+      const { raw } = testDb;
+      return {
+        open: async () => {},
+        execute: async (sql: string) => raw.exec(sql),
+        query: async (sql: string, values: Value[] = []) => ({ values: raw.prepare(sql).all(...values) }),
+        run: async (sql: string, values: Value[] = []) => {
+          const r = raw.prepare(sql).run(...values);
+          return { changes: { changes: Number(r.changes), lastId: Number(r.lastInsertRowid) } };
+        },
+      };
+    };
+  },
+}));
+
+afterAll(() => {
+  expect(opened, 'testDb를 첫 import로 두어야 한다').toBe(true);
+});
