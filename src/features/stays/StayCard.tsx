@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { RefCallback } from 'react';
 import { RedDot } from '../../components/RedDot';
-import { fmtDuration, toDate } from '../../lib/date';
+import { daysBetween, fmtDuration } from '../../lib/date';
 import { PlaceCalendar } from '../stats/PlaceCalendar';
 import { t } from '../../i18n';
 
@@ -10,7 +10,7 @@ function fmtTime(ts: string, viewDate: string): string {
   const time = ts.slice(11, 16);
   const day = ts.slice(0, 10);
   if (day === viewDate) return time;
-  const diff = Math.round((toDate(day).getTime() - toDate(viewDate).getTime()) / 86_400_000);
+  const diff = daysBetween(viewDate, day);
   if (diff === -1) return t.date.onYesterday(time);
   if (diff === 1) return t.date.onNextDay(time);
   const [, m, d] = day.split('-');

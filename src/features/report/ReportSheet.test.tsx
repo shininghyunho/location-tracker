@@ -1,12 +1,14 @@
 // @vitest-environment jsdom
 import { useState } from 'react';
+import { App } from '@capacitor/app';
+import { Device } from '@capacitor/device';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CATEGORIES as SERVER_CATEGORIES, parseReport } from '../../../server/src/report';
+import { CATEGORIES as SERVER_CATEGORIES, MAX_BODY_CHARS, parseReport } from '../../../server/src/report';
 import * as serverImages from '../../../server/src/images';
 import { recordError } from '../../lib/errorLog';
 import { MAX_IMAGE_BYTES, MAX_IMAGES, toReportImage } from './image';
-import { CATEGORIES, EMPTY_DRAFT } from './report';
+import { CATEGORIES, EMPTY_DRAFT, MESSAGE_MAX } from './report';
 import { ReportSheet } from './ReportSheet';
 import { ko } from '../../i18n/ko';
 
@@ -156,15 +158,19 @@ describe('버그 신고', () => {
 
   it('종류와 최대 길이의 신고가 서버 검사를 통과한다', async () => {
     expect(Object.fromEntries(CATEGORIES.map((c) => [c, ko.report.categories[c].label]))).toEqual(SERVER_CATEGORIES);
+    // 모든 값을 제한보다 길게 넣어, 앱이 자른 길이를 서버가 받는지 본다
+    const long = 'x'.repeat(2000);
+    vi.spyOn(App, 'getInfo').mockResolvedValueOnce({ ...(await App.getInfo()), version: long });
+    vi.spyOn(Device, 'getInfo').mockResolvedValueOnce({ ...(await Device.getInfo()), model: long });
     // 숫자는 지워지므로 서로 다른 오류가 되게 한글로 구분한다
-    for (let i = 0; i < 25; i++) recordError('error', 'tag', String.fromCharCode(0xac00 + i).repeat(300));
-    await goToConfirm('가'.repeat(1000));
+    for (let i = 0; i < 25; i++) recordError('error', long, String.fromCharCode(0xac00 + i).repeat(300));
+    await goToConfirm('가'.repeat(MESSAGE_MAX));
     respond(201);
     tap('제출하기');
     await screen.findByText('신고를 제출했어요');
     const { data } = post.mock.calls[0][0];
     expect(parseReport(data)).toEqual(data);
-    expect(JSON.stringify(data).length).toBeLessThan(10_000);
+    expect(JSON.stringify(data).length).toBeLessThanOrEqual(MAX_BODY_CHARS);
   });
 });
 

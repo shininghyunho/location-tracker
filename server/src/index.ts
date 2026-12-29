@@ -1,5 +1,5 @@
 import { MAX_IMAGE_BYTES, MAX_IMAGES, parseImages, uploadImages } from './images';
-import { parseReport, toIssue } from './report';
+import { MAX_BODY_CHARS, parseReport, toIssue } from './report';
 
 interface RateLimiter {
   limit(options: { key: string }): Promise<{ success: boolean }>;
@@ -13,7 +13,6 @@ export interface Env {
   TOTAL: RateLimiter;
 }
 
-const MAX_BODY_CHARS = 10_000;
 const MAX_FORM_BYTES = MAX_IMAGES * MAX_IMAGE_BYTES + 50_000; // 이미지 + 글과 구분 문자열
 
 const reply = (status: number, error?: string) =>

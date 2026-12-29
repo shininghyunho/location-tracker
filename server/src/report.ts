@@ -1,3 +1,5 @@
+export const MAX_BODY_CHARS = 10_000;
+
 export const CATEGORIES = {
   record: '기록이 안 되거나 틀려요',
   button: '버튼을 눌러도 안 돼요',
