@@ -1,5 +1,5 @@
 import type { Stay } from '../../db/stays';
-import { addDaysStr, DAY_MS, toDate } from '../../lib/date';
+import { addDaysStr, daysBetween } from '../../lib/date';
 import { dayMs, splitByDay, wallMs } from '../../lib/localTime';
 import { computeStats, moveSegments, UNLABELED } from './computeStats';
 import type { PlaceStat } from './computeStats';
@@ -150,8 +150,7 @@ export function computeYearStats(
 
   const lastDate = new Map<string, string>();
   for (const s of stays) if (s.label !== null) lastDate.set(s.label, s.start_ts.slice(0, 10));
-  const daysAgo = (key: string) =>
-    Math.round((toDate(refDate).getTime() - toDate(lastDate.get(key)!).getTime()) / DAY_MS);
+  const daysAgo = (key: string) => daysBetween(lastDate.get(key)!, refDate);
 
   const firstVisits = new Map(first.map((p) => [p.key, p.visitCount]));
   const rising = halvesReady

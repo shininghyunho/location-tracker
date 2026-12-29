@@ -30,6 +30,11 @@ export function addDaysStr(dateStr: string, delta: number): string {
   return toDateStr(d);
 }
 
+// from에서 to까지 며칠인지. to가 더 이르면 음수.
+// 서머타임이 바뀌는 날은 23시간이나 25시간이라 반올림한다
+export const daysBetween = (from: string, to: string) =>
+  Math.round((toDate(to).getTime() - toDate(from).getTime()) / DAY_MS);
+
 // 아래 표기는 모두 지금 고른 언어를 따른다. 예시는 한국어
 export const fmtWeekday = (dateStr: string) => fmt.weekday(toDate(dateStr)); // '일'
 export const fmtWeekdayLong = (dateStr: string) => fmt.weekdayLong(toDate(dateStr)); // '일요일'

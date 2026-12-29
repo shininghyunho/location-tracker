@@ -1,4 +1,4 @@
-import { addDaysStr, DAY_MS, fmtDuration, fmtMonthDay, HOUR_MS, toDate } from '../../lib/date';
+import { addDaysStr, DAY_MS, daysBetween, fmtDuration, fmtMonthDay, HOUR_MS, toDate } from '../../lib/date';
 import { compareTs, dayMs, wallMs } from '../../lib/localTime';
 import { median } from '../../lib/median';
 import { computeStats, UNLABELED } from './computeStats';
@@ -60,9 +60,6 @@ export interface DayStatsResult {
 }
 
 const isWeekend = (date: string) => [0, 6].includes(toDate(date).getDay());
-
-const daysBetween = (from: string, to: string) =>
-  Math.round((toDate(to).getTime() - toDate(from).getTime()) / DAY_MS);
 
 const records = (): {
   name: string;

@@ -1,5 +1,5 @@
 import type { Stay } from '../../db/stays';
-import { DAY_MS, toDate } from '../../lib/date';
+import { daysBetween } from '../../lib/date';
 import { compareTs } from '../../lib/localTime';
 
 export interface PlaceSummary {
@@ -22,11 +22,6 @@ export function computePlaceSummary(stays: Stay[], today: string): PlaceSummary 
     visitCount: stays.length,
     totalMs,
     lastVisitDaysAgo:
-      lastEnd === null
-        ? null
-        : Math.max(
-            0,
-            Math.round((toDate(today).getTime() - toDate(lastEnd.slice(0, 10)).getTime()) / DAY_MS),
-          ),
+      lastEnd === null ? null : Math.max(0, daysBetween(lastEnd.slice(0, 10), today)),
   };
 }
