@@ -77,11 +77,18 @@ export function LabelSheet({ stay, onClose }: { stay: Stay; onClose: () => void 
     const label = value.trim() || null;
     if (label && label !== stay.label) {
       setSaving(true);
-      const dup = await countStaysByLabel(label);
-      setSaving(false);
-      if (dup > 0) {
-        setMergeCount(dup);
+      try {
+        const dup = await countStaysByLabel(label);
+        if (dup > 0) {
+          setMergeCount(dup);
+          return;
+        }
+      } catch (e) {
+        // 합쳐지는지 모르는 채로 저장하지 않는다
+        appLog('error', 'label', String(e));
         return;
+      } finally {
+        setSaving(false);
       }
     }
     await doSave(label);

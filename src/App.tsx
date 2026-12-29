@@ -7,7 +7,7 @@ import { BatterySheet } from './features/collector/BatterySheet';
 import { CollectorSheet } from './features/collector/CollectorSheet';
 import { StorageSheet } from './features/cleanup/StorageSheet';
 import { useAutoCleanup } from './features/cleanup/useAutoCleanup';
-import { useDayTimeline } from './features/stays/useDayTimeline';
+import { saveOngoing, useDayTimeline } from './features/stays/useDayTimeline';
 import { MapView } from './features/map/MapView';
 import { useMapData } from './features/map/useMapData';
 import { LabelSheet } from './features/stays/LabelSheet';
@@ -41,7 +41,7 @@ import { EMPTY_DRAFT } from './features/report/report';
 import { BackupSheet } from './features/backup/BackupSheet';
 import { addDaysStr, fmtDateWithDay, todayStr } from './lib/date';
 import { findNearestLabel } from './db/labels';
-import { deleteStay, getDatesWithData, insertStay } from './db/stays';
+import { deleteStay, getDatesWithData } from './db/stays';
 import type { Stay } from './db/stays';
 import { countPoints } from './db/points';
 
@@ -196,26 +196,9 @@ function App() {
   // 인수해 계속 '진행 중'으로 연장되므로 중복 카드는 생기지 않는다.
   const onLabelOngoing = async () => {
     if (!ongoing) return;
-    const label = await findNearestLabel(ongoing.lat, ongoing.lng);
-    const id = await insertStay({
-      start_ts: ongoing.startTs,
-      end_ts: ongoing.endTs,
-      lat: ongoing.lat,
-      lng: ongoing.lng,
-      label,
-      source: 'collector',
-    });
+    const stay = await saveOngoing(ongoing);
     setSelected(null);
-    openLabel({
-      id,
-      start_ts: ongoing.startTs,
-      end_ts: ongoing.endTs,
-      lat: ongoing.lat,
-      lng: ongoing.lng,
-      label,
-      source: 'collector',
-      deleted: 0,
-    });
+    openLabel(stay);
     invalidate();
   };
 
