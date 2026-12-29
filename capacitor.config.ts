@@ -9,9 +9,6 @@ const config: CapacitorConfig = {
   loggingBehavior: 'none',
   android: {
     flavor: 'github', // npx cap run이 빌드할 종류 (android/app/build.gradle의 productFlavors)
-    // background-geolocation 요구사항: 없으면 백그라운드 5분 뒤 위치 갱신이 멈춘다
-    // https://github.com/capacitor-community/background-geolocation/issues/89
-    useLegacyBridge: true,
     // OpenStreetMap은 지도를 요청하는 앱의 이름을 User-Agent에 밝히라고 요구한다. 없으면 예고 없이 차단될 수 있다
     // https://operations.osmfoundation.org/policies/tiles/
     appendUserAgent: 'LocationTracker (+https://github.com/shininghyunho/location-tracker)',
