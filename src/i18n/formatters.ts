@@ -11,11 +11,12 @@ export function formatters(locale: string) {
     const format = new Intl.NumberFormat(locale, {
       minimumFractionDigits: min,
       maximumFractionDigits: max,
+      numberingSystem: 'latn', // 아랍어도 문구에 직접 넣는 숫자(시각, 횟수)와 같은 0~9로 쓴다
     });
     return (v: number) => format.format(v);
   };
   const date = (options: Intl.DateTimeFormatOptions) => {
-    const format = new Intl.DateTimeFormat(locale, options);
+    const format = new Intl.DateTimeFormat(locale, { numberingSystem: 'latn', ...options });
     return (d: Date) => format.format(d);
   };
   const weekday = date({ weekday: 'short' });

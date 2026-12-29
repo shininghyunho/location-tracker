@@ -80,7 +80,7 @@ export function StayCard({
             live ? 'text-blue-700 dark:text-blue-300' : 'text-slate-900 dark:text-slate-100'
           }`}
         >
-          {title}
+          <bdi>{title}</bdi>
           {nameHint && !selected && <RedDot label={t.stay.canName} />}
         </span>
         <span className="text-sm text-slate-600 dark:text-slate-300">
@@ -107,7 +107,9 @@ export function StayCard({
         >
           <div>
             <div className="pt-1 text-xs text-slate-600 dark:text-slate-300">
-              {lat.toFixed(5)}, {lng.toFixed(5)}
+              <bdi dir="ltr">
+                {lat.toFixed(5)}, {lng.toFixed(5)}
+              </bdi>
             </div>
             <div className="flex gap-2 pt-2">
               <button

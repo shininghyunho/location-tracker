@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { Stay } from '../../db/stays';
 import { getStaysByRange } from '../../db/stays';
+import { sign } from './compareRows';
 import type { CompareRow } from './compareRows';
 import { CompareTable } from './CompareTable';
 import { computeStats } from './computeStats';
@@ -32,7 +33,7 @@ const RANK_COLORS = [
 
 // format은 부호를 뺀 값을 받는다
 const signed = (n: number, format: (v: string) => string) =>
-  `${n > 0 ? '+' : n < 0 ? '−' : ''}${format(fmt.int(Math.abs(n)))}`;
+  `${sign(n)}${format(fmt.int(Math.abs(n)))}`;
 
 // 하루 평균은 비율로, 방문은 횟수로 변화를 보여줘서 다른 통계의 compareRow와 계산이 다르다
 function compareRows({ distancePerDayM: dist, movesPerDay: moves, places }: YearCompare): CompareRow[] {
@@ -138,9 +139,9 @@ export function YearStats({ stays, year, today }: YearStatsProps) {
               key={p.key}
               className="flex items-baseline justify-between gap-2 py-2 first:pt-0 last:pb-0"
             >
-              <span className="font-semibold">{p.key}</span>
+              <bdi className="font-semibold">{p.key}</bdi>
               <span className="whitespace-nowrap tabular-nums">
-                <span className={SUB}>{t.stats.cell.times(fmt.int(p.firstHalf))} →</span>{' '}
+                <span className={SUB}>{t.stats.cell.times(fmt.int(p.firstHalf))} <span className="inline-block rtl:-scale-x-100">→</span></span>{' '}
                 <b>{t.stats.visits(p.secondHalf)}</b>
               </span>
             </li>
@@ -157,7 +158,7 @@ export function YearStats({ stays, year, today }: YearStatsProps) {
           {stats.gone.map((p) => (
             <li key={p.key} className="py-2 first:pt-0 last:pb-0">
               <div className="flex items-baseline justify-between gap-2">
-                <span className="font-semibold">{p.key}</span>
+                <bdi className="font-semibold">{p.key}</bdi>
                 {isCurrent && (
                   <span className="whitespace-nowrap tabular-nums">{t.date.daysAgo(p.daysAgo)}</span>
                 )}

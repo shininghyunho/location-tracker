@@ -44,10 +44,10 @@ function DayBar({ stats, colorOf }: { stats: DayStatsResult; colorOf: (key: stri
         {spans.map((s, i) => (
           <div
             key={i}
-            className={`absolute inset-y-0 border-r border-white dark:border-slate-900 ${
+            className={`absolute inset-y-0 border-e border-white dark:border-slate-900 ${
               s.key === null ? MOVE_COLOR : colorOf(s.key)
             }`}
-            style={{ left: pct(s.fromH, 24), width: pct(s.toH - s.fromH, 24) }}
+            style={{ insetInlineStart: pct(s.fromH, 24), width: pct(s.toH - s.fromH, 24) }}
           />
         ))}
       </div>
@@ -56,7 +56,7 @@ function DayBar({ stats, colorOf }: { stats: DayStatsResult; colorOf: (key: stri
         {legend.map((l) => (
           <span key={l.name} className="flex items-center gap-1">
             <span className={`h-2.5 w-2.5 rounded-sm ${l.color}`} />
-            {l.name}
+            <bdi>{l.name}</bdi>
           </span>
         ))}
       </div>
@@ -86,16 +86,16 @@ function UsualRow({ diff }: { diff: UsualDiff }) {
   return (
     <li className="py-2 first:pt-0 last:pb-0">
       <div className="flex items-baseline justify-between gap-2 font-semibold">
-        <span>{key}</span>
+        <bdi>{key}</bdi>
         <span className="whitespace-nowrap">
           {t.day.usualDiff(fmtDuration(Math.abs(ms - usualMs)), ms > usualMs)}
         </span>
       </div>
-      <div className={`relative my-2 h-2 rounded-r ${TRACK}`}>
-        <div className="h-2 rounded-r bg-blue-600" style={{ width: pct(ms, 24 * HOUR_MS) }} />
+      <div className={`relative my-2 h-2 rounded-e ${TRACK}`}>
+        <div className="h-2 rounded-e bg-blue-600" style={{ width: pct(ms, 24 * HOUR_MS) }} />
         <div
           className="absolute -top-[3px] h-3.5 w-0.5 bg-slate-900 dark:bg-slate-100"
-          style={{ left: pct(usualMs, 24 * HOUR_MS) }}
+          style={{ insetInlineStart: pct(usualMs, 24 * HOUR_MS) }}
         />
       </div>
       <p className={SUB}>
@@ -168,7 +168,9 @@ export function DayStats({ history, date, today }: DayStatsProps) {
               <li key={`${d.kind}-${d.title}`} className="flex gap-2.5 py-2 first:pt-0 last:pb-0">
                 <span className={`w-12 shrink-0 pt-0.5 ${SUB}`}>{d.kind}</span>
                 <div>
-                  <p className="font-semibold">{d.title}</p>
+                  <p className="font-semibold">
+                    <bdi>{d.title}</bdi>
+                  </p>
                   <p className="text-[13px] text-slate-600 dark:text-slate-300">{d.text}</p>
                 </div>
               </li>

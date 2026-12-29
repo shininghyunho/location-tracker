@@ -28,7 +28,9 @@ export function UpdateDialog({ proposal, onClose }: UpdateDialogProps) {
           {t.update.title}
         </h2>
         <p className="mt-2 text-sm text-slate-700 dark:text-slate-200">
-          {proposal.current} → <span className="font-semibold">{proposal.latest}</span>
+          <bdi dir="ltr">
+            {proposal.current} → <span className="font-semibold">{proposal.latest}</span>
+          </bdi>
         </p>
         {/* 상태 문구가 나타나도 버튼 위치가 움직이지 않게 두 줄 높이를 비워 둔다 */}
         <p role="status" className="mt-1 min-h-10 text-sm text-slate-600 dark:text-slate-300">

@@ -202,13 +202,13 @@ export function MonthStats({ history, month, today, places }: MonthStatsProps) {
             <li key={`${r.from}-${r.to}`} className={ITEM}>
               <div className={ROW}>
                 <span>
-                  {r.from} ↔ {r.to}
+                  <bdi>{r.from}</bdi> ↔ <bdi>{r.to}</bdi>
                 </span>
                 <b className="whitespace-nowrap">{t.stats.cell.times(String(r.count))}</b>
               </div>
-              <div className={`mt-2 h-2 rounded-r ${TRACK}`}>
+              <div className={`mt-2 h-2 rounded-e ${TRACK}`}>
                 <div
-                  className="h-2 rounded-r bg-blue-600"
+                  className="h-2 rounded-e bg-blue-600"
                   style={{ width: pct(r.count, routes[0].count) }}
                 />
               </div>
@@ -230,7 +230,7 @@ export function MonthStats({ history, month, today, places }: MonthStatsProps) {
           {regulars?.map((p) => (
             <li key={p.key} className={ITEM}>
               <div className={`${ROW} font-semibold`}>
-                <span>{p.key}</span>
+                <bdi>{p.key}</bdi>
                 <span className="whitespace-nowrap">{t.month.everyDays(p.gapDays)}</span>
               </div>
               <div
@@ -282,7 +282,7 @@ export function MonthStats({ history, month, today, places }: MonthStatsProps) {
             {newPlaces.map((p) => (
               <li key={p.key} className={ITEM}>
                 <div className={`${ROW} font-semibold`}>
-                  <span>{p.key}</span>
+                  <bdi>{p.key}</bdi>
                   <span className="whitespace-nowrap">{t.stats.visits(p.visitCount)}</span>
                 </div>
                 <p className={SUB}>{t.month.firstVisit(fmtMonthDayWeekday(p.date))}</p>

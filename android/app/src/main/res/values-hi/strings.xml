@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Location Tracker</string>
+    <string name="title_activity_main">Location Tracker</string>
+    <string name="error_location_permission">जगह की जानकारी की अनुमति नहीं है।</string>
+    <string name="error_battery_settings">बैटरी की सेटिंग नहीं खुल सकी।</string>
+    <string name="error_position_not_found">आपकी मौजूदा जगह का पता नहीं चल सका।</string>
+    <string name="error_position_failed">आपकी मौजूदा जगह नहीं मिल सकी: %s</string>
+    <string name="error_backlog_read">रिकॉर्ड की गई लोकेशन नहीं पढ़ी जा सकीं: %s</string>
+    <string name="error_backlog_remove">रिकॉर्ड की गई लोकेशन नहीं हटाई जा सकीं: %s</string>
+    <string name="collector_channel">जगह की जानकारी की रिकॉर्डिंग</string>
+    <string name="collector_title">आपकी जगह की जानकारी रिकॉर्ड हो रही है</string>
+    <string name="collector_text">आपका आना-जाना सेव हो रहा है।</string>
+
+    <!-- 위젯. 시간 표기는 앱의 date.duration과 같다 -->
+    <string name="widget_link">पिछली और मौजूदा जगह</string>
+    <string name="widget_mini">मौजूदा जगह</string>
+    <string name="widget_list">पिछली तीन जगहें</string>
+    <string name="widget_link_description">आप पहले कहां थे और अभी कहां हैं, इसे जोड़कर दिखाता है। बड़ा करने पर उससे पहले की जगह भी दिखती है</string>
+    <string name="widget_mini_description">आप कहां हैं और कितनी देर से हैं, यह दिखाता है। बड़ा करने पर पिछली जगह भी दिखती है</string>
+    <string name="widget_list_description">आप जहां ठहरे, उनमें से पिछली तीन जगहें दिखाता है, सबसे नई पहले। बड़ा करने पर पांच तक दिखती हैं</string>
+    <string name="widget_loading">लोड हो रहा है</string>
+    <string name="widget_now">अभी</string>
+    <string name="widget_now_place">मौजूदा जगह</string>
+    <string name="widget_past_place">पिछली जगह</string>
+    <string name="widget_no_past">कोई पिछली जगह नहीं</string>
+    <string name="widget_unnamed">बिना नाम की जगह</string>
+    <string name="widget_moving">यात्रा में</string>
+    <string name="widget_no_record">रिकॉर्ड नहीं</string>
+    <string name="widget_duration_hours">%1$d घं %2$d मि</string>
+    <string name="widget_duration_minutes">%1$d मि</string>
+    <string name="widget_lasting">%s से</string>
+    <string name="widget_checked">%s तक</string>
+    <string name="widget_yesterday">कल %s</string>
+    <!-- 오늘과 어제가 아닌 날짜의 모양(SimpleDateFormat) -->
+    <string name="widget_date">d/M</string>
+
+    <!-- 위젯 목록의 미리보기에 나오는 예시 -->
+    <string name="widget_sample_home">घर</string>
+    <string name="widget_sample_work">ऑफ़िस</string>
+    <string name="widget_sample_cafe">कैफ़े</string>
+    <string name="widget_sample_now_duration">1 घं 20 मि से</string>
+    <string name="widget_sample_home_duration">8 घं 30 मि</string>
+    <string name="widget_sample_work_duration">4 घं 10 मि</string>
+    <string name="widget_sample_checked">14:50 तक</string>
+</resources>

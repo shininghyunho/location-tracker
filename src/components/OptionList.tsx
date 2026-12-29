@@ -16,21 +16,23 @@ export function OptionList<T extends string | number | null>({ options, value, o
           type="button"
           data-selected={value === opt.value || undefined}
           onClick={() => onSelect(opt.value)}
-          className={`flex w-full items-center justify-between glass-button rounded-[18px] px-4 py-3 text-left ${
+          className={`flex w-full items-center justify-between glass-button rounded-[18px] px-4 py-3 text-start ${
             value === opt.value ? '' : 'glass-press'
           }`}
         >
           {opt.icon && (
-            <span className="mr-3 text-2xl leading-none" aria-hidden="true">
+            <span className="me-3 text-2xl leading-none" aria-hidden="true">
               {opt.icon}
             </span>
           )}
           <span className="flex-1">
             <span className="block text-sm font-semibold text-slate-900 dark:text-slate-100">
-              {opt.label}
+              <bdi>{opt.label}</bdi>
             </span>
             {opt.desc && (
-              <span className="mt-0.5 block text-xs text-slate-600 dark:text-slate-300">{opt.desc}</span>
+              <span className="mt-0.5 block text-xs text-slate-600 dark:text-slate-300">
+                <bdi>{opt.desc}</bdi>
+              </span>
             )}
           </span>
           <span

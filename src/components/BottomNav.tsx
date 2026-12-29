@@ -86,7 +86,7 @@ export function BottomNav({ current, hints, onSelect }: BottomNavProps) {
                 >
                   {icon}
                 </svg>
-                {hint && <RedDot className="absolute -right-[5px] -top-0.5" />}
+                {hint && <RedDot className="absolute -end-[5px] -top-0.5" />}
               </span>
               <span className="text-xs font-semibold leading-[14px]">{label}</span>
             </button>

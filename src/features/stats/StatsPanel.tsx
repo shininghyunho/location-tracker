@@ -101,7 +101,7 @@ export function StatsPanel({ hints, onSeen }: StatsPanelProps) {
               }`}
             >
               {t.stats.units[u]}
-              {unseen.includes(u) && <RedDot className="absolute -right-0.5 top-[3px]" />}
+              {unseen.includes(u) && <RedDot className="absolute -end-0.5 top-[3px]" />}
             </button>
           ))}
         </div>

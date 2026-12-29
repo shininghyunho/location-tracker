@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { SelectionMarker } from '../../components/SelectionMarker';
-import { fmt, t } from '../../i18n';
+import { fmt, isRtl, t } from '../../i18n';
 import { fmtMonthName } from '../../lib/date';
 
 const WIDTH = 312;
@@ -31,6 +31,8 @@ export function MonthlyDistanceChart({ year, monthlyM, prevMonthlyM }: Props) {
   const step = Math.max(1, tickStep(max));
   const ticks = Array.from({ length: Math.floor(max / step) + 1 }, (_, i) => i * step);
   const slot = (WIDTH - LEFT) / 12;
+  // 왼쪽을 기준으로 정한 x를, 오른쪽에서 왼쪽으로 쓰는 언어에서는 뒤집는다. w는 그 자리에 그릴 것의 폭
+  const flip = (x: number, w = 0) => (isRtl() ? WIDTH - x - w : x);
   const y = (v: number) => BASE - (v / max) * PLOT_H;
 
   // 위쪽 모서리만 둥근 막대 — 바닥은 기준선에 붙는다
@@ -40,7 +42,7 @@ export function MonthlyDistanceChart({ year, monthlyM, prevMonthlyM }: Props) {
     return (
       <path
         className={className}
-        d={`M${x} ${BASE}V${y(v) + r}q0 ${-r} ${r} ${-r}h${BAR_W - 2 * r}q${r} 0 ${r} ${r}V${BASE}z`}
+        d={`M${flip(x, BAR_W)} ${BASE}V${y(v) + r}q0 ${-r} ${r} ${-r}h${BAR_W - 2 * r}q${r} 0 ${r} ${r}V${BASE}z`}
       />
     );
   };
@@ -72,14 +74,14 @@ export function MonthlyDistanceChart({ year, monthlyM, prevMonthlyM }: Props) {
           {ticks.map((tick) => (
             <g key={tick}>
               <line
-                x1={LEFT}
-                x2={WIDTH}
+                x1={flip(LEFT)}
+                x2={flip(WIDTH)}
                 y1={y(tick)}
                 y2={y(tick)}
                 className="stroke-slate-900/10 dark:stroke-white/10"
               />
               <text
-                x={LEFT - 5}
+                x={flip(LEFT - 5)}
                 y={y(tick) + 3}
                 textAnchor="end"
                 className="fill-slate-600 text-[10px] dark:fill-slate-300"
@@ -94,7 +96,7 @@ export function MonthlyDistanceChart({ year, monthlyM, prevMonthlyM }: Props) {
             return (
               <g key={i} onClick={() => setSelected(selected === i ? null : i)}>
                 <rect
-                  x={x}
+                  x={flip(x, slot)}
                   y={0}
                   width={slot}
                   height={160}
@@ -104,7 +106,7 @@ export function MonthlyDistanceChart({ year, monthlyM, prevMonthlyM }: Props) {
                 {prev && bar(center - BAR_W - 1, prev[i], 'fill-slate-400 dark:fill-slate-500')}
                 {bar(prev ? center + 1 : center - BAR_W / 2, v, 'fill-blue-600 dark:fill-blue-500')}
                 <text
-                  x={center}
+                  x={flip(center)}
                   y={BASE + 14}
                   textAnchor="middle"
                   className="fill-slate-600 text-[10px] dark:fill-slate-300"
@@ -116,7 +118,7 @@ export function MonthlyDistanceChart({ year, monthlyM, prevMonthlyM }: Props) {
           })}
           {cur[maxIdx] > 0 && (
             <text
-              x={Math.min(WIDTH, LEFT + maxIdx * slot + slot / 2 + 16)}
+              x={flip(Math.min(WIDTH, LEFT + maxIdx * slot + slot / 2 + 16))}
               y={y(cur[maxIdx]) - 5}
               textAnchor="end"
               className="pointer-events-none fill-slate-900 text-[10px] font-bold dark:fill-slate-100"
@@ -128,10 +130,10 @@ export function MonthlyDistanceChart({ year, monthlyM, prevMonthlyM }: Props) {
       </div>
       <details className="pt-2 text-xs text-slate-600 dark:text-slate-300">
         <summary>{t.year.showTable}</summary>
-        <table className="mt-2 w-full text-right tabular-nums text-slate-900 dark:text-slate-100">
+        <table className="mt-2 w-full text-end tabular-nums text-slate-900 dark:text-slate-100">
           <thead className="text-slate-600 dark:text-slate-300">
             <tr>
-              <th className="text-left font-normal">{t.year.monthHead}</th>
+              <th className="text-start font-normal">{t.year.monthHead}</th>
               {prev && <th className="font-normal">{t.date.year(year - 1)}</th>}
               <th className="font-normal">{t.date.year(year)}</th>
             </tr>
@@ -139,7 +141,7 @@ export function MonthlyDistanceChart({ year, monthlyM, prevMonthlyM }: Props) {
           <tbody>
             {cur.map((v, i) => (
               <tr key={i} className="border-t border-slate-900/10 dark:border-white/10">
-                <th className="py-1.5 text-left font-normal">{fmtMonthName(i)}</th>
+                <th className="py-1.5 text-start font-normal">{fmtMonthName(i)}</th>
                 {prev && <td>{fmt.int(prev[i])}</td>}
                 <td>{fmt.int(v)}</td>
               </tr>

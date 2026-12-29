@@ -18,7 +18,7 @@ export function Heatmap({ grid }: { grid: number[][] }) {
     <div className="mt-2 flex flex-col gap-0.5">
       {grid.map((row, w) => (
         <div key={weekdays[w]} className="flex items-center gap-0.5">
-          <span className="w-6 text-[10px] text-slate-600 dark:text-slate-400">{weekdays[w]}</span>
+          <span className="w-6 text-[10px] rtl:w-12 text-slate-600 dark:text-slate-400">{weekdays[w]}</span>
           {row.map((ms, h) => (
             <div
               key={h}
@@ -28,7 +28,7 @@ export function Heatmap({ grid }: { grid: number[][] }) {
           ))}
         </div>
       ))}
-      <div className="flex justify-between pl-6 text-[10px] text-slate-600 dark:text-slate-400">
+      <div className="flex justify-between ps-6 rtl:ps-12 text-[10px] text-slate-600 dark:text-slate-400">
         {[0, 6, 12, 18, 24].map((h) => (
           <span key={h}>{t.date.clockHour(h)}</span>
         ))}
@@ -84,14 +84,14 @@ export function PlaceList<P extends PlaceStat>({
                 type="button"
                 aria-expanded={open === p.key}
                 onClick={() => toggle(p.key)}
-                className="block w-full rounded-lg py-1 text-left active:bg-slate-900/[0.07] dark:active:bg-white/10"
+                className="block w-full rounded-lg py-1 text-start active:bg-slate-900/[0.07] dark:active:bg-white/10"
               >
                 <span className="flex items-center gap-1.5">
                   <span
                     className={`min-w-0 grow font-semibold ${unlabeled ? 'text-slate-600 dark:text-slate-300' : ''}`}
                   >
                     {ranked && `${i + 1}. `}
-                    {placeName(p.key)}
+                    <bdi>{placeName(p.key)}</bdi>
                   </span>
                   <span className="whitespace-nowrap tabular-nums text-slate-600 dark:text-slate-300">
                     {fmtDuration(p.durationMs)} · {t.stats.visits(p.visitCount)}
@@ -104,9 +104,9 @@ export function PlaceList<P extends PlaceStat>({
                     <ChevronDown />
                   </span>
                 </span>
-                <span className="mt-1 block h-2 rounded-r bg-slate-900/[0.07] dark:bg-white/10">
+                <span className="mt-1 block h-2 rounded-e bg-slate-900/[0.07] dark:bg-white/10">
                   <span
-                    className={`block h-2 rounded-r ${colorOf(p.key)}`}
+                    className={`block h-2 rounded-e ${colorOf(p.key)}`}
                     style={{ width: `${(p[barBy] / max) * 100}%` }}
                   />
                 </span>

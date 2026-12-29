@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Location Tracker</string>
+    <string name="title_activity_main">Location Tracker</string>
+    <string name="error_location_permission">إذن الموقع الجغرافي غير ممنوح.</string>
+    <string name="error_battery_settings">تعذّر فتح إعدادات البطارية.</string>
+    <string name="error_position_not_found">تعذّر العثور على موقعك الحالي.</string>
+    <string name="error_position_failed">تعذّر الحصول على موقعك الحالي: %s</string>
+    <string name="error_backlog_read">تعذّرت قراءة المواقع المسجّلة: %s</string>
+    <string name="error_backlog_remove">تعذّر محو المواقع المسجّلة: %s</string>
+    <string name="collector_channel">تسجيل الموقع</string>
+    <string name="collector_title">جارٍ تسجيل موقعك</string>
+    <string name="collector_text">يجري حفظ تنقلاتك.</string>
+
+    <!-- 위젯. 시간 표기는 앱의 date.duration과 같다 -->
+    <string name="widget_link">المكان السابق والحالي</string>
+    <string name="widget_mini">المكان الحالي</string>
+    <string name="widget_list">آخر ثلاثة أماكن</string>
+    <string name="widget_link_description">تعرض المكان الذي كنت فيه والمكان الذي أنت فيه الآن متصلين معًا. كبّرها لعرض مكان أسبق أيضًا</string>
+    <string name="widget_mini_description">تعرض مكانك الحالي ومدة وجودك فيه. كبّرها لعرض المكان السابق أيضًا</string>
+    <string name="widget_list_description">تعرض آخر ثلاثة أماكن أقمت فيها، من الأحدث إلى الأقدم. كبّرها لعرض ما يصل إلى خمسة</string>
+    <string name="widget_loading">جارٍ التحميل</string>
+    <string name="widget_now">الآن</string>
+    <string name="widget_now_place">المكان الحالي</string>
+    <string name="widget_past_place">المكان السابق</string>
+    <string name="widget_no_past">لا يوجد مكان سابق</string>
+    <string name="widget_unnamed">مكان بلا اسم</string>
+    <string name="widget_moving">في الطريق</string>
+    <string name="widget_no_record">لا سجلّ</string>
+    <!-- %d는 폰에 따라 아랍 숫자(٠~٩)로 바뀐다. 시각과 같은 0~9로 쓰도록 %s를 쓴다 -->
+    <string name="widget_duration_hours">%1$s س %2$s د</string>
+    <string name="widget_duration_minutes">%1$s د</string>
+    <string name="widget_lasting">منذ %s</string>
+    <string name="widget_checked">حتى %s</string>
+    <string name="widget_yesterday">أمس %s</string>
+    <!-- 오늘과 어제가 아닌 날짜의 모양(SimpleDateFormat) -->
+    <string name="widget_date">d/M</string>
+
+    <!-- 위젯 목록의 미리보기에 나오는 예시 -->
+    <string name="widget_sample_home">المنزل</string>
+    <string name="widget_sample_work">العمل</string>
+    <string name="widget_sample_cafe">المقهى</string>
+    <string name="widget_sample_now_duration">منذ 1 س 20 د</string>
+    <string name="widget_sample_home_duration">8 س 30 د</string>
+    <string name="widget_sample_work_duration">4 س 10 د</string>
+    <string name="widget_sample_checked">حتى 14:50</string>
+</resources>

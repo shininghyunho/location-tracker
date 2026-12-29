@@ -1,5 +1,5 @@
 import { fmtDuration } from '../../lib/date';
-import { fmt, t } from '../../i18n';
+import { fmt, isRtl, t } from '../../i18n';
 
 // 비교 표의 한 줄. 비교할 이전 값이 없으면 before와 change가 null이다
 export interface CompareRow {
@@ -10,6 +10,9 @@ export interface CompareRow {
 }
 
 type Format = (v: number) => string;
+
+// 아랍어에서는 부호가 숫자의 반대쪽으로 밀려 보이므로, 왼쪽부터 쓴다는 표시(U+200E)를 앞에 둔다
+export const sign = (n: number) => (n === 0 ? '' : `${isRtl() ? '\u200e' : ''}${n > 0 ? '+' : '−'}`);
 
 // before와 after는 표시 단위로 먼저 반올림해서 넘긴다. 그래야 두 값의 차이와 변화 칸이 어긋나지 않는다
 export function compareRow(
@@ -25,7 +28,7 @@ export function compareRow(
     name,
     before: format(before),
     after: format(after),
-    change: diff === 0 ? t.stats.same : `${diff > 0 ? '+' : '−'}${diffFormat(Math.abs(diff))}`,
+    change: diff === 0 ? t.stats.same : `${sign(diff)}${diffFormat(Math.abs(diff))}`,
   };
 }
 

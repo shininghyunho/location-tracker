@@ -122,7 +122,7 @@
       align-self: start;
       margin-bottom: 0;
     }
-    /* 홀수 카드는 왼쪽, 짝수 카드는 오른쪽. CSS columns는 카드를 펼칠 때 다른 카드가 옆 칸으로 옮겨 가서 쓰지 않는다 */
+    /* 홀수 카드는 왼쪽, 짝수 카드는 오른쪽(아랍어는 반대). CSS columns는 카드를 펼칠 때 다른 카드가 옆 칸으로 옮겨 가서 쓰지 않는다 */
     .stats-cards > * {
       float: left;
       clear: left;
@@ -132,6 +132,14 @@
     .stats-cards > :nth-child(even) {
       float: right;
       clear: right;
+    }
+    [dir='rtl'] .stats-cards > * {
+      float: right;
+      clear: right;
+    }
+    [dir='rtl'] .stats-cards > :nth-child(even) {
+      float: left;
+      clear: left;
     }
   }
 

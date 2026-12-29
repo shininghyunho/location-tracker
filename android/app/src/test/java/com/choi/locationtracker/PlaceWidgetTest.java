@@ -168,6 +168,9 @@ public class PlaceWidgetTest {
         String[][] expected = {
                 {"zh", "未命名地点", "截至 12/27 23:40"},
                 {"zh-HK", "未改名嘅地點", "截至 27/12 23:40"},
+                {"zh-TW", "未命名地點", "截至 12/27 23:40"},
+                {"hi", "बिना नाम की जगह", "27/12 23:40 तक"},
+                {"ar", "مكان بلا اسم", "حتى 27/12 23:40"},
                 {"id", "Tempat tanpa nama", "per 27/12 23:40"},
                 {"de", "Unbenannter Ort", "Stand: 27.12. 23:40"},
         };
@@ -182,8 +185,28 @@ public class PlaceWidgetTest {
     // 앱(src/i18n의 pickLanguage)과 같은 언어를 골라야 한다
     @Test
     @Config(qualifiers = "zh-rTW")
-    public void 대만_번체_폰에서도_홍콩_문구를_쓴다() {
+    public void 대만_폰에서는_대만_문구를_쓴다() {
+        assertEquals("沒有上一個地點", AppLanguage.localized(app).getString(R.string.widget_no_past));
+    }
+
+    @Test
+    @Config(qualifiers = "b+zh+Hant+MO")
+    public void 마카오_폰에서는_홍콩_문구를_쓴다() {
         assertEquals("冇之前嘅地點", AppLanguage.localized(app).getString(R.string.widget_no_past));
+    }
+
+    @Test
+    @Config(qualifiers = "b+zh+Hant+US")
+    public void 다른_지역의_번체_폰에서는_대만_문구를_쓴다() {
+        assertEquals("沒有上一個地點", AppLanguage.localized(app).getString(R.string.widget_no_past));
+    }
+
+    @Test
+    @Config(qualifiers = "ar-rEG")
+    public void 아랍어에서도_숫자를_0부터_9로_쓴다() {
+        WidgetText t = text(Collections.singletonList(stay("28T23:10", "29T07:30", 37.1, null)),
+                Collections.emptyList(), false, "29T09:00");
+        assertEquals("8 س 20 د", t.duration);
     }
 
     @Test
