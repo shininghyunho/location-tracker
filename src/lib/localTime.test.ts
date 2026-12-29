@@ -7,7 +7,7 @@ import { computeDayStats } from '../features/stats/computeDayStats';
 import { buildDayHistory } from '../features/stats/dayHistory';
 import { getDatesWithData, getLastCollectorStay, getStaysByDate, insertStay } from '../db/stays';
 import { insertPoint } from '../db/points';
-import { recomputeStays } from '../features/stays/useDayTimeline';
+import { recomputeStays } from '../features/stays/recomputeStays';
 import type { Stay } from '../db/stays';
 
 const HOUR = 3_600_000;

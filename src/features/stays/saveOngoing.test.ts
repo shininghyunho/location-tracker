@@ -1,6 +1,6 @@
 import { testDb } from '../../db/testDb';
 import { beforeEach, expect, it } from 'vitest';
-import { recomputeStays, saveOngoing } from './useDayTimeline';
+import { recomputeStays, saveOngoing } from './recomputeStays';
 import { insertPoint } from '../../db/points';
 import { getAllStays } from '../../db/stays';
 

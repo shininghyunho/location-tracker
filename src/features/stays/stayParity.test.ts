@@ -7,7 +7,7 @@ import { insertPoint } from '../../db/points';
 import type { NewStay } from '../../db/stay';
 import { batchInsertStays, getAllStays } from '../../db/stays';
 import { DEFAULT_STAY_PARAMS } from './stayParams';
-import { recomputeStays } from './useDayTimeline';
+import { recomputeStays } from './recomputeStays';
 
 // 위젯은 같은 계산을 Java로 한다(ADR-024). 여기서 만든 결과 파일을 PlaceTimelineTest.java가 읽어
 // 자기 결과와 비교한다. 계산을 일부러 바꿨다면 `npx vitest run stayParity -u`로 결과 파일을 갱신하고 Java도 고친다
