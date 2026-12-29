@@ -29,7 +29,7 @@ All requests below are sent over an encrypted connection (HTTPS). Because of how
 
 | Recipient | When | What is sent | Purpose |
 |---|---|---|---|
-| OpenStreetMap | When you view the map | The numbers of the map tiles for the area on screen | Downloading map images |
+| OpenStreetMap | When you view the map | The numbers of the map tiles for the area on screen, the app name, phone model, and Android version | Downloading map images |
 | Kakao | When you tap “Suggest nearby places” | The latitude and longitude of that place | Finding names of nearby places |
 | Cloudflare, GitHub | When you submit a problem report | Problem type, what you wrote, images you chose, app version, phone manufacturer, model and OS version, and recent error logs | Investigating and fixing problems |
 | GitHub | When an app downloaded from GitHub checks for or downloads an update. Apps installed from Google Play do not do this | No location history is sent | Updating the app |
