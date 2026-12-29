@@ -25,6 +25,10 @@
 
 <img src="docs/resource/search.gif" width="300" alt="카페를 검색해 방문한 날로 이동하는 화면">
 
+## 앱을 열지 않아도
+
+<img src="docs/resource/widget.png" width="300" alt="지금 장소와 머문 시간, 이전 장소를 보여주는 홈 화면 위젯 세 가지">
+
 </div>
 
 ## 시작하기
