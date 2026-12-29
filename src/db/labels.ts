@@ -1,19 +1,13 @@
 import { Capacitor } from '@capacitor/core';
 import { getDb } from './client';
 import type { Stay } from './stay';
-import { getAllStays, getStaysByRange } from './stays';
+import { getStaysByRange } from './stays';
 import { webStays } from './webStays';
-import { DEFAULT_STAY_PARAMS } from '../features/stays/stayParams';
-import { nearestLabelIn } from '../features/stays/nearestLabel';
-import { haversineM } from '../lib/geo';
 import { addDaysStr } from '../lib/date';
 import { compareTs } from '../lib/localTime';
 
 // 체류에 붙인 장소 이름(라벨)의 조회·변경. 체류 자체의 조회·저장은 stays.ts에 있다
 const isNative = Capacitor.isNativePlatform();
-
-// F5 라벨 매칭 반경 — 체류판정과 같은 설정값을 공유한다
-const labelRadiusM = DEFAULT_STAY_PARAMS.radiusM;
 
 // 장소별 방문 달력용 — [fromDate, toDate) 안에서 이 라벨을 방문한 날(중복 없음).
 // 자정 넘긴 체류는 걸친 날 모두 찍되(getDatesWithData와 동일) 요청한 달 밖 날은 뺀다
@@ -69,11 +63,6 @@ export async function updateStayLabel(id: number, label: string | null): Promise
   await db.run('UPDATE stays SET label = ? WHERE id = ?', [label, id]);
 }
 
-// 반경 내 라벨된 stay 중 가장 가까운 것의 라벨 — 새 stay 확정 시 자동 상속용
-export async function findNearestLabel(lat: number, lng: number): Promise<string | null> {
-  return nearestLabelIn(await getLabeledStays(), lat, lng);
-}
-
 // 라벨별 대표 좌표(평균) — stay마다 중심점이 산포해 같은 장소가 지도에 여러 곳으로 찍히는 것을 표시 단계에서 스냅
 export async function getLabelCoords(): Promise<Record<string, { lat: number; lng: number }>> {
   if (!isNative) {
@@ -101,14 +90,7 @@ export async function getLabelCoords(): Promise<Record<string, { lat: number; ln
   );
 }
 
-export async function getNearbyLabels(lat: number, lng: number): Promise<string[]> {
-  const labels = (await getLabeledStays())
-    .filter((s) => haversineM(lat, lng, s.lat, s.lng) <= labelRadiusM)
-    .map((s) => s.label!);
-  return [...new Set(labels)];
-}
-
-// 입력 중 자동완성용 — 근처(getNearbyLabels)와 달리 좌표 무관 전체 라벨
+// 입력 중 자동완성용 — 근처(nearestLabel.ts의 getNearbyLabels)와 달리 좌표 무관 전체 라벨
 export async function getAllLabels(): Promise<string[]> {
   if (!isNative) {
     return [...new Set(webStays.filter((s) => !s.deleted && s.label !== null).map((s) => s.label!))];
@@ -161,18 +143,14 @@ export async function relabelByName(oldLabel: string, newLabel: string): Promise
 // label 바인드 1개 + id N개 ≤ 999(SQLite 변수 한도)라 넉넉히 500씩 끊는다
 const RELABEL_CHUNK = 500;
 
-export async function relabelNearbyUnlabeled(lat: number, lng: number, label: string): Promise<void> {
-  const targets = (await getAllStays()).filter(
-    (s) => s.label === null && haversineM(lat, lng, s.lat, s.lng) <= labelRadiusM,
-  );
+// 대상마다 브릿지를 왕복하면 19개월치일 때 1~2초 걸려서 id를 모아 UPDATE한다
+export async function updateStayLabels(ids: number[], label: string): Promise<void> {
   if (!isNative) {
-    for (const t of targets) await updateStayLabel(t.id, label);
+    for (const id of ids) await updateStayLabel(id, label);
     return;
   }
-  if (targets.length === 0) return;
+  if (ids.length === 0) return;
   const db = await getDb();
-  // 대상 id를 모아 한 번의 UPDATE로 — 대상마다 브릿지를 왕복하면 19개월치일 때 1~2초 걸린다
-  const ids = targets.map((t) => t.id);
   for (let i = 0; i < ids.length; i += RELABEL_CHUNK) {
     const chunk = ids.slice(i, i + RELABEL_CHUNK);
     const placeholders = chunk.map(() => '?').join(', ');

@@ -1,6 +1,5 @@
 import { getCollectorPointsAfter } from '../../db/points';
 import type { Point } from '../../db/points';
-import { findNearestLabel } from '../../db/labels';
 import {
   getCollectorStayByStart,
   getLastCollectorStay,
@@ -10,6 +9,7 @@ import {
 import type { NewStay, Stay } from '../../db/stays';
 import { detectStays } from './detectStays';
 import type { StayDraft } from './detectStays';
+import { findNearestLabel } from './nearestLabel';
 import { DEFAULT_STAY_PARAMS } from './stayParams';
 import { haversineM } from '../../lib/geo';
 import { matchOffset } from '../../lib/localTime';

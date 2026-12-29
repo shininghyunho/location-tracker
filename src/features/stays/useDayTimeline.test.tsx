@@ -18,7 +18,7 @@ vi.mock('../../db/points', () => ({
   getCollectorPointsAfter: vi.fn(async () => []),
   getPointsByDate: vi.fn(async () => []),
 }));
-vi.mock('../../db/labels', () => ({ findNearestLabel: vi.fn(async () => null) }));
+vi.mock('./nearestLabel', () => ({ findNearestLabel: vi.fn(async () => null) }));
 
 let client: QueryClient;
 beforeEach(() => {

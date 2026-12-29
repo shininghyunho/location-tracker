@@ -2,10 +2,10 @@ import { testDb } from '../../db/testDb';
 import { expect, it } from 'vitest';
 import cases from '../../../testdata/stay-cases.json';
 import { getDb } from '../../db/client';
-import { findNearestLabel } from '../../db/labels';
 import { insertPoint } from '../../db/points';
 import type { NewStay } from '../../db/stay';
 import { batchInsertStays, getAllStays } from '../../db/stays';
+import { findNearestLabel } from './nearestLabel';
 import { DEFAULT_STAY_PARAMS } from './stayParams';
 import { recomputeStays } from './recomputeStays';
 

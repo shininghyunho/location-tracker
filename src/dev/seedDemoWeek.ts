@@ -1,5 +1,5 @@
 import { getCollectorPointsAfter, insertPoint } from '../db/points';
-import { findNearestLabel } from '../db/labels';
+import { findNearestLabel } from '../features/stays/nearestLabel';
 import { getLastCollectorStay, insertStay } from '../db/stays';
 import { detectStays } from '../features/stays/detectStays';
 

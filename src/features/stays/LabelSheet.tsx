@@ -4,9 +4,7 @@ import type { Stay } from '../../db/stays';
 import {
   countStaysByLabel,
   getAllLabels,
-  getNearbyLabels,
   relabelByName,
-  relabelNearbyUnlabeled,
   updateStayLabel,
 } from '../../db/labels';
 import { appLog } from '../../lib/appLog';
@@ -14,6 +12,7 @@ import { TIMELINE } from '../../lib/queryKeys';
 import { BottomSheet } from '../../components/BottomSheet';
 import { canSuggestPlaces, fetchNearbyPlaces } from '../places/kakaoPlaces';
 import type { SuggestResult } from '../places/kakaoPlaces';
+import { getNearbyLabels, relabelNearbyUnlabeled } from './nearestLabel';
 import { t } from '../../i18n';
 import { RichText } from '../../components/RichText';
 

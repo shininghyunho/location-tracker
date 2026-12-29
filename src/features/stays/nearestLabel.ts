@@ -1,4 +1,6 @@
-import type { Stay } from '../../db/stay';
+import { getLabeledStays, updateStayLabels } from '../../db/labels';
+import { getAllStays } from '../../db/stays';
+import type { Stay } from '../../db/stays';
 import { haversineM } from '../../lib/geo';
 import { DEFAULT_STAY_PARAMS } from './stayParams';
 
@@ -13,4 +15,24 @@ export function nearestLabelIn(labeled: Stay[], lat: number, lng: number): strin
     }
   }
   return best?.label ?? null;
+}
+
+// 새 stay 확정 시 자동 상속용
+export async function findNearestLabel(lat: number, lng: number): Promise<string | null> {
+  return nearestLabelIn(await getLabeledStays(), lat, lng);
+}
+
+const isNearby = (s: Stay, lat: number, lng: number) =>
+  haversineM(lat, lng, s.lat, s.lng) <= DEFAULT_STAY_PARAMS.radiusM;
+
+export async function getNearbyLabels(lat: number, lng: number): Promise<string[]> {
+  const labels = (await getLabeledStays())
+    .filter((s) => isNearby(s, lat, lng))
+    .map((s) => s.label!);
+  return [...new Set(labels)];
+}
+
+export async function relabelNearbyUnlabeled(lat: number, lng: number, label: string): Promise<void> {
+  const targets = (await getAllStays()).filter((s) => s.label === null && isNearby(s, lat, lng));
+  await updateStayLabels(targets.map((s) => s.id), label);
 }
