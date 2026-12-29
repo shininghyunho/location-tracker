@@ -363,7 +363,10 @@ describe('권한 안내', () => {
       tap('수집 시작');
       return heading(DISCLOSURE)!.parentElement!;
     };
-    expect(open().textContent).toContain('앱이 닫혀 있거나 사용 중이 아닐 때도 위치 데이터를 수집');
+    const text = open().textContent;
+    expect(text).toContain('앱이 닫혀 있거나 사용 중이 아닐 때도 위치 데이터를 수집');
+    // 백그라운드 위치를 쓰는 기능은 모두 적어야 한다
+    for (const feature of ['이동 경로', '머문 곳', '통계', '위젯']) expect(text).toContain(feature);
     tap('동의 안 함');
     expect(heading(DISCLOSURE)).toBeNull();
     fireEvent.click(open().parentElement!);
