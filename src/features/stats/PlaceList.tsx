@@ -41,14 +41,14 @@ interface PlaceListProps<P extends PlaceStat> {
   places: P[]; // 보여줄 순서대로
   barBy: 'durationMs' | 'visitCount'; // 막대 길이와 순서의 기준
   colorOf: (key: string) => string;
-  detail: (place: P) => ReactNode; // 펼쳤을 때 달력 위에 나오는 시간대 그림
+  detail: (place: P) => ReactNode; // 펼쳤을 때 달력 아래에 나오는 시간대 그림
   calendarDate?: string; // 달력이 처음 보여줄 달에 든 날짜, 없으면 오늘
   ranked?: boolean;
   empty: string;
   note?: ReactNode;
 }
 
-// 일·주·월·연이 함께 쓰는 '머문 곳' 카드. 줄을 누르면 시간대와 방문한 날이 펼쳐진다
+// 일·주·월·연이 함께 쓰는 '머문 곳' 카드. 줄을 누르면 방문한 날과 시간대가 펼쳐진다
 export function PlaceList<P extends PlaceStat>({
   places,
   barBy,
@@ -111,8 +111,8 @@ export function PlaceList<P extends PlaceStat>({
               </button>
               {open === p.key && (
                 <>
-                  {detail(p)}
                   {!unlabeled && <PlaceCalendar label={p.key} date={calendarDate} />}
+                  <div className="pt-1">{detail(p)}</div>
                 </>
               )}
             </li>

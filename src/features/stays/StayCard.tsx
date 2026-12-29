@@ -1,6 +1,8 @@
+import { useEffect, useState } from 'react';
 import type { RefCallback } from 'react';
 import { RedDot } from '../../components/RedDot';
 import { fmtDuration, toDate } from '../../lib/date';
+import { PlaceCalendar } from '../stats/PlaceCalendar';
 
 // 자정 넘김 체류는 양쪽 날짜 리스트에 다 떠서, 보는 날짜와 다른 날의 시각엔 날짜 표식을 붙인다
 function fmtTime(ts: string, viewDate: string): string {
@@ -14,8 +16,24 @@ function fmtTime(ts: string, viewDate: string): string {
   return `${time}(${Number(m)}/${Number(d)})`;
 }
 
+// 카드가 접히는 시간(index.css의 --selection-move, 380ms)보다 조금 길게 잡는다
+const FOLD_MS = 400;
+
+// 펼친 카드에만 달력을 둔다. 접을 때 바로 없애면 카드 높이가 갑자기 줄어들어, 다 접힌 뒤에 없앤다
+function useShownUntilFolded(selected: boolean): boolean {
+  const [shown, setShown] = useState(selected);
+  if (selected && !shown) setShown(true);
+  useEffect(() => {
+    if (selected) return;
+    const timer = setTimeout(() => setShown(false), FOLD_MS);
+    return () => clearTimeout(timer);
+  }, [selected]);
+  return selected || shown;
+}
+
 interface StayCardProps {
   title: string;
+  placeLabel: string | null; // 방문한 날을 찾을 장소 이름. 없으면 달력을 보여주지 않는다
   live: boolean; // 진행 중 표시 — 파란 강조, 시간 '째' 접미사, 종료시각 대신 '진행 중'
   nameHint?: boolean; // 이름을 붙이도록 빨간 점으로 안내. 펼치면 점이 '수정' 버튼으로 옮겨 간다
   viewDate: string;
@@ -32,6 +50,7 @@ interface StayCardProps {
 
 export function StayCard({
   title,
+  placeLabel,
   live,
   nameHint = false,
   viewDate,
@@ -45,6 +64,7 @@ export function StayCard({
   onDelete,
   cardRef,
 }: StayCardProps) {
+  const showCalendar = useShownUntilFolded(selected);
   return (
     <li
       ref={cardRef}
@@ -113,6 +133,12 @@ export function StayCard({
                 </button>
               )}
             </div>
+            {/* 달력 안을 눌러도 카드가 접히지 않게 한다 */}
+            {showCalendar && placeLabel && (
+              <div onClick={(e) => e.stopPropagation()}>
+                <PlaceCalendar label={placeLabel} date={viewDate} />
+              </div>
+            )}
           </div>
         </div>
       </div>
