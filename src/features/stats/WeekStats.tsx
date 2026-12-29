@@ -73,15 +73,15 @@ function WeekTimeline({ days, topPlaces, colorOf, etcColor }: { days: WeekDay[] 
             onClick={() => setSelected(selected === i ? null : i)}
             className="flex items-center gap-1.5 rounded text-xs disabled:opacity-40"
           >
-            <span className="w-6 shrink-0 whitespace-nowrap">{fmtWeekday(d.date)}</span>
+            <span className="w-6 shrink-0 rtl:w-12 whitespace-nowrap">{fmtWeekday(d.date)}</span>
             <span className={`relative block h-5 flex-1 overflow-hidden rounded ${TRACK}`}>
               {d.spans.map((s, j) => (
                 <span
                   key={j}
-                  className={`absolute inset-y-0 border-r border-white dark:border-slate-900 ${
+                  className={`absolute inset-y-0 border-e border-white dark:border-slate-900 ${
                     s.key === null ? MOVE_COLOR : colorOf(s.key)
                   }`}
-                  style={{ left: pct(s.fromH, 24), width: pct(s.toH - s.fromH, 24) }}
+                  style={{ insetInlineStart: pct(s.fromH, 24), width: pct(s.toH - s.fromH, 24) }}
                 />
               ))}
             </span>
@@ -89,7 +89,7 @@ function WeekTimeline({ days, topPlaces, colorOf, etcColor }: { days: WeekDay[] 
         ))}
         <SelectionMarker className="rounded outline outline-2 outline-slate-900 dark:outline-slate-100" />
       </div>
-      <HourAxis hours={[0, 6, 12, 18, 24]} className="pl-[30px]" />
+      <HourAxis hours={[0, 6, 12, 18, 24]} className="ps-[30px] rtl:ps-[54px]" />
       {selected !== null && (
         <p className="pt-2.5 text-[13px]">
           {t.week.dayDetailLine(fmtMonthDayWeekday(days[selected].date), dayDetail(days[selected]))}
@@ -99,7 +99,7 @@ function WeekTimeline({ days, topPlaces, colorOf, etcColor }: { days: WeekDay[] 
         {legend.map((l) => (
           <span key={l.name} className="flex items-center gap-1">
             <span className={`h-2.5 w-2.5 rounded-sm ${l.color}`} />
-            {l.name}
+            <bdi>{l.name}</bdi>
           </span>
         ))}
       </div>
@@ -120,17 +120,17 @@ function FirstOuts({ days }: { days: WeekDay[] }) {
       <ul className="flex flex-col gap-2 text-xs">
         {days.map((d) => (
           <li key={d.date} className="flex items-center gap-1.5">
-            <span className="w-6 shrink-0 whitespace-nowrap">{fmtWeekday(d.date)}</span>
+            <span className="w-6 shrink-0 rtl:w-12 whitespace-nowrap">{fmtWeekday(d.date)}</span>
             <div className="relative h-0.5 flex-1 bg-slate-900/15 dark:bg-white/20">
               {d.firstOutH !== null && (
                 <div
-                  className="absolute -top-1 -ml-[5px] h-2.5 w-2.5 rounded-full bg-blue-600"
-                  style={{ left: pct(d.firstOutH - FIRST_OUT_FROM_H, 24 - FIRST_OUT_FROM_H) }}
+                  className="absolute -top-1 -ms-[5px] h-2.5 w-2.5 rounded-full bg-blue-600"
+                  style={{ insetInlineStart: pct(d.firstOutH - FIRST_OUT_FROM_H, 24 - FIRST_OUT_FROM_H) }}
                 />
               )}
             </div>
             <span
-              className={`w-12 shrink-0 whitespace-nowrap text-right tabular-nums ${
+              className={`w-12 shrink-0 whitespace-nowrap text-end tabular-nums ${
                 d.firstOutH === null ? 'text-slate-600 dark:text-slate-300' : 'font-bold'
               }`}
             >
@@ -139,7 +139,7 @@ function FirstOuts({ days }: { days: WeekDay[] }) {
           </li>
         ))}
       </ul>
-      <HourAxis hours={[4, 9, 14, 19, 24]} className="pl-[30px] pr-[54px]" />
+      <HourAxis hours={[4, 9, 14, 19, 24]} className="ps-[30px] pe-[54px] rtl:ps-[54px]" />
     </>
   );
 }
@@ -151,7 +151,7 @@ function Habits({ habits }: { habits: WeekStatsResult['habits'] }) {
         {habits.map((h) => (
           <li key={h.key} className="py-2 first:pt-0">
             <div className="flex items-baseline justify-between gap-2 font-semibold">
-              <span>{h.key}</span>
+              <bdi>{h.key}</bdi>
               <span className="whitespace-nowrap">{h.status}</span>
             </div>
             <p className={SUB}>

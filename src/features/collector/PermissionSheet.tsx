@@ -16,7 +16,7 @@ export function PermissionSheet({ onConfirm, onClose }: PermissionSheetProps) {
       <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
         <RichText parts={t.permission.intro} boldClass="text-slate-900 dark:text-slate-100" />
       </p>
-      <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-600 dark:text-slate-300">
+      <ul className="mt-2 list-disc space-y-1 ps-5 text-sm text-slate-600 dark:text-slate-300">
         {t.permission.uses.map((use) => (
           <li key={use}>{use}</li>
         ))}

@@ -32,7 +32,7 @@ export function AboutSheet({ onLicenses, onClose }: AboutSheetProps) {
         <p>
           <RichText parts={t.about.privacy} />
         </p>
-        <ul className="list-disc space-y-1 pl-5">
+        <ul className="list-disc space-y-1 ps-5">
           {t.about.sends.map((item) => (
             <li key={item}>{item}</li>
           ))}

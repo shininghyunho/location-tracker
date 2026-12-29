@@ -2,7 +2,7 @@
 export type SlideDir = 'next' | 'prev' | null;
 
 export function slideClass(dir: SlideDir): string {
-  if (dir === 'next') return 'animate-slide-in-right';
-  if (dir === 'prev') return 'animate-slide-in-left';
+  if (dir === 'next') return 'animate-slide-in-right rtl:animate-slide-in-left';
+  if (dir === 'prev') return 'animate-slide-in-left rtl:animate-slide-in-right';
   return '';
 }

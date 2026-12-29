@@ -26,7 +26,7 @@ const items = (): {
 ];
 
 const ROW =
-  'glass-press relative flex min-h-[52px] w-full items-center justify-between px-4 text-left disabled:opacity-40';
+  'glass-press relative flex min-h-[52px] w-full items-center justify-between px-4 text-start disabled:opacity-40';
 const NAME = 'flex items-center gap-[7px]';
 
 export function SettingsPanel({ importing, hints, onOpen }: SettingsPanelProps) {

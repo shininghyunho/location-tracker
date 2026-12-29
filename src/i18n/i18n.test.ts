@@ -5,6 +5,8 @@ import { periodLabel } from '../features/stats/period';
 import { formatters } from './formatters';
 import { applyLanguage, getLanguageChoice, LANGUAGES, pickLanguage, setLanguageChoice, t } from './index';
 import { ko } from './ko';
+import { splitHint } from '../features/stats/placeTapHint';
+import { sign } from '../features/stats/compareRows';
 
 let store: Map<string, string>;
 let phone: string[];
@@ -42,12 +44,15 @@ describe('언어 고르기', () => {
     expect(pickLanguage(['constructor'])).toBe('en');
   });
 
-  it('중국어는 간체와 번체로 나눠 고른다', () => {
+  it('중국어는 간체, 홍콩 번체, 대만 번체로 나눠 고른다', () => {
     expect(['zh', 'zh-CN', 'zh-Hans-SG', 'zh-Hans-HK'].map((tag) => pickLanguage([tag]))).toEqual(
       Array(4).fill('zh'),
     );
-    expect(['zh-HK', 'zh-Hant-HK', 'zh-MO', 'zh-TW'].map((tag) => pickLanguage([tag]))).toEqual(
+    expect(['zh-HK', 'zh-Hant-HK', 'zh-MO', 'zh-Hant-MO'].map((tag) => pickLanguage([tag]))).toEqual(
       Array(4).fill('zh-HK'),
+    );
+    expect(['zh-TW', 'zh-Hant-TW', 'zh-Hant', 'zh-Hant-US'].map((tag) => pickLanguage([tag]))).toEqual(
+      Array(4).fill('zh-TW'),
     );
   });
 
@@ -64,6 +69,47 @@ describe('언어 고르기', () => {
     store.set('language', 'xx');
     expect(getLanguageChoice()).toBe('system');
   });
+});
+
+describe('아랍어', () => {
+  it('화면 방향을 바꾸고, 다른 언어로 돌아가면 되돌린다', () => {
+    setLanguageChoice('ar');
+    expect(document.documentElement.dir).toBe('rtl');
+    setLanguageChoice('hi');
+    expect(document.documentElement.dir).toBe('ltr');
+  });
+
+  it('숫자는 문구에 직접 넣는 숫자와 같은 0~9로 쓴다', () => {
+    const ar = formatters('ar-EG'); // 아랍 숫자(٠~٩)가 기본인 지역
+    expect(ar.fixed1(1234.5)).toBe('1,234.5');
+    expect(ar.monthDay(new Date(2026, 6, 5))).toBe('5 يوليو');
+  });
+
+  it('1과 2는 단어로만 쓰고, 나머지는 수에 맞는 단어를 붙인다', () => {
+    const { dayCount } = LANGUAGES.ar.messages.stats;
+    expect([0, 1, 2, 3, 11, 100, 1.5].map(dayCount)).toEqual([
+      '0 يوم',
+      'يوم واحد',
+      'يومان',
+      '3 أيام',
+      '11 يومًا',
+      '100 يوم',
+      '1.5 يوم',
+    ]);
+  });
+
+  it('부호 앞에 방향 표시를 넣는다', () => {
+    setLanguageChoice('ar');
+    expect([3, -3, 0].map(sign)).toEqual(['\u200e+', '\u200e−', '']);
+    setLanguageChoice('en');
+    expect(sign(3)).toBe('+');
+  });
+});
+
+it('누르기 안내는 글자가 이어지는 언어에서 단어로 나눈다', () => {
+  expect(splitHint('눌러 보기')).toEqual(['눌', '러', ' ', '보', '기']);
+  expect(splitHint('टैप करें')).toEqual(['टैप ', 'करें']);
+  expect(splitHint('انقر هنا')).toEqual(['انقر ', 'هنا']);
 });
 
 describe('가져오기 안내', () => {
@@ -130,7 +176,7 @@ describe.each(Object.entries(LANGUAGES))('%s 문구', (code, { messages }) => {
 });
 
 // 안드로이드의 기본 문구(values)는 영어다. 폴더 이름의 언어 표기가 앱과 다른 것만 적는다
-const ANDROID_DIR: Record<string, string> = { id: 'in', 'zh-HK': 'zh-rHK' };
+const ANDROID_DIR: Record<string, string> = { id: 'in', 'zh-HK': 'zh-rHK', 'zh-TW': 'zh-rTW' };
 it.each(Object.keys(LANGUAGES).filter((code) => code !== 'en'))(
   '안드로이드 문구도 %s에 빠짐없이 있다',
   (code) => {

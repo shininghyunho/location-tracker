@@ -50,7 +50,7 @@ function LibraryRow({ library }: { library: Library }) {
         type="button"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
-        className="min-h-[48px] w-full py-2 text-left"
+        className="min-h-[48px] w-full py-2 text-start"
       >
         <span className="block break-words text-sm font-semibold text-slate-900 dark:text-slate-100">
           {library.name}

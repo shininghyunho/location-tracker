@@ -85,9 +85,9 @@ export function SearchPanel({ onPickDate }: SearchPanelProps) {
                     <button
                       type="button"
                       onClick={() => setQuery(l)}
-                      className="min-w-0 flex-1 truncate px-4 py-2.5 text-left text-sm font-semibold text-slate-900 dark:text-slate-100"
+                      className="min-w-0 flex-1 truncate px-4 py-2.5 text-start text-sm font-semibold text-slate-900 dark:text-slate-100"
                     >
-                      {l}
+                      <bdi>{l}</bdi>
                     </button>
                     <button
                       type="button"
@@ -112,10 +112,10 @@ export function SearchPanel({ onPickDate }: SearchPanelProps) {
                   key={p.label}
                   type="button"
                   onClick={() => setQuery(p.label)}
-                  className="flex w-full items-baseline justify-between gap-3 px-4 py-2.5 text-left"
+                  className="flex w-full items-baseline justify-between gap-3 px-4 py-2.5 text-start"
                 >
                   <span className="min-w-0 truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
-                    {p.label}
+                    <bdi>{p.label}</bdi>
                   </span>
                   <span className="shrink-0 text-xs tabular-nums text-slate-600 dark:text-slate-400">
                     {t.stats.visits(p.visits)}
@@ -134,7 +134,7 @@ export function SearchPanel({ onPickDate }: SearchPanelProps) {
             <section className="glass-card rounded-[22px] p-4">
               <div className="flex items-center gap-2">
                 <span className="text-base font-bold text-slate-900 dark:text-slate-100">
-                  {selected}
+                  <bdi>{selected}</bdi>
                 </span>
                 <span className="rounded-full bg-blue-600/10 px-2 py-0.5 text-[10px] font-semibold text-blue-700 dark:bg-blue-400/20 dark:text-blue-200">
                   {t.search.labelMark}
@@ -158,7 +158,7 @@ export function SearchPanel({ onPickDate }: SearchPanelProps) {
                     <button
                       type="button"
                       onClick={() => onPickDate(v.start_ts.slice(0, 10))}
-                      className="flex w-full items-baseline justify-between py-2 text-left"
+                      className="flex w-full items-baseline justify-between py-2 text-start"
                     >
                       <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                         {fmtDateWithDay(v.start_ts.slice(0, 10))}

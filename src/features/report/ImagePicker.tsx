@@ -58,7 +58,7 @@ export function ImagePicker({ images, busy, onBusyChange, onAdd, onRemove }: Ima
                 setNotice(null);
                 onRemove(image.id);
               }}
-              className="absolute right-0 top-0 flex h-11 w-11 items-start justify-end p-1.5"
+              className="absolute end-0 top-0 flex h-11 w-11 items-start justify-end p-1.5"
             >
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-900 text-white">
                 <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">

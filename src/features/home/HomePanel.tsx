@@ -167,7 +167,7 @@ export function HomePanel({
             className="grow self-stretch text-sm font-semibold"
           >
             {fmtDateWithDay(date)}
-            {date === today && <span className="ml-1 text-blue-700 dark:text-blue-300">{t.home.todayMark}</span>}
+            {date === today && <span className="ms-1 text-blue-700 dark:text-blue-300">{t.home.todayMark}</span>}
           </button>
           <button
             type="button"

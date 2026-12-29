@@ -2,10 +2,12 @@ import { useSyncExternalStore } from 'react';
 import { readText, removeStored, writeText } from '../lib/storage';
 import { formatters } from './formatters';
 import type { Formatters } from './formatters';
+import { ar } from './ar';
 import { de } from './de';
 import { en } from './en';
 import { es } from './es';
 import { fr } from './fr';
+import { hi } from './hi';
 import { id } from './id';
 import { ja } from './ja';
 import { ko } from './ko';
@@ -14,6 +16,7 @@ import { pt } from './pt';
 import { ru } from './ru';
 import { zh } from './zh';
 import { zhHK } from './zhHK';
+import { zhTW } from './zhTW';
 
 // 새 언어는 문구 파일을 만들어 여기에 한 줄 더하고, 안드로이드의 values-<언어>도 만든다(ADR-026).
 // 국기와 국가 번호는 목록에서 언어를 찾기 쉽게 하는 표시다. 여러 나라가 쓰는 언어는 대표 나라 하나만 적는다
@@ -22,6 +25,7 @@ export const LANGUAGES = {
   en: { name: 'English', flag: '🇺🇸', dialCode: '+1', messages: en },
   zh: { name: '中文（普通话）', flag: '🇨🇳', dialCode: '+86', messages: zh },
   'zh-HK': { name: '中文（廣東話）', flag: '🇭🇰', dialCode: '+852', messages: zhHK },
+  'zh-TW': { name: '中文（台灣）', flag: '🇹🇼', dialCode: '+886', messages: zhTW },
   ja: { name: '日本語', flag: '🇯🇵', dialCode: '+81', messages: ja },
   es: { name: 'Español', flag: '🇪🇸', dialCode: '+34', messages: es },
   pt: { name: 'Português', flag: '🇧🇷', dialCode: '+55', messages: pt },
@@ -29,6 +33,8 @@ export const LANGUAGES = {
   de: { name: 'Deutsch', flag: '🇩🇪', dialCode: '+49', messages: de },
   ru: { name: 'Русский', flag: '🇷🇺', dialCode: '+7', messages: ru },
   id: { name: 'Bahasa Indonesia', flag: '🇮🇩', dialCode: '+62', messages: id },
+  hi: { name: 'हिन्दी', flag: '🇮🇳', dialCode: '+91', messages: hi },
+  ar: { name: 'العربية', flag: '🇸🇦', dialCode: '+966', messages: ar },
 } satisfies Record<string, { name: string; flag: string; dialCode: string; messages: Messages }>;
 
 export type Language = keyof typeof LANGUAGES;
@@ -49,12 +55,14 @@ const listeners = new Set<() => void>();
 
 const isLanguage = (code: string): code is Language => Object.hasOwn(LANGUAGES, code);
 
-// 'en-US'처럼 지역이 붙어도 언어만 본다. 중국어는 글자로 나눠, 번체를 쓰는 지역(홍콩·마카오·대만)은
-// 모두 홍콩 문구를 쓴다. 안드로이드가 values-zh, values-zh-rHK를 고르는 기준과 같아야 앱과 위젯의 언어가 같다
+// 'en-US'처럼 지역이 붙어도 언어만 본다. 중국어는 글자로 나눠, 간체는 zh, 번체는 홍콩·마카오면 zh-HK,
+// 나머지는 zh-TW를 쓴다. 안드로이드가 values-zh 폴더들을 고르는 기준과 같아야 앱과 위젯의 언어가 같다
 function matchLanguage(tag: string): Language | undefined {
   const code = tag.toLowerCase().split('-')[0];
   if (code !== 'zh') return isLanguage(code) ? code : undefined;
-  return new Intl.Locale(tag).maximize().script === 'Hant' ? 'zh-HK' : 'zh';
+  const { script, region } = new Intl.Locale(tag).maximize();
+  if (script !== 'Hant') return 'zh';
+  return region === 'HK' || region === 'MO' ? 'zh-HK' : 'zh-TW';
 }
 
 // 폰이 원하는 언어를 앞에서부터 보고 처음으로 지원하는 것을 고른다
@@ -67,12 +75,16 @@ export function getLanguageChoice(): LanguageChoice {
   return saved !== null && isLanguage(saved) ? saved : 'system';
 }
 
+// 오른쪽에서 왼쪽으로 쓰는 언어인지. 화면 배치는 브라우저가 뒤집고, 스와이프와 그림 좌표만 직접 뒤집는다
+export const isRtl = () => current === 'ar';
+
 export function applyLanguage(): void {
   const choice = getLanguageChoice();
   current = choice === 'system' ? pickLanguage(navigator.languages) : choice;
   t = LANGUAGES[current].messages;
   fmt = formatters(current);
   document.documentElement.lang = current;
+  document.documentElement.dir = isRtl() ? 'rtl' : 'ltr';
   document.title = t.appName;
   listeners.forEach((l) => l());
 }
