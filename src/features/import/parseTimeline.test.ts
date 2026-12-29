@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseLatLng, parseTimeline, toKstIso } from './parseTimeline';
+import { parseLatLng, parseTimeline } from './parseTimeline';
 
 describe('parseLatLng — 구글 좌표 문자열 파싱', () => {
   it('도 기호 붙은 "lat°, lng°" 형식을 [lat, lng]로 파싱한다', () => {
@@ -25,21 +25,53 @@ describe('parseLatLng — 구글 좌표 문자열 파싱', () => {
   });
 });
 
-describe('toKstIso — 시각을 +09:00 표기로 통일', () => {
-  it('Z(UTC) 표기를 KST로 변환한다', () => {
-    expect(toKstIso('2026-07-24T15:00:00Z')).toBe('2026-07-25T00:00:00.000+09:00');
+describe('시간대 — 기록을 남긴 곳의 시계로 저장한다', () => {
+  const place = { topCandidate: { placeLocation: { latLng: '40.7°, -74.0°' } } };
+  const pathAt = (time: string) => ({ timelinePath: [{ point: '40.7°, -74.0°', time }] });
+
+  it('방문에 적힌 그 장소의 시간대를 쓴다. 시각에 붙은 폰의 시간대는 쓰지 않는다', () => {
+    const { stays } = parseTimeline({
+      semanticSegments: [
+        {
+          startTime: '2026-07-25T09:00:00.000+09:00',
+          endTime: '2026-07-25T10:30:00.000+09:00',
+          startTimeTimezoneUtcOffsetMinutes: -240,
+          endTimeTimezoneUtcOffsetMinutes: -240,
+          visit: place,
+        },
+      ],
+    });
+    expect(stays[0].start_ts).toBe('2026-07-24T20:00:00.000-04:00');
+    expect(stays[0].end_ts).toBe('2026-07-24T21:30:00.000-04:00');
   });
 
-  it('이미 +09:00인 시각은 같은 순간을 유지한다', () => {
-    expect(toKstIso('2026-07-25T09:30:00.123+09:00')).toBe('2026-07-25T09:30:00.123+09:00');
+  it('시간대가 없는 점은 시각이 가장 가까운 방문의 시간대를 쓴다', () => {
+    const visit = (day: string, offset: number) => ({
+      startTime: `${day}T00:00:00Z`,
+      endTime: `${day}T01:00:00Z`,
+      startTimeTimezoneUtcOffsetMinutes: offset,
+      endTimeTimezoneUtcOffsetMinutes: offset,
+      visit: place,
+    });
+    const { points } = parseTimeline({
+      semanticSegments: [
+        visit('2026-07-20', 540),
+        pathAt('2026-07-20T02:00:00Z'),
+        pathAt('2026-07-23T22:00:00Z'),
+        visit('2026-07-24', -240),
+        pathAt('2026-07-25T02:00:00Z'),
+      ],
+    });
+    expect(points.map((p) => p.ts)).toEqual([
+      '2026-07-20T11:00:00.000+09:00',
+      '2026-07-23T18:00:00.000-04:00',
+      '2026-07-24T22:00:00.000-04:00',
+    ]);
   });
 
-  it('다른 오프셋(+02:00)도 KST 순간으로 환산한다', () => {
-    expect(toKstIso('2026-07-25T02:00:00+02:00')).toBe('2026-07-25T09:00:00.000+09:00');
-  });
-
-  it('파싱 불가 문자열은 null', () => {
-    expect(toKstIso('not-a-date')).toBeNull();
+  it('파일에 장소의 시간대가 하나도 없으면 시각에 붙은 시간대를 쓴다', () => {
+    const { points } = parseTimeline({ semanticSegments: [pathAt('2026-07-25T02:00:00+02:00')] });
+    expect(points[0].ts).toBe('2026-07-25T02:00:00.000+02:00');
   });
 });
 
@@ -50,6 +82,8 @@ describe('parseTimeline — visit→stay, path·rawSignals→point 매핑', () =
         {
           startTime: '2026-07-24T15:00:00Z',
           endTime: '2026-07-24T16:00:00Z',
+          startTimeTimezoneUtcOffsetMinutes: 540,
+          endTimeTimezoneUtcOffsetMinutes: 540,
           visit: { topCandidate: { placeLocation: { latLng: '37.4048°, 126.6789°' } } },
           timelinePath: [{ point: '37.4050°, 126.6790°', time: '2026-07-24T15:30:00Z' }],
         },

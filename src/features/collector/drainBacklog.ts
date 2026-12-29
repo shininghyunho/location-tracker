@@ -5,6 +5,7 @@ import { toLocalIso } from '../../lib/localIso';
 interface BacklogRecord {
   id: number;
   timestamp: string | number;
+  offsetMin?: number; // 기록할 때 폰의 시간대. 이전 버전이 남긴 기록에는 없다
   lat: number;
   lng: number;
   accuracy?: number;
@@ -40,7 +41,10 @@ export async function drainBacklog(
     if (records.length === 0) continue;
     await batchInsertPoints(
       records.map((r) => ({
-        ts: toLocalIso(typeof r.timestamp === 'number' ? r.timestamp : Date.parse(r.timestamp)),
+        ts: toLocalIso(
+          typeof r.timestamp === 'number' ? r.timestamp : Date.parse(r.timestamp),
+          r.offsetMin,
+        ),
         lat: r.lat,
         lng: r.lng,
         accuracy_m: r.accuracy ?? null,

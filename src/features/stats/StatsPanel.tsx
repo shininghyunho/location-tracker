@@ -9,7 +9,7 @@ import {
   startOfPeriod,
 } from './period';
 import type { PeriodUnit } from './period';
-import { addDaysStr, dayStartTs, todayStr } from '../../lib/date';
+import { addDaysStr, todayStr } from '../../lib/date';
 import { slideClass } from '../../lib/slide';
 import type { SlideDir } from '../../lib/slide';
 import { computeStats, UNLABELED } from './computeStats';
@@ -74,28 +74,28 @@ export function StatsPanel({ hints, onSeen }: StatsPanelProps) {
     () => moveBy(-1),
   );
 
-  const { fromTs, toTs } = periodRange(unit, anchor);
+  const { fromDate, toDate } = periodRange(unit, anchor);
   const { data: yearStays } = useQuery({
-    queryKey: ['stats', fromTs, toTs],
-    queryFn: () => getStaysByRange(fromTs, toTs),
+    queryKey: ['stats', fromDate, toDate],
+    queryFn: () => getStaysByRange(fromDate, toDate),
     enabled: unit === 'year',
   });
   // 일·주·월 통계는 평소·처음 간 곳처럼 과거 전체가 필요하다. 기간을 넘겨도 다시 읽지 않게 여기서 한 번만 읽는다
-  const historyToTs = dayStartTs(addDaysStr(today, 1));
+  const historyToDate = addDaysStr(today, 1);
   const { data: allStays } = useQuery({
-    queryKey: ['stats', '', historyToTs],
-    queryFn: () => getStaysByRange('', historyToTs),
+    queryKey: ['stats', '', historyToDate],
+    queryFn: () => getStaysByRange('', historyToDate),
     enabled: unit !== 'year',
   });
   const history = useMemo(() => (allStays ? buildDayHistory(allStays) : null), [allStays]);
   const stats = useMemo(
     () =>
       computeStats(
-        (allStays ?? []).filter((s) => s.end_ts >= fromTs && s.start_ts < toTs),
-        fromTs,
-        toTs,
+        (allStays ?? []).filter((s) => s.end_ts.slice(0, 10) >= fromDate && s.start_ts.slice(0, 10) < toDate),
+        fromDate,
+        toDate,
       ),
-    [allStays, fromTs, toTs],
+    [allStays, fromDate, toDate],
   );
 
   // 색은 라벨된 장소에만 — 이름 없는 장소(합산 묶음)는 회색·'기타' 취급.

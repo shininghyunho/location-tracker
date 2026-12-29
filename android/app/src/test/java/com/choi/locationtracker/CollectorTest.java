@@ -31,6 +31,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.TimeZone;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 35)
@@ -91,6 +92,39 @@ public class CollectorTest {
             List<JSObject> rows = store.read(3, 10);
             assertEquals(1, rows.size());
             assertTrue(rows.get(0).getLong("id") > 5);
+        }
+    }
+
+    @Test
+    public void 기록할_때_폰의_시간대를_함께_저장한다() throws Exception {
+        TimeZone original = TimeZone.getDefault();
+        try (LocationStore store = new LocationStore(app)) {
+            TimeZone.setDefault(TimeZone.getTimeZone("America/New_York"));
+            store.insert(location(1_798_000_000_000L, 40.7)); // 2026-12-23
+            TimeZone.setDefault(TimeZone.getTimeZone("Asia/Seoul")); // 돌아온 뒤에 앱을 연다
+            assertEquals(-300, store.read(0, 10).get(0).getInt("offsetMin"));
+            assertEquals(-300 * 60_000, store.points().get(0).offset);
+        } finally {
+            TimeZone.setDefault(original);
+        }
+    }
+
+    @Test
+    public void 이전_버전이_쌓아_둔_위치는_업데이트해도_남는다() throws Exception {
+        java.io.File file = app.getDatabasePath("collector.db");
+        file.getParentFile().mkdirs();
+        try (SQLiteDatabase db = SQLiteDatabase.openOrCreateDatabase(file, null)) {
+            db.execSQL("CREATE TABLE locations (id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                    + "time_ms INTEGER NOT NULL UNIQUE, lat REAL NOT NULL, lng REAL NOT NULL, accuracy REAL)");
+            db.execSQL("INSERT INTO locations (time_ms, lat, lng) VALUES (1000, 37.4, 126.6)");
+            db.setVersion(1);
+        }
+        try (LocationStore store = new LocationStore(app)) {
+            assertTrue(store.insert(location(2000, 37.5)));
+            List<JSObject> rows = store.read(0, 10);
+            assertEquals(2, rows.size());
+            assertFalse(rows.get(0).has("offsetMin"));
+            assertTrue(rows.get(1).has("offsetMin"));
         }
     }
 

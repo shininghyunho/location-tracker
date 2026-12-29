@@ -12,12 +12,16 @@ CREATE TABLE IF NOT EXISTS points (
   accuracy_m REAL,
   source TEXT NOT NULL CHECK (source IN ('collector', 'import'))
 );
-CREATE INDEX IF NOT EXISTS idx_points_ts ON points (ts);
 
--- 수집 엔진이 같은 GPS 픽스를 레코드 2개로 줄 때가 있어 (ts, source)를 유일하게 유지한다.
+-- ts에는 기록을 남긴 곳의 시간대가 붙어 있다(ADR-027). 글자가 달라도 같은 시각일 수 있어서
+-- 순서 비교와 중복 검사는 실제 시각인 julianday(ts)로 한다. 글자로 비교하던 예전 인덱스는 지운다.
+DROP INDEX IF EXISTS idx_points_ts;
+DROP INDEX IF EXISTS idx_points_ts_source;
+
+-- 수집 엔진이 같은 GPS 픽스를 레코드 2개로 줄 때가 있어 (시각, source)를 유일하게 유지한다.
 -- 유니크 인덱스 생성 전에 기존 중복부터 정리해야 해서 DELETE가 먼저다.
-DELETE FROM points WHERE id NOT IN (SELECT MIN(id) FROM points GROUP BY ts, source);
-CREATE UNIQUE INDEX IF NOT EXISTS idx_points_ts_source ON points (ts, source);
+DELETE FROM points WHERE id NOT IN (SELECT MIN(id) FROM points GROUP BY julianday(ts), source);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_points_time_source ON points (julianday(ts), source);
 
 -- 로그 화면·export 제거로 읽는 곳이 없어졌다. 기존 설치에 쌓인 로그도 여기서 비운다.
 DROP TABLE IF EXISTS logs;
@@ -32,11 +36,12 @@ CREATE TABLE IF NOT EXISTS stays (
   source TEXT NOT NULL CHECK (source IN ('collector', 'import')),
   deleted INTEGER NOT NULL DEFAULT 0
 );
-CREATE INDEX IF NOT EXISTS idx_stays_start_ts ON stays (start_ts);
+DROP INDEX IF EXISTS idx_stays_start_ts;
+DROP INDEX IF EXISTS idx_stays_start_source;
 
 -- 재-import 멱등성(F6): 같은 시각·같은 source의 stay는 하나만. 인덱스 생성 전에 기존 중복부터 정리한다.
-DELETE FROM stays WHERE id NOT IN (SELECT MIN(id) FROM stays GROUP BY start_ts, source);
-CREATE UNIQUE INDEX IF NOT EXISTS idx_stays_start_source ON stays (start_ts, source);
+DELETE FROM stays WHERE id NOT IN (SELECT MIN(id) FROM stays GROUP BY julianday(start_ts), source);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_stays_time_source ON stays (julianday(start_ts), source);
 `;
 
 const sqlite = new SQLiteConnection(CapacitorSQLite);

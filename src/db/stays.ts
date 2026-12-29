@@ -3,6 +3,7 @@ import { getDb } from './client';
 import type { NewStay, Stay } from './stay';
 import { webStays } from './webStays';
 import { addDaysStr } from '../lib/date';
+import { compareTs } from '../lib/localTime';
 
 export type { NewStay, Stay } from './stay';
 
@@ -28,10 +29,12 @@ export async function insertStay(s: NewStay): Promise<number> {
 export async function getLastCollectorStayEnd(): Promise<string | null> {
   if (!isNative) {
     const ends = webStays.filter((s) => s.source === 'collector').map((s) => s.end_ts);
-    return ends.length ? ends.sort().at(-1)! : null;
+    return ends.sort(compareTs).at(-1) ?? null;
   }
   const db = await getDb();
-  const res = await db.query("SELECT MAX(end_ts) AS last FROM stays WHERE source = 'collector'");
+  const res = await db.query(
+    "SELECT end_ts AS last FROM stays WHERE source = 'collector' ORDER BY julianday(end_ts) DESC LIMIT 1",
+  );
   return (res.values?.[0]?.last ?? null) as string | null;
 }
 
@@ -39,10 +42,12 @@ export async function getLastCollectorStayEnd(): Promise<string | null> {
 export async function getFirstCollectorStayStart(): Promise<string | null> {
   if (!isNative) {
     const starts = webStays.filter((s) => s.source === 'collector').map((s) => s.start_ts);
-    return starts.length ? starts.sort()[0] : null;
+    return starts.sort(compareTs)[0] ?? null;
   }
   const db = await getDb();
-  const res = await db.query("SELECT MIN(start_ts) AS first FROM stays WHERE source = 'collector'");
+  const res = await db.query(
+    "SELECT start_ts AS first FROM stays WHERE source = 'collector' ORDER BY julianday(start_ts) LIMIT 1",
+  );
   return (res.values?.[0]?.first ?? null) as string | null;
 }
 
@@ -52,11 +57,11 @@ export async function getLastCollectorStay(): Promise<Stay | null> {
   if (!isNative) {
     const collector = webStays.filter((s) => s.source === 'collector');
     if (!collector.length) return null;
-    return collector.reduce((a, b) => (a.end_ts >= b.end_ts ? a : b));
+    return collector.reduce((a, b) => (compareTs(a.end_ts, b.end_ts) >= 0 ? a : b));
   }
   const db = await getDb();
   const res = await db.query(
-    "SELECT * FROM stays WHERE source = 'collector' ORDER BY end_ts DESC LIMIT 1",
+    "SELECT * FROM stays WHERE source = 'collector' ORDER BY julianday(end_ts) DESC LIMIT 1",
   );
   return (res.values?.[0] ?? null) as Stay | null;
 }
@@ -70,13 +75,13 @@ export async function getThinnableStays(endedBefore: string): Promise<Stay[]> {
   if (!isNative) {
     return webStays
       .filter(
-        (s) => s.source === 'collector' && !s.deleted && s.end_ts < endedBefore && s.id !== last.id,
+        (s) => s.source === 'collector' && !s.deleted && compareTs(s.end_ts, endedBefore) < 0 && s.id !== last.id,
       )
-      .sort((a, b) => (a.start_ts < b.start_ts ? -1 : 1));
+      .sort((a, b) => compareTs(a.start_ts, b.start_ts));
   }
   const db = await getDb();
   const res = await db.query(
-    "SELECT * FROM stays WHERE source = 'collector' AND deleted = 0 AND end_ts < ? AND id <> ? ORDER BY start_ts",
+    "SELECT * FROM stays WHERE source = 'collector' AND deleted = 0 AND julianday(end_ts) < julianday(?) AND id <> ? ORDER BY julianday(start_ts)",
     [endedBefore, last.id],
   );
   return (res.values ?? []) as Stay[];
@@ -95,9 +100,9 @@ export async function updateStayEnd(id: number, endTs: string): Promise<void> {
 
 // 백업 전용 — deleted 포함 전량. 복원 시 커서 위치를 원본과 일치시키려면 지운 행도 있어야 한다
 export async function getAllStaysForBackup(): Promise<Stay[]> {
-  if (!isNative) return [...webStays].sort((a, b) => (a.start_ts < b.start_ts ? -1 : 1));
+  if (!isNative) return [...webStays].sort((a, b) => compareTs(a.start_ts, b.start_ts));
   const db = await getDb();
-  const res = await db.query('SELECT * FROM stays ORDER BY start_ts');
+  const res = await db.query('SELECT * FROM stays ORDER BY julianday(start_ts)');
   return (res.values ?? []) as Stay[];
 }
 
@@ -111,41 +116,41 @@ export async function countStays(): Promise<number> {
 
 export async function getAllStays(): Promise<Stay[]> {
   if (!isNative) {
-    return webStays.filter((s) => !s.deleted).sort((a, b) => (a.start_ts < b.start_ts ? -1 : 1));
+    return webStays.filter((s) => !s.deleted).sort((a, b) => compareTs(a.start_ts, b.start_ts));
   }
   const db = await getDb();
-  const res = await db.query('SELECT * FROM stays WHERE deleted = 0 ORDER BY start_ts');
+  const res = await db.query('SELECT * FROM stays WHERE deleted = 0 ORDER BY julianday(start_ts)');
   return (res.values ?? []) as Stay[];
 }
 
-// ts가 로컬 오프셋 ISO 문자열이라 날짜는 앞 10자리 비교로 충분하다.
+// ts의 앞 10자리가 기록을 남긴 곳의 날짜다.
 // 시작일만 보면 자정 넘긴 체류가 종료일 화면에서 빠진다(달력 점은 찍히는데 목록은 빔).
 // 그래서 date에 '걸친' 체류를 모두 반환한다 — 시작일 ≤ date ≤ 종료일.
 export async function getStaysByDate(date: string): Promise<Stay[]> {
   if (!isNative) {
     return webStays
       .filter((s) => !s.deleted && s.start_ts.slice(0, 10) <= date && s.end_ts.slice(0, 10) >= date)
-      .sort((a, b) => (a.start_ts < b.start_ts ? -1 : 1));
+      .sort((a, b) => compareTs(a.start_ts, b.start_ts));
   }
   const db = await getDb();
   const res = await db.query(
-    'SELECT * FROM stays WHERE deleted = 0 AND substr(start_ts, 1, 10) <= ? AND substr(end_ts, 1, 10) >= ? ORDER BY start_ts',
+    'SELECT * FROM stays WHERE deleted = 0 AND substr(start_ts, 1, 10) <= ? AND substr(end_ts, 1, 10) >= ? ORDER BY julianday(start_ts)',
     [date, date],
   );
   return (res.values ?? []) as Stay[];
 }
 
-// 기간과 겹치는 stay 전부 — 경계에 걸친 체류 포함(통계 설계 §3). toTs는 배타
-export async function getStaysByRange(fromTs: string, toTs: string): Promise<Stay[]> {
+// 기간과 겹치는 stay 전부 — 경계에 걸친 체류 포함(통계 설계 §3). 날짜로 받고 toDate는 배타
+export async function getStaysByRange(fromDate: string, toDate: string): Promise<Stay[]> {
   if (!isNative) {
     return webStays
-      .filter((s) => !s.deleted && s.end_ts >= fromTs && s.start_ts < toTs)
-      .sort((a, b) => (a.start_ts < b.start_ts ? -1 : 1));
+      .filter((s) => !s.deleted && s.end_ts.slice(0, 10) >= fromDate && s.start_ts.slice(0, 10) < toDate)
+      .sort((a, b) => compareTs(a.start_ts, b.start_ts));
   }
   const db = await getDb();
   const res = await db.query(
-    'SELECT * FROM stays WHERE deleted = 0 AND end_ts >= ? AND start_ts < ? ORDER BY start_ts',
-    [fromTs, toTs],
+    'SELECT * FROM stays WHERE deleted = 0 AND substr(end_ts, 1, 10) >= ? AND substr(start_ts, 1, 10) < ? ORDER BY julianday(start_ts)',
+    [fromDate, toDate],
   );
   return (res.values ?? []) as Stay[];
 }
@@ -191,7 +196,7 @@ export async function batchInsertStays(
   let inserted = 0;
   if (!isNative) {
     for (const s of stays) {
-      if (!webStays.some((w) => w.start_ts === s.start_ts && w.source === s.source)) {
+      if (!webStays.some((w) => w.source === s.source && compareTs(w.start_ts, s.start_ts) === 0)) {
         webStays.push({ ...s, id: webStays.length + 1, deleted: s.deleted ?? 0 });
         inserted++;
       }

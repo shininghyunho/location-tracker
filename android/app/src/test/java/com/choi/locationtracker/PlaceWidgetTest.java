@@ -54,17 +54,19 @@ public class PlaceWidgetTest {
         TimeZone.setDefault(original);
     }
 
+    private static final int KST = 9 * 60 * (int) MIN;
+
     private static long at(String dayTime) {
         return OffsetDateTime.parse("2026-12-" + dayTime + ":00+09:00").toInstant().toEpochMilli();
     }
 
     private static Stay stay(String start, String end, double lat, String label) {
-        return new Stay(at(start), at(end), lat, 127, label, true, false);
+        return new Stay(at(start), KST, at(end), KST, lat, 127, label, true, false);
     }
 
     private static List<Point> points(String from, String to, double lat) {
         List<Point> points = new ArrayList<>();
-        for (long t = at(from); t <= at(to); t += MIN) points.add(new Point(t, lat, 127, 10.0));
+        for (long t = at(from); t <= at(to); t += MIN) points.add(new Point(t, lat, 127, 10.0, KST));
         return points;
     }
 
@@ -113,12 +115,35 @@ public class PlaceWidgetTest {
     @Test
     public void 기록이_없거나_가져온_기록만_있으면_지금_장소를_지어내지_않는다() {
         assertEquals("기록 없음", text(Collections.emptyList(), Collections.emptyList(), true, "29T09:00").name);
-        Stay imported = new Stay(at("01T09:00"), at("01T10:00"), 37, 127, null, false, false);
+        Stay imported = new Stay(at("01T09:00"), KST, at("01T10:00"), KST, 37, 127, null, false, false);
         WidgetText t = text(Collections.singletonList(imported), Collections.emptyList(), false, "29T09:00");
         assertEquals("기록 없음", t.name);
         assertEquals("", t.duration);
         assertNull(t.checked);
         assertEquals(1, t.past.size());
+    }
+
+    @Test
+    public void 이전_장소의_시각은_그곳의_시간대로_보여준다() {
+        // 한국 시각 28일 16:00~18:00은 뉴욕(-05:00)에서 28일 02:00~04:00이다
+        int newYork = -5 * 60 * (int) MIN;
+        Stay hotel = new Stay(at("28T16:00"), newYork, at("28T18:00"), newYork, 40.7, -74, "호텔", true, false);
+        WidgetText t = text(Collections.singletonList(hotel), points("29T12:00", "29T12:05", 37.3), true, "29T12:05");
+        assertEquals("어제 02:00~04:00", t.past.get(0).range);
+    }
+
+    @Test
+    public void 도착한_뒤_늦게_바뀐_시간대는_머문_곳_전체에_맞춘다() {
+        int tokyo = KST;
+        int taipei = 8 * 60 * (int) MIN;
+        List<Point> points = new ArrayList<>();
+        for (int i = 0; i <= 30; i++) {
+            points.add(new Point(at("29T12:00") + i * MIN, 25, 121, 10.0, i < 5 ? tokyo : taipei));
+        }
+        points.add(new Point(at("29T12:40"), 25.1, 121, 10.0, taipei));
+        points.add(new Point(at("29T12:46"), 25.1, 121, 10.0, taipei));
+        WidgetText t = text(Collections.emptyList(), points, true, "29T12:46");
+        assertEquals("11:00~11:30", t.past.get(0).range);
     }
 
     // --- 언어 ---

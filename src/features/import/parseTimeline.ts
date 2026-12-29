@@ -1,14 +1,20 @@
 import type { NewPoint } from '../../db/points';
 import type { NewStay } from '../../db/stays';
+import { toLocalIso } from '../../lib/localIso';
+import { offsetMinOf } from '../../lib/localTime';
+
+interface Segment {
+  startTime?: string;
+  endTime?: string;
+  startTimeTimezoneUtcOffsetMinutes?: number;
+  endTimeTimezoneUtcOffsetMinutes?: number;
+  visit?: { topCandidate?: { placeLocation?: { latLng?: string } } };
+  timelinePath?: { point?: string; time?: string }[];
+}
 
 // 실측 스키마(PRD §6-1) 중 읽는 필드만 선언 — 나머지 키는 무시된다
 interface TimelineFile {
-  semanticSegments?: {
-    startTime?: string;
-    endTime?: string;
-    visit?: { topCandidate?: { placeLocation?: { latLng?: string } } };
-    timelinePath?: { point?: string; time?: string }[];
-  }[];
+  semanticSegments?: Segment[];
   rawSignals?: {
     position?: { LatLng?: string; accuracyMeters?: number; timestamp?: string };
   }[];
@@ -46,18 +52,31 @@ export function parseLatLng(raw: string): [number, number] | null {
   return [lat, lng];
 }
 
-// import 파일의 시각은 오프셋 표기가 제각각(Z·+00:00 등)일 수 있는데, 앱 전체가 +09:00
-// 사전순 비교를 전제하므로(설계 §3 단일 타임존) 저장 전에 KST로 통일한다.
-// getUTC*로 조립해 실행 환경 타임존과 무관하게 결과가 고정된다.
-export function toKstIso(raw: string): string | null {
-  const ms = Date.parse(raw);
-  if (Number.isNaN(ms)) return null;
-  const k = new Date(ms + 9 * 3_600_000);
-  const p = (n: number, w = 2) => String(n).padStart(w, '0');
-  return (
-    `${k.getUTCFullYear()}-${p(k.getUTCMonth() + 1)}-${p(k.getUTCDate())}` +
-    `T${p(k.getUTCHours())}:${p(k.getUTCMinutes())}:${p(k.getUTCSeconds())}.${p(k.getUTCMilliseconds(), 3)}+09:00`
-  );
+// 시각 → 그때 있던 곳의 시간대(분). 방문·이동에는 구글이 그 장소의 시간대를 따로 적어 준다.
+// 시각 글자에 붙은 시간대는 내보낸 폰의 것이라 여행 기록에서는 틀린다. 이동 경로의 점처럼 값이 없는
+// 기록은 시각이 가장 가까운 방문·이동의 값을 쓴다. 하나도 없으면 undefined
+function offsetFinder(segments: Segment[]): (ms: number) => number | undefined {
+  const known = segments
+    .flatMap((s) => [
+      { ms: Date.parse(s.startTime ?? ''), offset: s.startTimeTimezoneUtcOffsetMinutes },
+      { ms: Date.parse(s.endTime ?? ''), offset: s.endTimeTimezoneUtcOffsetMinutes },
+    ])
+    .filter((k) => !Number.isNaN(k.ms) && k.offset !== undefined)
+    .sort((a, b) => a.ms - b.ms);
+  return (ms) => {
+    // ms 이후의 첫 위치를 이진 탐색으로 찾는다. 점이 수십만 개일 수 있다
+    let lo = 0;
+    let hi = known.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (known[mid].ms < ms) lo = mid + 1;
+      else hi = mid;
+    }
+    const before = known[lo - 1];
+    const after = known[lo];
+    if (!before || !after) return (before ?? after)?.offset;
+    return ms - before.ms <= after.ms - ms ? before.offset : after.offset;
+  };
 }
 
 // PRD §6-2 매핑: visit→stay, timelinePath·rawSignals.position→point. 깨진 항목은 건너뛴다
@@ -65,13 +84,20 @@ export function parseTimeline(raw: unknown): ParsedTimeline {
   const file = raw as TimelineFile;
   const stays: NewStay[] = [];
   const points: NewPoint[] = [];
+  const offsetAt = offsetFinder(file.semanticSegments ?? []);
+  // 기록을 남긴 곳의 시계로 바꾼다. 파일에 시간대가 없으면 시각에 붙은 것을, 그것도 UTC(Z)면 폰의 것을 쓴다
+  const toTs = (raw: string | undefined, offset?: number): string | null => {
+    const ms = Date.parse(raw ?? '');
+    if (Number.isNaN(ms)) return null;
+    return toLocalIso(ms, offset ?? offsetAt(ms) ?? (raw!.endsWith('Z') ? undefined : offsetMinOf(raw!)));
+  };
 
   for (const seg of file.semanticSegments ?? []) {
     if (seg.visit) {
       const latLng = seg.visit.topCandidate?.placeLocation?.latLng;
       const coords = latLng ? parseLatLng(latLng) : null;
-      const start = seg.startTime ? toKstIso(seg.startTime) : null;
-      const end = seg.endTime ? toKstIso(seg.endTime) : null;
+      const start = toTs(seg.startTime, seg.startTimeTimezoneUtcOffsetMinutes);
+      const end = toTs(seg.endTime, seg.endTimeTimezoneUtcOffsetMinutes);
       if (coords && start && end) {
         stays.push({
           start_ts: start,
@@ -85,7 +111,7 @@ export function parseTimeline(raw: unknown): ParsedTimeline {
     }
     for (const p of seg.timelinePath ?? []) {
       const coords = p.point ? parseLatLng(p.point) : null;
-      const ts = p.time ? toKstIso(p.time) : null;
+      const ts = toTs(p.time);
       if (coords && ts) {
         points.push({ ts, lat: coords[0], lng: coords[1], accuracy_m: null, source: 'import' });
       }
@@ -95,7 +121,7 @@ export function parseTimeline(raw: unknown): ParsedTimeline {
   for (const sig of file.rawSignals ?? []) {
     const pos = sig.position;
     const coords = pos?.LatLng ? parseLatLng(pos.LatLng) : null;
-    const ts = pos?.timestamp ? toKstIso(pos.timestamp) : null;
+    const ts = toTs(pos?.timestamp);
     if (coords && ts) {
       points.push({
         ts,

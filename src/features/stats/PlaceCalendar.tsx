@@ -20,11 +20,11 @@ export function PlaceCalendar({ label, date }: { label: string; date?: string })
   const [viewMonth, setViewMonth] = useState(() => startOfPeriod('month', date ?? today)); // 'YYYY-MM-01'
   // 이동 방향의 slide-in을 한 번 재생 (열릴 땐 없음)
   const [slideDir, setSlideDir] = useState<SlideDir>(null);
-  const { fromTs, toTs } = periodRange('month', viewMonth);
+  const { fromDate, toDate } = periodRange('month', viewMonth);
 
   const { data: days = [], isPending } = useQuery({
     queryKey: [TIMELINE, 'visitDays', label, viewMonth],
-    queryFn: () => getVisitDaysByLabel(label, fromTs, toTs),
+    queryFn: () => getVisitDaysByLabel(label, fromDate, toDate),
   });
   const visited = new Set(days);
   const grid = buildMonthGrid(viewMonth);

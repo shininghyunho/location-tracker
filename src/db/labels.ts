@@ -7,6 +7,7 @@ import { DEFAULT_STAY_PARAMS } from '../features/stays/stayParams';
 import { nearestLabelIn } from '../features/stays/nearestLabel';
 import { haversineM } from '../lib/geo';
 import { addDaysStr } from '../lib/date';
+import { compareTs } from '../lib/localTime';
 
 // 체류에 붙인 장소 이름(라벨)의 조회·변경. 체류 자체의 조회·저장은 stays.ts에 있다
 const isNative = Capacitor.isNativePlatform();
@@ -14,21 +15,19 @@ const isNative = Capacitor.isNativePlatform();
 // F5 라벨 매칭 반경 — 체류판정과 같은 설정값을 공유한다
 const labelRadiusM = DEFAULT_STAY_PARAMS.radiusM;
 
-// 장소별 방문 달력용 — [fromTs, toTs) 안에서 이 라벨을 방문한 날(중복 없음).
+// 장소별 방문 달력용 — [fromDate, toDate) 안에서 이 라벨을 방문한 날(중복 없음).
 // 자정 넘긴 체류는 걸친 날 모두 찍되(getDatesWithData와 동일) 요청한 달 밖 날은 뺀다
 export async function getVisitDaysByLabel(
   label: string,
-  fromTs: string,
-  toTs: string,
+  fromDate: string,
+  toDate: string, // 배타 — 다음 달 1일
 ): Promise<string[]> {
-  const fromDay = fromTs.slice(0, 10);
-  const toDay = toTs.slice(0, 10); // 배타 — 다음 달 1일
   const days = new Set<string>();
-  for (const s of await getStaysByRange(fromTs, toTs)) {
+  for (const s of await getStaysByRange(fromDate, toDate)) {
     if (s.label !== label) continue;
     const last = s.end_ts.slice(0, 10);
     for (let d = s.start_ts.slice(0, 10); d <= last; d = addDaysStr(d, 1)) {
-      if (d >= fromDay && d < toDay) days.add(d);
+      if (d >= fromDate && d < toDate) days.add(d);
     }
   }
   return [...days];
@@ -39,11 +38,11 @@ export async function getStaysByLabel(label: string): Promise<Stay[]> {
   if (!isNative) {
     return webStays
       .filter((s) => !s.deleted && s.label === label)
-      .sort((a, b) => (a.start_ts > b.start_ts ? -1 : 1));
+      .sort((a, b) => compareTs(b.start_ts, a.start_ts));
   }
   const db = await getDb();
   const res = await db.query(
-    'SELECT * FROM stays WHERE deleted = 0 AND label = ? ORDER BY start_ts DESC',
+    'SELECT * FROM stays WHERE deleted = 0 AND label = ? ORDER BY julianday(start_ts) DESC',
     [label],
   );
   return (res.values ?? []) as Stay[];
@@ -55,7 +54,7 @@ export async function getLabeledStays(): Promise<Stay[]> {
   if (!isNative) return webStays.filter((s) => !s.deleted && s.label !== null);
   const db = await getDb();
   const res = await db.query(
-    'SELECT * FROM stays WHERE deleted = 0 AND label IS NOT NULL ORDER BY start_ts',
+    'SELECT * FROM stays WHERE deleted = 0 AND label IS NOT NULL ORDER BY julianday(start_ts)',
   );
   return (res.values ?? []) as Stay[];
 }

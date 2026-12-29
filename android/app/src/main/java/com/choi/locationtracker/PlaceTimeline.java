@@ -21,20 +21,29 @@ final class PlaceTimeline {
     static final class Stay {
         final long start;
         long end;
+        final int startOffset; // 머문 곳의 시간대
+        int endOffset;
         final double lat;
         final double lng;
         final String label; // null = 이름 없는 장소
         final boolean collected; // false = 구글 타임라인에서 가져온 기록
         final boolean deleted;
 
-        Stay(long start, long end, double lat, double lng, String label, boolean collected, boolean deleted) {
+        Stay(long start, int startOffset, long end, int endOffset, double lat, double lng, String label, boolean collected, boolean deleted) {
             this.start = start;
+            this.startOffset = startOffset;
             this.end = end;
+            this.endOffset = endOffset;
             this.lat = lat;
             this.lng = lng;
             this.label = label;
             this.collected = collected;
             this.deleted = deleted;
+        }
+
+        private void extend(long time, int offset) {
+            endOffset = LocalTime.matchOffset(time, offset, end, endOffset);
+            end = time;
         }
     }
 
@@ -53,17 +62,18 @@ final class PlaceTimeline {
         if (db != null) {
             // 마지막 수집 체류는 지웠더라도 읽는다. 계산을 이어 갈 기준 시각이다
             readStays(stays, db.query(STAY_COLUMNS + "WHERE id IN "
-                    + "(SELECT id FROM stays WHERE deleted = 0 ORDER BY start_ts DESC LIMIT " + pastLimit + ") "
-                    + "OR id = (SELECT id FROM stays WHERE source = 'collector' ORDER BY end_ts DESC LIMIT 1) "
-                    + "ORDER BY start_ts"));
+                    + "(SELECT id FROM stays WHERE deleted = 0 ORDER BY julianday(start_ts) DESC LIMIT " + pastLimit + ") "
+                    + "OR id = (SELECT id FROM stays WHERE source = 'collector' ORDER BY julianday(end_ts) DESC LIMIT 1) "
+                    + "ORDER BY julianday(start_ts)"));
             readStays(labeled, db.query(STAY_COLUMNS
-                    + "WHERE deleted = 0 AND label IS NOT NULL ORDER BY start_ts"));
-            try (Cursor c = db.query("SELECT " + epochMs("ts") + ", lat, lng, accuracy_m FROM points "
-                    + "WHERE source = 'collector' AND ts > "
-                    + "COALESCE((SELECT MAX(end_ts) FROM stays WHERE source = 'collector'), '') ORDER BY ts")) {
+                    + "WHERE deleted = 0 AND label IS NOT NULL ORDER BY julianday(start_ts)"));
+            try (Cursor c = db.query("SELECT " + epochMs("ts") + ", lat, lng, accuracy_m, substr(ts, -6) FROM points "
+                    + "WHERE source = 'collector' AND julianday(ts) > "
+                    + "COALESCE((SELECT MAX(julianday(end_ts)) FROM stays WHERE source = 'collector'), 0) "
+                    + "ORDER BY julianday(ts)")) {
                 while (c.moveToNext()) {
                     points.add(new Point(c.getLong(0), c.getDouble(1), c.getDouble(2),
-                            c.isNull(3) ? null : c.getDouble(3)));
+                            c.isNull(3) ? null : c.getDouble(3), LocalTime.parseOffset(c.getString(4))));
                 }
             }
         }
@@ -85,7 +95,7 @@ final class PlaceTimeline {
         Cluster first = finalized.isEmpty() ? detected.ongoing : finalized.get(0);
         boolean resumable = last != null && !last.deleted;
         boolean bridged = resumable && first != null && continues(last, first);
-        if (bridged) last.end = first.end;
+        if (bridged) last.extend(first.end, first.endOffset);
 
         for (Stay s : stays) if (!s.deleted) past.add(s);
         for (Cluster c : bridged && !finalized.isEmpty() ? finalized.subList(1, finalized.size()) : finalized) {
@@ -100,7 +110,7 @@ final class PlaceTimeline {
                     && latest.time - last.end <= StayDetector.BRIDGE_MAX_GAP_MS;
             if (bridged || latest == null || latestIsHere) {
                 current = last;
-                if (latestIsHere) last.end = Math.max(last.end, latest.time);
+                if (latestIsHere && latest.time > last.end) last.extend(latest.time, latest.offset);
                 past.remove(last);
             }
         }
@@ -135,7 +145,7 @@ final class PlaceTimeline {
     }
 
     private static Stay toStay(Cluster c, List<Stay> labeled) {
-        return new Stay(c.start, c.end, c.lat(), c.lng(), nearestLabel(labeled, c.lat(), c.lng()), true, false);
+        return new Stay(c.start, c.startOffset(), c.end, c.endOffset, c.lat(), c.lng(), nearestLabel(labeled, c.lat(), c.lng()), true, false);
     }
 
     // src/features/stays/nearestLabel.ts와 같은 규칙. 거리가 같으면 먼저 온 체류의 이름을 쓴다
@@ -160,7 +170,7 @@ final class PlaceTimeline {
     }
 
     private static final String STAY_COLUMNS = "SELECT " + epochMs("start_ts") + ", " + epochMs("end_ts")
-            + ", lat, lng, label, source = 'collector', deleted FROM stays ";
+            + ", lat, lng, label, source = 'collector', deleted, substr(start_ts, -6), substr(end_ts, -6) FROM stays ";
 
     // 앱 DB의 시각은 '2026-07-17T13:33:09.000+09:00' 형식의 글자다. 1970년부터 센 밀리초로 바꾼다
     private static String epochMs(String column) {
@@ -170,7 +180,8 @@ final class PlaceTimeline {
     private static void readStays(List<Stay> into, Cursor cursor) {
         try (Cursor c = cursor) {
             while (c.moveToNext()) {
-                into.add(new Stay(c.getLong(0), c.getLong(1), c.getDouble(2), c.getDouble(3), c.getString(4),
+                into.add(new Stay(c.getLong(0), LocalTime.parseOffset(c.getString(7)),
+                        c.getLong(1), LocalTime.parseOffset(c.getString(8)), c.getDouble(2), c.getDouble(3), c.getString(4),
                         c.getInt(5) == 1, c.getInt(6) == 1));
             }
         }

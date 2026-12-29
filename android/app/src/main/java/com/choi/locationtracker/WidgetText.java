@@ -11,6 +11,7 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.SimpleTimeZone;
 
 // 위젯에 쓰는 글자. 시간 표기는 앱(src/i18n의 date.duration)과 같다
 final class WidgetText {
@@ -25,7 +26,9 @@ final class WidgetText {
 
         private Past(Resources res, Stay s, long now) {
             name = nameOf(res, s);
-            range = time(res, s.start, now) + "~" + (sameDay(s.start, s.end) ? clock(s.end) : time(res, s.end, now));
+            boolean sameDay = day(s.start, s.startOffset).equals(day(s.end, s.endOffset));
+            range = time(res, s.start, s.startOffset, now) + "~"
+                    + (sameDay ? clock(s.end, s.endOffset) : time(res, s.end, s.endOffset, now));
             duration = duration(res, s.end - s.start);
         }
     }
@@ -38,7 +41,8 @@ final class WidgetText {
     WidgetText(Context context, PlaceTimeline t, boolean collecting, long now) {
         Resources res = AppLanguage.localized(context).getResources();
         boolean stale = t.checkedAt != -1 && (!collecting || now - t.checkedAt > STALE_MS);
-        checked = stale ? res.getString(R.string.widget_checked, time(res, t.checkedAt, now)) : null;
+        checked = stale ? res.getString(R.string.widget_checked,
+                time(res, t.checkedAt, LocalTime.phoneOffset(t.checkedAt), now)) : null;
         if (t.current != null) {
             name = nameOf(res, t.current);
             duration = lasting(res, t.current.end - t.current.start, stale);
@@ -68,25 +72,31 @@ final class WidgetText {
                 : res.getString(R.string.widget_duration_minutes, min);
     }
 
-    // 오늘이 아니면 앞에 날짜를 붙인다: '어제 23:10', '12/27 23:10'
-    private static String time(Resources res, long time, long now) {
-        if (sameDay(time, now)) return clock(time);
+    // 오늘이 아니면 앞에 날짜를 붙인다: '어제 23:10', '12/27 23:10'.
+    // 기록의 날짜와 시각은 기록을 남긴 곳의 시간대로, 오늘은 폰의 시간대로 본다
+    private static String time(Resources res, long time, int offset, long now) {
+        String clock = clock(time, offset);
+        String day = day(time, offset);
+        if (day.equals(day(now, LocalTime.phoneOffset(now)))) return clock;
         Calendar yesterday = Calendar.getInstance();
         yesterday.setTimeInMillis(now);
         yesterday.add(Calendar.DATE, -1);
-        return sameDay(time, yesterday.getTimeInMillis())
-                ? res.getString(R.string.widget_yesterday, clock(time)) : format("M/d ", time) + clock(time);
+        long before = yesterday.getTimeInMillis();
+        return day.equals(day(before, LocalTime.phoneOffset(before)))
+                ? res.getString(R.string.widget_yesterday, clock) : format("M/d ", time, offset) + clock;
     }
 
-    private static String clock(long time) {
-        return format("HH:mm", time);
+    private static String clock(long time, int offset) {
+        return format("HH:mm", time, offset);
     }
 
-    private static boolean sameDay(long a, long b) {
-        return format("yyyyMMdd", a).equals(format("yyyyMMdd", b));
+    private static String day(long time, int offset) {
+        return format("yyyyMMdd", time, offset);
     }
 
-    private static String format(String pattern, long time) {
-        return new SimpleDateFormat(pattern, Locale.ROOT).format(new Date(time));
+    private static String format(String pattern, long time, int offset) {
+        SimpleDateFormat format = new SimpleDateFormat(pattern, Locale.ROOT);
+        format.setTimeZone(new SimpleTimeZone(offset, "local"));
+        return format.format(new Date(time));
     }
 }

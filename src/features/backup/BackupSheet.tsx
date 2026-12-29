@@ -4,7 +4,7 @@ import { BottomSheet } from '../../components/BottomSheet';
 import { countPoints } from '../../db/points';
 import { countStays } from '../../db/stays';
 import { appLog } from '../../lib/appLog';
-import { todayStr } from '../../lib/date';
+import { toDateStr, todayStr } from '../../lib/date';
 import { exportBackup, getLastExportAt } from './exportBackup';
 import { t } from '../../i18n';
 
@@ -14,7 +14,7 @@ interface BackupSheetProps {
 
 // '2026-07-10 (15일 전)' — 백업이 오래됐는지 한눈에 보이게 경과일을 붙인다
 function fmtLastExport(iso: string): string {
-  const day = iso.slice(0, 10);
+  const day = toDateStr(new Date(iso)); // 저장된 값은 UTC라 폰의 날짜로 바꾼다
   const diff = Math.floor((Date.parse(todayStr()) - Date.parse(day)) / 86_400_000);
   return `${day} (${diff === 0 ? t.common.today : t.date.daysAgo(diff)})`;
 }

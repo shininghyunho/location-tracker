@@ -1,5 +1,6 @@
 import type { Stay } from '../../db/stays';
-import { addDaysStr, dayNo } from '../../lib/date';
+import { addDaysStr, dayNo, HOUR_MS } from '../../lib/date';
+import { dayMs, splitByDay } from '../../lib/localTime';
 import { median } from '../../lib/median';
 import { MOVE_MAX_GAP_MS, UNLABELED } from './computeStats';
 import { findNewPlaces, HISTORY_MIN_DAYS } from './dayHistory';
@@ -9,7 +10,7 @@ import { t } from '../../i18n';
 import type { TextPart } from '../../i18n/richText';
 
 // 아래 기준값은 실데이터(2026-12-27)로 결과를 보고 정했다 — 실사용하며 조정할 설정값
-export const SLEEP_TIME = 'T04:00:00.000+09:00'; // 이 시각에 머문 곳을 그날 잔 곳으로 본다
+export const SLEEP_MS = 4 * HOUR_MS; // 현지 새벽 4시. 이 시각에 머문 곳을 그날 잔 곳으로 본다
 const HOME_MIN_NIGHTS = 3; // 한 달에 이만큼 잔 곳은 들르는 곳이 아니라 지내는 곳이다
 export const HOME_MIN_TOTAL_NIGHTS = 20; // 전체 기간에 이만큼 잔 곳은 그 달에 하루만 들러도 지내는 곳이다
 const MIN_DAYS = 10;
@@ -131,8 +132,9 @@ function monthDates(month: string): string[] {
 export function sleepStayByDate(stays: Stay[]): Map<string, Stay> {
   const map = new Map<string, Stay>();
   for (const s of stays) {
-    for (let d = s.start_ts.slice(0, 10); d + SLEEP_TIME < s.end_ts; d = addDaysStr(d, 1)) {
-      if (s.start_ts <= d + SLEEP_TIME) map.set(d, s);
+    for (const { date, fromMs, toMs } of splitByDay(s.start_ts, s.end_ts)) {
+      const sleepAt = dayMs(date) + SLEEP_MS;
+      if (fromMs <= sleepAt && sleepAt < toMs) map.set(date, s);
     }
   }
   return map;

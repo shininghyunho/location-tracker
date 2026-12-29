@@ -3,6 +3,7 @@ import { batchInsertStays, getAllStays, getFirstCollectorStayStart } from '../..
 import type { NewStay } from '../../db/stays';
 import { DEFAULT_STAY_PARAMS } from '../stays/stayParams';
 import { nearestLabelIn } from '../stays/nearestLabel';
+import { compareTs } from '../../lib/localTime';
 import { haversineM } from '../../lib/geo';
 import { EmptyTimelineError, isEmptyTimeline, parseTimeline } from './parseTimeline';
 import { parseBackup } from '../backup/backup';
@@ -24,7 +25,7 @@ export interface ImportResult {
 const MERGE_MAX_GAP_MS = 60_000;
 
 export function mergeContiguousStays(stays: NewStay[]): NewStay[] {
-  const sorted = [...stays].sort((a, b) => (a.start_ts < b.start_ts ? -1 : 1));
+  const sorted = [...stays].sort((a, b) => compareTs(a.start_ts, b.start_ts));
   const merged: NewStay[] = [];
   for (const s of sorted) {
     const prev = merged.at(-1);
@@ -33,7 +34,7 @@ export function mergeContiguousStays(stays: NewStay[]): NewStay[] {
       Date.parse(s.start_ts) - Date.parse(prev.end_ts) <= MERGE_MAX_GAP_MS &&
       haversineM(prev.lat, prev.lng, s.lat, s.lng) <= DEFAULT_STAY_PARAMS.radiusM
     ) {
-      if (s.end_ts > prev.end_ts) prev.end_ts = s.end_ts;
+      if (compareTs(s.end_ts, prev.end_ts) > 0) prev.end_ts = s.end_ts;
       continue;
     }
     merged.push({ ...s });
@@ -62,7 +63,7 @@ async function restoreBackup(
 // 좌표만 보면 이미 수집한 기간에 구글 체류가 겹쳐 들어온다
 export async function getImportCutoff(): Promise<string | null> {
   const firsts = [await getFirstCollectorPointTs(), await getFirstCollectorStayStart()];
-  return firsts.filter((ts) => ts !== null).sort()[0] ?? null;
+  return firsts.filter((ts) => ts !== null).sort(compareTs)[0] ?? null;
 }
 
 export async function importTimeline(
@@ -81,9 +82,9 @@ export async function importTimeline(
 
   // 설치 이전만 백필 — 설치 순간에 걸친 stay는 collector stay와 겹쳐 보이므로 통째로 버린다
   const cutoff = await getImportCutoff();
-  const points = cutoff ? parsed.points.filter((p) => p.ts < cutoff) : parsed.points;
+  const points = cutoff ? parsed.points.filter((p) => compareTs(p.ts, cutoff) < 0) : parsed.points;
   const mergedStays = mergeContiguousStays(parsed.stays);
-  const stays = cutoff ? mergedStays.filter((s) => s.end_ts <= cutoff) : mergedStays;
+  const stays = cutoff ? mergedStays.filter((s) => compareTs(s.end_ts, cutoff) <= 0) : mergedStays;
 
   // stay마다 findNearestLabel(매번 전체 DB 조회)을 부르면 수천 번 반복되므로
   // 라벨 있는 stay를 한 번만 로드해 메모리에서 최근접을 찾는다

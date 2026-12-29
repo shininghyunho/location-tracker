@@ -1,13 +1,11 @@
-// PRD의 ts 포맷: ISO8601 + 로컬 타임존 오프셋 (예: 2026-07-17T13:33:09.000+09:00)
-export function toLocalIso(epochMs: number): string {
-  const d = new Date(epochMs);
-  const offsetMin = -d.getTimezoneOffset();
+export const deviceOffsetMin = (epochMs: number) => -new Date(epochMs).getTimezoneOffset();
+
+// 저장하는 시각의 형식: 기록을 남긴 곳의 시계와 UTC와의 차이 (예: 2026-07-17T13:33:09.000+09:00).
+// offsetMin을 주지 않으면 폰의 시간대를 쓴다
+export function toLocalIso(epochMs: number, offsetMin = deviceOffsetMin(epochMs)): string {
   const sign = offsetMin >= 0 ? '+' : '-';
   const abs = Math.abs(offsetMin);
-  const pad = (n: number, w = 2) => String(n).padStart(w, '0');
-  return (
-    `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` +
-    `T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}.${pad(d.getMilliseconds(), 3)}` +
-    `${sign}${pad(Math.floor(abs / 60))}:${pad(abs % 60)}`
-  );
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const wall = new Date(epochMs + offsetMin * 60_000).toISOString().slice(0, -1);
+  return `${wall}${sign}${pad(Math.floor(abs / 60))}:${pad(abs % 60)}`;
 }
