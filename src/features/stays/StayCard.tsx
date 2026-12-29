@@ -133,9 +133,13 @@ export function StayCard({
                 </button>
               )}
             </div>
-            {/* 달력 안을 눌러도 카드가 접히지 않게 한다 */}
+            {/* 달력을 누르면 카드의 다른 곳처럼 접힌다. 달을 넘기는 버튼만 접히지 않게 한다 */}
             {showCalendar && placeLabel && (
-              <div onClick={(e) => e.stopPropagation()}>
+              <div
+                onClick={(e) => {
+                  if ((e.target as Element).closest('button')) e.stopPropagation();
+                }}
+              >
                 <PlaceCalendar label={placeLabel} date={viewDate} />
               </div>
             )}

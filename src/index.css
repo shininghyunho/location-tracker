@@ -175,7 +175,7 @@
   .glass-press:active {
     background-color: var(--glass-press);
   }
-  /* 누르는 카드 안에 있지만 눌러도 카드가 반응하지 않는 칸 — 카드가 하얗게 변하거나 글자가 선택되지 않게 한다 */
+  /* 누르는 카드 안에 있지만 누르는 효과를 보이지 않는 칸 — 카드가 하얗게 변하거나 글자가 선택되지 않게 한다 */
   .press-free {
     user-select: none;
     -webkit-user-select: none;
