@@ -12,12 +12,14 @@ Location Tracker records where you stayed and for how long, and shows it to you.
 
 | Information | When it is saved | What it is used for |
 |---|---|---|
-| Location (latitude and longitude), accuracy, and time | About once a minute while recording is on. **This continues even when the app is closed or not in use** | Showing your route, finding the places you stayed |
-| Location of each stay, start and end times, and place names you enter | When you stay somewhere or name a place | Timeline, statistics, search |
+| Location (latitude and longitude), accuracy, time, and your phone's time zone | About once a minute while recording is on. **This continues even when the app is closed or not in use** | Showing your route, finding the places you stayed, home screen widgets |
+| Location of each stay, start and end times, and place names you enter | When you stay somewhere or name a place | Timeline, statistics, search, home screen widgets |
 | Records read from a Google Timeline file | When you choose a file and import it | Continuing from your earlier history |
 | Recent searches, display settings, and recent error logs | When you use those features or an error occurs | Providing app features, problem reports |
 
 This information is kept in storage that belongs to the app, and other apps cannot read it. The record files are not separately encrypted.
+
+If you add a home screen widget, the names of your current and previous places and when and how long you were there appear on your home screen. Anyone who can see your phone screen can see them without opening the app. If you remove the widget from your home screen, they no longer appear.
 
 Location recording starts only after you turn it on, and you can turn it off in the app at any time. You can revoke the location permission in your phone's settings.
 
