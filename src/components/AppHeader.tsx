@@ -13,8 +13,9 @@ export function AppHeader({ isCollecting, onTitleTap, onStatusTap }: AppHeaderPr
         <button
           type="button"
           onClick={onTitleTap}
-          className="text-xl font-bold text-slate-900 dark:text-slate-100"
+          className="flex items-center gap-2 text-start text-xl font-bold text-slate-900 dark:text-slate-100"
         >
+          <img src="/favicon.svg" alt="" className="size-7 shrink-0" />
           {t.appName}
         </button>
       </h1>

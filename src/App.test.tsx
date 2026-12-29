@@ -124,6 +124,14 @@ describe('헤더', () => {
     expect(heading('수집 상태')).not.toBeNull();
   });
 
+  it('앱 이름 왼쪽에 로고가 있다', async () => {
+    await openApp();
+    const title = screen.getByRole('button', { name: '위치트래커' });
+    const logo = title.firstElementChild;
+    expect(logo?.getAttribute('src')).toBe('/favicon.svg');
+    expect(logo?.nextSibling?.textContent).toBe('위치트래커');
+  });
+
   it('수집 중이면 상태 글자가 바뀐다', async () => {
     h.collector.isCollecting = true;
     await openApp();
