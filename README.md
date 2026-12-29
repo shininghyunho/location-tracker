@@ -1,6 +1,6 @@
 <div align="center">
 
-# 위치트래커
+# <img src="public/favicon.svg" width="40" align="center" alt=""> 위치트래커
 
 오늘 어디에 얼마나 있었는지, 폰이 알아서 기록합니다.<br>
 **기록은 내 폰에만 저장됩니다.**
