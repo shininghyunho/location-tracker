@@ -1,5 +1,6 @@
 import type { Stay } from '../../db/stays';
-import { splitByDay } from '../../lib/localTime';
+import { HOUR_MS } from '../../lib/date';
+import { dayMs, splitByDay } from '../../lib/localTime';
 import { haversineM } from '../../lib/geo';
 import { DEFAULT_STAY_PARAMS } from '../stays/stayParams';
 import { continuesVisit, moveSegments } from './computeStats';
@@ -9,6 +10,8 @@ import type { MoveSegment } from './computeStats';
 
 export const HISTORY_MIN_DAYS = 30; // 기록 초반엔 모든 것이 '처음'이고 '최고'라서 발견으로 치지 않는다
 const NEW_SPOT_RADIUS_M = 300; // 이름 없는 장소는 위치로만 구분하므로 넉넉히 떨어져야 처음 간 곳이다
+export const SLEEP_MS = 4 * HOUR_MS; // 현지 새벽 4시. 이 시각에 머문 곳을 그날 잔 곳으로 본다
+export const HOME_MIN_TOTAL_NIGHTS = 20; // 전체 기간에 이만큼 잔 곳은 그 달에 하루만 들러도 지내는 곳이다
 
 export interface DayFacts {
   date: string;
@@ -39,6 +42,11 @@ export interface TimeSpan {
   key: string | null; // null = 이동
   fromH: number;
   toH: number;
+}
+
+export interface SleepCount {
+  key: string;
+  nights: number;
 }
 
 const isNear = (a: Stay, b: Stay, radiusM: number) =>
@@ -147,4 +155,24 @@ export function findNewPlaces(
     else labels.push(s.label);
   }
   return { labels, unnamed };
+}
+
+/** 날짜 → 그날 새벽에 머문 체류 */
+export function sleepStayByDate(stays: Stay[]): Map<string, Stay> {
+  const map = new Map<string, Stay>();
+  for (const s of stays) {
+    for (const { date, fromMs, toMs } of splitByDay(s.start_ts, s.end_ts)) {
+      const sleepAt = dayMs(date) + SLEEP_MS;
+      if (fromMs <= sleepAt && sleepAt < toMs) map.set(date, s);
+    }
+  }
+  return map;
+}
+
+export function countSleeps(keys: Iterable<string>): SleepCount[] {
+  const counts = new Map<string, number>();
+  for (const key of keys) counts.set(key, (counts.get(key) ?? 0) + 1);
+  return [...counts]
+    .map(([key, nights]) => ({ key, nights }))
+    .sort((a, b) => b.nights - a.nights);
 }
