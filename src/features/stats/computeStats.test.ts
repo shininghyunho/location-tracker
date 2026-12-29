@@ -115,6 +115,16 @@ describe('computeStats — 장소 랭킹', () => {
     const { places } = computeStats(stays, FROM, TO);
     expect(places.at(-1)!.key).toBe(UNLABELED);
   });
+
+  it("사용자가 '이름 없는 장소'라고 이름을 붙여도 이름 없는 장소와 섞이지 않는다", () => {
+    const stays = [
+      stay('2026-07-13T00:00:00+09:00', '2026-07-13T10:00:00+09:00', FAR, null),
+      stay('2026-07-13T12:00:00+09:00', '2026-07-13T13:00:00+09:00', HOME, '이름 없는 장소'),
+    ];
+    const { places } = computeStats(stays, FROM, TO);
+    expect(places.map((p) => p.key)).toEqual(['이름 없는 장소', UNLABELED]);
+    expect(UNLABELED.trim()).toBe(''); // 이름 입력은 trim을 거치므로 저장될 수 없는 값이다
+  });
 });
 
 describe('computeStats — 이동 요약', () => {

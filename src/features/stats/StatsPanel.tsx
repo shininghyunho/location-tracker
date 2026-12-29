@@ -12,12 +12,9 @@ import type { PeriodUnit } from './period';
 import { addDaysStr, todayStr } from '../../lib/date';
 import { slideClass } from '../../lib/slide';
 import type { SlideDir } from '../../lib/slide';
-import { computeStats, UNLABELED } from './computeStats';
 import { buildDayHistory } from './dayHistory';
 import { DayStats } from './DayStats';
-import { MonthStats } from './MonthStats';
-import { Heatmap, PlaceList } from './PlaceList';
-import { WeekStats } from './WeekStats';
+import { PeriodStats } from './PeriodStats';
 import { YearStats } from './YearStats';
 import type { FeatureHint } from '../hints/hints';
 import { useSwipe } from '../../lib/useSwipe';
@@ -27,10 +24,6 @@ import { SelectionMarker } from '../../components/SelectionMarker';
 import { t } from '../../i18n';
 
 const UNITS: PeriodUnit[] = ['day', 'week', 'month', 'year'];
-
-// 랭킹 상위 4곳은 고정 색, 나머지는 회색 '기타'(설계 §2)
-const PLACE_COLORS = ['bg-blue-500', 'bg-emerald-500', 'bg-amber-500', 'bg-violet-500'];
-const ETC_COLOR = 'bg-slate-400';
 
 interface StatsPanelProps {
   hints: FeatureHint[];
@@ -88,36 +81,6 @@ export function StatsPanel({ hints, onSeen }: StatsPanelProps) {
     enabled: unit !== 'year',
   });
   const history = useMemo(() => (allStays ? buildDayHistory(allStays) : null), [allStays]);
-  const stats = useMemo(
-    () =>
-      computeStats(
-        (allStays ?? []).filter((s) => s.end_ts.slice(0, 10) >= fromDate && s.start_ts.slice(0, 10) < toDate),
-        fromDate,
-        toDate,
-      ),
-    [allStays, fromDate, toDate],
-  );
-
-  // 색은 라벨된 장소에만 — 이름 없는 장소(합산 묶음)는 회색·'기타' 취급.
-  // 주는 시간표와 색을 같이 쓰므로 시간표에서 넓게 보이는, 오래 머문 곳부터 색을 준다
-  const labeled = stats.places.filter((p) => p.key !== UNLABELED);
-  if (unit === 'week') labeled.sort((a, b) => b.durationMs - a.durationMs);
-  const colorOf = (key: string) => {
-    if (key === UNLABELED) return ETC_COLOR;
-    const idx = labeled.findIndex((p) => p.key === key);
-    return idx >= 0 && idx < PLACE_COLORS.length ? PLACE_COLORS[idx] : ETC_COLOR;
-  };
-
-  const placeList = (
-    <PlaceList
-      places={stats.places}
-      barBy="visitCount"
-      colorOf={colorOf}
-      detail={(p) => <Heatmap grid={stats.heatmap[p.key]} />}
-      calendarDate={unit === 'month' ? anchor : undefined}
-      empty={t.common.noStaysInPeriod}
-    />
-  );
 
   return (
     <div className="absolute inset-0 flex flex-col px-4 pt-10 short:pt-2 wide:pt-4">
@@ -179,21 +142,9 @@ export function StatsPanel({ hints, onSeen }: StatsPanelProps) {
             history && <DayStats history={history} date={anchor} today={today} />
           ) : unit === 'year' ? (
             <YearStats stays={yearStays} year={Number(anchor.slice(0, 4))} today={today} />
-          ) : !history ? null : (
-            // 주·월은 이력까지 읽은 뒤 한 번에 그린다 — 위쪽 카드가 나중에 끼어들며 화면이 밀리지 않게
-            unit === 'month' ? (
-              <MonthStats history={history} month={anchor} today={today} places={placeList} />
-            ) : (
-              <WeekStats
-                history={history}
-                week={anchor}
-                today={today}
-                places={placeList}
-                topPlaces={labeled.slice(0, PLACE_COLORS.length).map((p) => p.key)}
-                colorOf={colorOf}
-                etcColor={ETC_COLOR}
-              />
-            )
+          ) : (
+            // 이력까지 읽은 뒤 한 번에 그린다 — 위쪽 카드가 나중에 끼어들며 화면이 밀리지 않게
+            history && <PeriodStats history={history} unit={unit} anchor={anchor} today={today} />
           )}
         </div>
       </div>
