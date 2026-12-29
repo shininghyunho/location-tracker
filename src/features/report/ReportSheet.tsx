@@ -1,22 +1,24 @@
 import { useState } from 'react';
-import type { ReactNode } from 'react';
+import type { Dispatch, ReactNode, SetStateAction } from 'react';
 import { BottomSheet } from '../../components/BottomSheet';
 import { OptionList } from '../../components/OptionList';
 import { slideClass } from '../../lib/slide';
 import type { SlideDir } from '../../lib/slide';
+import { imageSrc } from './image';
+import { ImagePicker } from './ImagePicker';
 import { buildReport, CATEGORIES, EMPTY_DRAFT, MESSAGE_MAX, submitReport } from './report';
 import type { Report, ReportDraft, SubmitResult } from './report';
 
 interface ReportSheetProps {
   draft: ReportDraft; // 시트를 닫아도 적은 내용이 남도록 부모가 보관한다
-  onDraftChange: (draft: ReportDraft) => void;
+  onDraftChange: Dispatch<SetStateAction<ReportDraft>>;
   onClose: () => void;
 }
 
 const TITLES = { 1: '어떤 문제인가요?', 2: '자세히 알려주세요', 3: '이대로 제출할까요?' } as const;
 type Step = keyof typeof TITLES;
 
-const FAIL_MSG: Record<Exclude<SubmitResult, 'ok'>, string> = {
+const FAIL_MSG: Record<Exclude<SubmitResult, 'ok' | 'images-failed'>, string> = {
   network: '인터넷 연결을 확인하고 다시 제출해 주세요. 적은 내용은 그대로 있어요.',
   busy: '지금은 신고가 많아요. 1분 뒤에 다시 제출해 주세요. 적은 내용은 그대로 있어요.',
   server: '서버에 문제가 있어요. 잠시 뒤에 다시 제출해 주세요. 적은 내용은 그대로 있어요.',
@@ -42,6 +44,7 @@ export function ReportSheet({ draft, onDraftChange, onClose }: ReportSheetProps)
   const [report, setReport] = useState<Report | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<SubmitResult | null>(null);
+  const [addingImages, setAddingImages] = useState(false);
 
   const moveTo = (next: Step) => {
     setSlideDir(next > step ? 'next' : 'prev');
@@ -59,13 +62,13 @@ export function ReportSheet({ draft, onDraftChange, onClose }: ReportSheetProps)
     if (!report) return;
     setSubmitting(true);
     setResult(null);
-    const res = await submitReport(report);
-    if (res === 'ok') onDraftChange(EMPTY_DRAFT);
+    const res = await submitReport(report, draft.images);
+    if (res === 'ok' || res === 'images-failed') onDraftChange(EMPTY_DRAFT);
     setResult(res);
     setSubmitting(false);
   };
 
-  if (result === 'ok') {
+  if (result === 'ok' || result === 'images-failed') {
     return (
       <BottomSheet onClose={onClose}>
         <div role="status" className="text-center">
@@ -75,6 +78,12 @@ export function ReportSheet({ draft, onDraftChange, onClose }: ReportSheetProps)
           <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">신고를 제출했어요</h2>
           <p className={`mt-1.5 ${TEXT}`}>알려주셔서 고마워요. 확인하고 고칠게요.</p>
         </div>
+        {result === 'images-failed' && (
+          <div className="mt-3.5 break-keep rounded-[18px] bg-amber-100 px-4 py-3 text-sm leading-relaxed text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+            <p className="font-semibold">올리지 못한 이미지가 있어요</p>
+            <p>적은 내용은 잘 전달됐어요.</p>
+          </div>
+        )}
         <div className="mt-5 flex">
           <button type="button" onClick={onClose} className={SUB_BUTTON}>
             닫기
@@ -112,8 +121,18 @@ export function ReportSheet({ draft, onDraftChange, onClose }: ReportSheetProps)
                 onChange={(e) => onDraftChange({ ...draft, message: e.target.value })}
                 className="glass-button mt-2.5 block h-32 w-full resize-none outline-offset-[-2px] rounded-[18px] px-4 py-3 text-sm leading-relaxed text-slate-900 dark:text-slate-100"
               />
+              <ImagePicker
+                images={draft.images}
+                busy={addingImages}
+                onBusyChange={setAddingImages}
+                // 이미지를 바꾸는 동안 적은 글이 지워지지 않게 최신 값에 더한다
+                onAdd={(images) => onDraftChange((prev) => ({ ...prev, images: [...prev.images, ...images] }))}
+                onRemove={(id) =>
+                  onDraftChange((prev) => ({ ...prev, images: prev.images.filter((image) => image.id !== id) }))
+                }
+              />
               <p className={`mt-2.5 ${TEXT}`}>
-                신고 내용은 누구나 볼 수 있어요. 집 주소나 이름은 적지 마세요. 적지 않고 넘어가도 돼요.
+                신고 내용과 이미지는 누구나 볼 수 있어요. 집 주소나 이름은 적지 마세요. 적지 않고 넘어가도 돼요.
               </p>
             </>
           )}
@@ -124,6 +143,20 @@ export function ReportSheet({ draft, onDraftChange, onClose }: ReportSheetProps)
               <dl className="glass-button mt-2.5 max-h-[40vh] space-y-1 overflow-y-auto overscroll-contain rounded-[18px] p-3.5 text-sm leading-relaxed">
                 <Row name="문제">{CATEGORIES.find((c) => c.value === report.category)?.label}</Row>
                 <Row name="내용">{report.message || '(적지 않음)'}</Row>
+                {draft.images.length > 0 && (
+                  <Row name="이미지">
+                    <span className="flex gap-2 py-1">
+                      {draft.images.map((image, i) => (
+                        <img
+                          key={image.id}
+                          src={imageSrc(image)}
+                          alt={`첨부 이미지 ${i + 1}`}
+                          className="h-14 w-14 rounded-xl object-cover ring-1 ring-slate-900/15 dark:ring-white/20"
+                        />
+                      ))}
+                    </span>
+                  </Row>
+                )}
                 <Row name="앱 버전">{report.appVersion}</Row>
                 <Row name="폰">{report.device}</Row>
                 <Row name="오류 기록">{report.errors.join('\n') || '(없음)'}</Row>
@@ -163,10 +196,10 @@ export function ReportSheet({ draft, onDraftChange, onClose }: ReportSheetProps)
         )}
         {step === 2 && (
           <>
-            <button type="button" onClick={() => moveTo(1)} className={SUB_BUTTON}>
+            <button type="button" onClick={() => moveTo(1)} disabled={addingImages} className={SUB_BUTTON}>
               이전
             </button>
-            <button type="button" onClick={() => void onConfirm()} className={`flex-1 ${MAIN_BUTTON}`}>
+            <button type="button" onClick={() => void onConfirm()} disabled={addingImages} className={`flex-1 ${MAIN_BUTTON}`}>
               다음
             </button>
           </>

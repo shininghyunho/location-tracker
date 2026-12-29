@@ -3,9 +3,11 @@ import { CapacitorHttp } from '@capacitor/core';
 import { Device } from '@capacitor/device';
 import { appLog } from '../../lib/appLog';
 import { getErrorLog } from '../../lib/errorLog';
+import type { ReportImage } from './image';
 
 const REPORT_URL = 'https://location-tracker-report.shininghyunho.workers.dev/reports';
 const TIMEOUT_MS = 15_000;
+const IMAGE_TIMEOUT_MS = 60_000; // 서버가 이미지를 GitHub에 올리는 시간까지 기다린다
 
 // 아래 글자 수와 종류는 서버(server/src/report.ts)가 검사하는 값과 같아야 한다
 export const MESSAGE_MAX = 1000;
@@ -25,9 +27,10 @@ export const CATEGORIES: { value: Category; label: string; desc: string }[] = [
 export interface ReportDraft {
   category: Category | null;
   message: string;
+  images: ReportImage[];
 }
 
-export const EMPTY_DRAFT: ReportDraft = { category: null, message: '' };
+export const EMPTY_DRAFT: ReportDraft = { category: null, message: '', images: [] };
 
 export interface Report {
   category: Category;
@@ -68,24 +71,45 @@ export async function buildReport(category: Category, message: string): Promise<
   };
 }
 
-export type SubmitResult = 'ok' | 'network' | 'busy' | 'server';
+// images-failed: 신고는 제출했지만 올리지 못한 이미지가 있다
+export type SubmitResult = 'ok' | 'images-failed' | 'network' | 'busy' | 'server';
+
+// CapacitorHttp가 multipart로 바꿔 보내는 형식. base64File은 폰에서 원래 파일 내용으로 되돌려 보낸다
+function formBody(report: Report, images: ReportImage[]) {
+  return {
+    headers: { 'Content-Type': 'multipart/form-data' },
+    dataType: 'formData' as const,
+    data: [
+      { key: 'report', type: 'string', value: JSON.stringify(report) },
+      ...images.map(({ base64 }, i) => ({
+        key: 'image',
+        type: 'base64File',
+        value: base64,
+        contentType: 'image/jpeg',
+        fileName: `report-${i + 1}.jpg`,
+      })),
+    ],
+  };
+}
 
 // 서버가 CORS를 허용하지 않아 웹 브라우저에서는 항상 실패하고, 앱에서만 제출된다
-export async function submitReport(report: Report): Promise<SubmitResult> {
+export async function submitReport(report: Report, images: ReportImage[]): Promise<SubmitResult> {
+  const hasImages = images.length > 0;
   let status: number;
+  let imagesFailed = 0;
   try {
     const res = await CapacitorHttp.post({
       url: REPORT_URL,
-      headers: { 'Content-Type': 'application/json' },
-      data: report,
+      ...(hasImages ? formBody(report, images) : { headers: { 'Content-Type': 'application/json' }, data: report }),
       connectTimeout: TIMEOUT_MS,
-      readTimeout: TIMEOUT_MS,
+      readTimeout: hasImages ? IMAGE_TIMEOUT_MS : TIMEOUT_MS,
     });
     status = res.status;
+    imagesFailed = Number(res.data?.imagesFailed ?? 0);
   } catch {
     return 'network';
   }
-  if (status === 201) return 'ok';
+  if (status === 201) return imagesFailed > 0 ? 'images-failed' : 'ok';
   appLog('warn', 'report', `신고 제출 실패 ${status}`);
   return status === 429 ? 'busy' : 'server';
 }

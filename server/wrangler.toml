@@ -4,6 +4,7 @@ compatibility_date = "2026-12-01"
 
 [vars]
 GITHUB_REPO = "shininghyunho/location-tracker"
+GITHUB_REPO_ID = "1304008078" # gh api repos/shininghyunho/location-tracker --jq .id
 
 # 한 사람이 1분에 3건까지. period는 10초와 60초만 쓸 수 있다
 [[ratelimits]]

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import worker from './index';
 import type { Env } from './index';
+import { MAX_IMAGE_BYTES } from './images';
 import { toIssue } from './report';
 import type { Report } from './report';
 
@@ -15,7 +16,7 @@ const report: Report = {
 const github = vi.fn<typeof fetch>();
 const allow = { limit: async () => ({ success: true }) };
 const block = { limit: async () => ({ success: false }) };
-const env: Env = { GITHUB_REPO: 'owner/repo', GITHUB_TOKEN: 'secret', PER_IP: allow, TOTAL: allow };
+const env: Env = { GITHUB_REPO: 'owner/repo', GITHUB_REPO_ID: '42', GITHUB_TOKEN: 'secret', PER_IP: allow, TOTAL: allow };
 
 const post = (body: unknown, overrides: Partial<Env> = {}) =>
   worker.fetch(
@@ -86,7 +87,69 @@ describe('신고 받기', () => {
   });
 });
 
+describe('이미지 첨부', () => {
+  const ASSET = 'https://github.com/user-attachments/assets/';
+  const jpeg = (size = 10) => {
+    const bytes = new Uint8Array(size);
+    bytes.set([0xff, 0xd8, 0xff]);
+    return new File([bytes], 'a.jpg', { type: 'image/jpeg' });
+  };
+  const postForm = (images: (File | string)[], headers?: HeadersInit) => {
+    const form = new FormData();
+    form.append('report', JSON.stringify(report));
+    images.forEach((image) => form.append('image', image));
+    return worker.fetch(new Request('https://report.example/reports', { method: 'POST', body: form, headers }), env);
+  };
+  const isUpload = (url: unknown) => String(url).startsWith('https://uploads.github.com/');
+  const issueBody = () => JSON.parse(github.mock.calls.find(([url]) => !isUpload(url))![1]!.body as string).body;
+
+  it('이미지를 GitHub에 올리고 이슈 본문에 순서대로 넣는다', async () => {
+    let n = 0;
+    github.mockImplementation(async (url) =>
+      isUpload(url) ? Response.json({ url: `${ASSET}id-${++n}` }, { status: 201 }) : new Response('{}', { status: 201 }),
+    );
+    const res = await postForm([jpeg(), jpeg(MAX_IMAGE_BYTES), jpeg()]);
+    expect(res.status).toBe(201);
+    expect(await res.json()).toEqual({ ok: true, imagesFailed: 0 });
+    expect(String(github.mock.calls[0][0])).toContain('content_type=image%2Fjpeg&repository_id=42');
+    expect(issueBody()).toContain(`![첨부 이미지 1](${ASSET}id-1)\n\n![첨부 이미지 2](${ASSET}id-2)\n\n![첨부 이미지 3](${ASSET}id-3)`);
+  });
+
+  it.each([
+    ['거절', async () => new Response('', { status: 404 })],
+    ['연결 실패', async () => Promise.reject(new Error('network'))],
+    ['다른 주소를 돌려줌', async () => Response.json({ url: 'https://evil.example/a.png' }, { status: 201 })],
+  ])('이미지를 올리지 못해도 글은 이슈로 만들고 알린다: %s', async (_, upload) => {
+    github.mockImplementation(async (url) => (isUpload(url) ? upload() : new Response('{}', { status: 201 })));
+    const res = await postForm([jpeg()]);
+    expect(res.status).toBe(201);
+    expect(await res.json()).toEqual({ ok: true, imagesFailed: 1 });
+    expect(issueBody()).toContain('(이미지 1장은 올리지 못함)');
+    expect(issueBody()).not.toContain('evil');
+  });
+
+  it.each([
+    ['4장', [jpeg(), jpeg(), jpeg(), jpeg()]],
+    ['1MB 넘음', [jpeg(MAX_IMAGE_BYTES + 1)]],
+    ['JPG가 아님', [new File(['<svg/>'], 'a.jpg', { type: 'image/jpeg' })]],
+    ['빈 파일', [new File([], 'a.jpg', { type: 'image/jpeg' })]],
+    ['파일이 아님', ['글자']],
+  ])('조건에 맞지 않는 이미지는 거절한다: %s', async (_, images) => {
+    expect((await postForm(images)).status).toBe(400);
+    expect(github).not.toHaveBeenCalled();
+  });
+
+  it('너무 큰 묶음은 읽기 전에 거절한다', async () => {
+    expect((await postForm([jpeg()], { 'Content-Length': '9999999' })).status).toBe(413);
+    expect(github).not.toHaveBeenCalled();
+  });
+});
+
 describe('toIssue', () => {
+  it('이미지가 없으면 이미지 항목을 넣지 않는다', () => {
+    expect(toIssue(report).body).not.toContain('## 이미지');
+  });
+
   it('내용에 있는 백틱으로 코드 블록을 끝낼 수 없다', () => {
     const { body } = toIssue({ ...report, message: '```\n@someone\n```' });
     expect(body).toContain('````text\n```\n@someone\n```\n````');
