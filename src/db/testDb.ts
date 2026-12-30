@@ -8,6 +8,8 @@ export const testDb = { raw: new DatabaseSync(':memory:') };
 
 type Value = string | number | null;
 let opened = false;
+// 폰에서는 화면만 새로 불러오면 안드로이드 쪽 연결이 남는다
+let connected = false;
 
 vi.mock('@capacitor/core', () => ({
   Capacitor: { isNativePlatform: () => true },
@@ -16,7 +18,13 @@ vi.mock('@capacitor/core', () => ({
 vi.mock('@capacitor-community/sqlite', () => ({
   CapacitorSQLite: {},
   SQLiteConnection: class {
+    checkConnectionsConsistency = async () => {
+      connected = false;
+      return { result: false };
+    };
     createConnection = async () => {
+      if (connected) throw new Error('Connection tracker already exists');
+      connected = true;
       opened = true;
       const { raw } = testDb;
       return {

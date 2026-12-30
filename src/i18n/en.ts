@@ -350,6 +350,27 @@ export const en: Messages = {
     imageLimit: (max) => `You can add up to ${max} images.`,
   },
 
+  crash: {
+    title: 'Couldn’t show this screen',
+    desc: 'Tap the button to send the error details. You don’t need to write anything.',
+    publicNote:
+      'What you send will be public for anyone to see. Locations and place names are not included automatically.',
+    send: 'Send error',
+    sending: 'Sending…',
+    resend: 'Send again',
+    restart: 'Restart',
+    viewContents: 'View what will be sent',
+    contents: 'What will be sent',
+    sent: 'Error sent',
+    alreadySent: 'You’ve already sent this error. We’ll look into it.',
+    failTitle: 'Couldn’t send the error',
+    fail: {
+      network: 'Check your internet connection and send again.',
+      busy: 'There are many reports right now. Send again in a minute.',
+      server: 'There is a problem with the server. Send again later.',
+    },
+  },
+
   search: {
     title: 'Search places',
     placeholder: 'Search by place name',

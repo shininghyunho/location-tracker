@@ -354,6 +354,27 @@ export const pt: Messages = {
     imageLimit: (max) => `Você pode adicionar até ${max} imagens.`,
   },
 
+  crash: {
+    title: 'Não foi possível mostrar a tela',
+    desc: 'Toque no botão para enviar os detalhes do erro. Não é preciso escrever nada.',
+    publicNote:
+      'O que você enviar ficará público para qualquer pessoa. Localizações e nomes de lugares não são incluídos automaticamente.',
+    send: 'Enviar erro',
+    sending: 'Enviando…',
+    resend: 'Enviar de novo',
+    restart: 'Reiniciar',
+    viewContents: 'Ver o que será enviado',
+    contents: 'O que será enviado',
+    sent: 'Erro enviado',
+    alreadySent: 'Você já enviou este erro. Vamos verificar.',
+    failTitle: 'Não foi possível enviar o erro',
+    fail: {
+      network: 'Verifique sua conexão com a internet e envie de novo.',
+      busy: 'Há muitos relatos no momento. Envie de novo em um minuto.',
+      server: 'Há um problema no servidor. Envie de novo mais tarde.',
+    },
+  },
+
   search: {
     title: 'Buscar lugares',
     placeholder: 'Buscar pelo nome do lugar',

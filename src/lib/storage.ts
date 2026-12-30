@@ -11,6 +11,7 @@ export type StorageKey =
   | 'update.dismissed'
   | 'placeTapHint'
   | 'errorLog'
+  | 'report.sentErrors'
   | 'language';
 
 export function readText(key: StorageKey): string | null {

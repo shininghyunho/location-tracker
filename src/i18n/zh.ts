@@ -322,6 +322,26 @@ export const zh: Messages = {
     imageLimit: (max) => `最多可添加 ${max} 张图片。`,
   },
 
+  crash: {
+    title: '无法显示此页面',
+    desc: '只需点按按钮即可发送错误信息，无需填写任何内容。',
+    publicNote: '发送的内容将公开，任何人都能看到。不会自动包含位置和地点名称。',
+    send: '发送错误',
+    sending: '正在发送…',
+    resend: '重新发送',
+    restart: '重新启动',
+    viewContents: '查看要发送的内容',
+    contents: '要发送的内容',
+    sent: '错误已发送',
+    alreadySent: '你已经发送过这个错误，我们会进行检查。',
+    failTitle: '无法发送错误',
+    fail: {
+      network: '请检查网络连接后重新发送。',
+      busy: '目前报告较多，请一分钟后重新发送。',
+      server: '服务器出现问题，请稍后重新发送。',
+    },
+  },
+
   search: {
     title: '搜索地点',
     placeholder: '按地点名称搜索',

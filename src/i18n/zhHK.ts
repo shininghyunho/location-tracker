@@ -318,6 +318,26 @@ export const zhHK: Messages = {
     imageLimit: (max) => `最多可以加 ${max} 張圖片。`,
   },
 
+  crash: {
+    title: '顯示唔到呢個畫面',
+    desc: '撳個掣就可以傳送錯誤資料，唔使寫任何嘢。',
+    publicNote: '你傳送嘅內容會公開，任何人都睇到。位置同地點名稱唔會自動包括在內。',
+    send: '傳送錯誤',
+    sending: '傳送緊…',
+    resend: '再傳送',
+    restart: '重新啟動',
+    viewContents: '睇下會傳送咩內容',
+    contents: '會傳送嘅內容',
+    sent: '錯誤已經傳送',
+    alreadySent: '你已經傳送過呢個錯誤，我哋會檢查。',
+    failTitle: '傳送唔到錯誤',
+    fail: {
+      network: '請檢查網絡連線，然後再傳送。',
+      busy: '而家有好多回報，請一分鐘之後再傳送。',
+      server: '伺服器有問題，請遲啲再傳送。',
+    },
+  },
+
   search: {
     title: '搜尋地點',
     placeholder: '用地點名稱搜尋',
