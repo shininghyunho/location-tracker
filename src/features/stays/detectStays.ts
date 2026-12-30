@@ -51,16 +51,17 @@ export function detectStays(points: Point[]): DetectResult {
   const usable = points.filter((p) => p.accuracy_m == null || p.accuracy_m <= maxAccuracyM);
   const finalized: StayDraft[] = [];
   let cluster: Cluster | null = null;
-  let outRunFirstTs: string | null = null; // 현재 연속 '밖' 구간의 첫 점 시각(없으면 null)
+  let outRunStart: number | null = null; // 현재 연속 '밖' 구간의 첫 점 위치(없으면 null)
 
-  for (const p of usable) {
+  for (let i = 0; i < usable.length; i++) {
+    const p = usable[i];
     if (!cluster) {
       cluster = { points: [p], latSum: p.lat, lngSum: p.lng };
       continue;
     }
     const c = centroid(cluster);
     if (haversineM(c.lat, c.lng, p.lat, p.lng) <= radiusM) {
-      outRunFirstTs = null; // 복귀 → 유예 구간 리셋
+      outRunStart = null; // 복귀 → 유예 구간 리셋
       // 같은 장소라도 공백이 이어붙이기 한도를 넘으면 수집 사망으로 보고 끊는다
       // (쌓인 쪽이 유효 체류일 때만 — 미달이면 병합해 조각난 체류 소실 방지)
       const gap = Date.parse(p.ts) - Date.parse(cluster.points.at(-1)!.ts);
@@ -75,12 +76,15 @@ export function detectStays(points: Point[]): DetectResult {
       continue;
     }
     // 반경 밖: 연속 이탈 시간이 grace 미만이면 blip으로 흡수(중심에 넣지 않음)
-    if (outRunFirstTs === null) outRunFirstTs = p.ts;
-    if (Date.parse(p.ts) - Date.parse(outRunFirstTs) < graceMs) continue;
-    // 이탈 확정 — 클러스터를 닫고(≥minDuration이면 stay), 이 점부터 새 클러스터
+    outRunStart ??= i;
+    if (Date.parse(p.ts) - Date.parse(usable[outRunStart].ts) < graceMs) continue;
+    // 이탈 확정 — 클러스터를 닫고(≥minDuration이면 stay), '밖' 구간의 첫 점부터 다시 판정한다.
+    // 지금 점을 새 기준으로 삼으면 그 점의 GPS가 튀었을 때 이후의 정확한 점이 '밖'이 돼 도착 시각이 늦어진다
     if (durationMs(cluster) >= minDurationMs) finalized.push(toDraft(cluster));
-    cluster = { points: [p], latSum: p.lat, lngSum: p.lng };
-    outRunFirstTs = null;
+    i = outRunStart;
+    const first = usable[i];
+    cluster = { points: [first], latSum: first.lat, lngSum: first.lng };
+    outRunStart = null;
   }
 
   const ongoing =

@@ -64,3 +64,21 @@ describe('detectStays — 정지 중 수집 블랙아웃 처리', () => {
     expect(DEFAULT_STAY_PARAMS.bridgeMaxGapMs).toBeLessThan(24 * 3_600_000);
   });
 });
+
+describe('detectStays — 도착 시각', () => {
+  // 위도 0.001도는 약 111m. 도착 뒤 정확도 100m짜리 좌표 하나가 약 250m 튄다
+  const north = (m: number) => ({ lat: HOME.lat + m / 111_195, lng: HOME.lng });
+  const at = (minute: number) => `2026-07-18T08:${String(minute).padStart(2, '0')}:00+09:00`;
+
+  it('도착 직후 튄 좌표가 있어도 방문 시작은 도착한 때다', () => {
+    const { ongoing } = detectStays([
+      pt(at(0), north(1000)),
+      pt(at(5), HOME),
+      pt(at(6), HOME),
+      pt(at(7), north(250), 100),
+      ...[10, 11, 12, 13, 14, 15, 16].map((m) => pt(at(m), HOME)),
+    ]);
+
+    expect(ongoing!.startTs).toBe(at(5));
+  });
+});
