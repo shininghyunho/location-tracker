@@ -62,6 +62,9 @@ let dbPromise: Promise<SQLiteDBConnection> | null = null;
 
 export function getDb(): Promise<SQLiteDBConnection> {
   dbPromise ??= (async () => {
+    // 앱을 끄지 않고 화면만 새로 불러오면(오류 화면의 '다시 시작') 안드로이드 쪽 연결이 남아
+    // createConnection이 실패한다. 이쪽에는 연결이 없으므로 남은 연결을 모두 닫는다
+    await sqlite.checkConnectionsConsistency();
     const db = await sqlite.createConnection(DB_NAME, false, 'no-encryption', 1, false);
     await db.open();
     const res = await db.query('SELECT user_version FROM pragma_user_version');
