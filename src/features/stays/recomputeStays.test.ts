@@ -1,4 +1,4 @@
-import '../../db/testDb';
+import { testDb } from '../../db/testDb';
 import { describe, expect, it } from 'vitest';
 import { recomputeStays } from './recomputeStays';
 import { insertPoint } from '../../db/points';
@@ -38,5 +38,54 @@ describe('recomputeStays — 저장된 체류를 블랙아웃 너머로 이어�
     // 대신 그 체류 id를 '진행 중'으로 표시하도록 넘긴다
     expect(ongoing).toBeNull();
     expect(liveStayId).toBe(stays[0].id);
+  });
+});
+
+describe('recomputeStays — 나갔다 돌아오면 이전 체류에 잇지 않는다', () => {
+  const PLACE = { lat: 37.5, lng: 127 };
+  const AWAY_LAT = 37.6;
+  // 08:00에서 minute분 지난 시각
+  const at = (minute: number) =>
+    `2026-08-01T${String(8 + Math.floor(minute / 60)).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}:00+09:00`;
+
+  // 08:00에 끝난 체류 뒤에 3분 더 머물고, 15분 동안 계속 이동한 뒤, 돌아와 returnedMin분 머문다
+  async function goOutAndReturn(returnedMin: number) {
+    testDb.raw.exec('DELETE FROM stays; DELETE FROM points;');
+    await insertStay({
+      start_ts: '2026-08-01T07:00:00+09:00',
+      end_ts: at(0),
+      ...PLACE,
+      label: '집',
+      source: 'collector',
+    });
+    for (let m = 1; m <= 18 + returnedMin; m++) {
+      const away = m > 3 && m <= 18;
+      await insertPoint({
+        ts: at(m),
+        lat: away ? AWAY_LAT + m * 0.01 : PLACE.lat,
+        lng: PLACE.lng,
+        accuracy_m: 10,
+        source: 'collector',
+      });
+    }
+    return recomputeStays();
+  }
+
+  it('돌아온 지 10분이 안 됐으면 이전 체류는 나가기 직전에 끝난다', async () => {
+    const result = await goOutAndReturn(5);
+
+    expect(result).toEqual({ ongoing: null, liveStayId: null });
+    const stays = await getAllStays();
+    expect(stays.map((s) => s.end_ts)).toEqual([at(3)]);
+  });
+
+  it('돌아와 10분 넘게 머물면 별도의 진행 중 체류가 된다', async () => {
+    const { ongoing, liveStayId } = await goOutAndReturn(15);
+
+    expect(liveStayId).toBeNull();
+    // 이동 좌표부터 5분씩 끊는 이탈 유예 때문에, 새 체류는 귀가 첫 좌표(19분)가 아니라 21분에 시작한다
+    expect(ongoing?.startTs).toBe(at(21));
+    const stays = await getAllStays();
+    expect(stays.map((s) => s.end_ts)).toEqual([at(3)]);
   });
 });

@@ -94,8 +94,14 @@ final class PlaceTimeline {
         List<Cluster> finalized = detected.finalized;
         Cluster first = finalized.isEmpty() ? detected.ongoing : finalized.get(0);
         boolean resumable = last != null && !last.deleted;
-        boolean bridged = resumable && first != null && continues(last, first);
+        Departure departure = resumable ? findDeparture(last, points) : null;
+        boolean bridged = resumable && first != null && continues(last, first)
+                && (departure == null || first.start < departure.since);
+        // 떠나기 전에 잠깐 머문 시간은 체류로 잡히지 않으므로, 끝을 마지막으로 안에 있던 시각까지 늘린다
         if (bridged) last.extend(first.end, first.endOffset);
+        else if (departure != null && departure.lastInside != null) {
+            last.extend(departure.lastInside.time, departure.lastInside.offset);
+        }
 
         for (Stay s : stays) if (!s.deleted) past.add(s);
         for (Cluster c : bridged && !finalized.isEmpty() ? finalized.subList(1, finalized.size()) : finalized) {
@@ -104,7 +110,7 @@ final class PlaceTimeline {
             if (stay.label != null) labeled.add(stay);
         }
 
-        if (resumable && finalized.isEmpty()) {
+        if (resumable && departure == null && finalized.isEmpty()) {
             boolean latestIsHere = latest != null
                     && StayDetector.distanceM(last.lat, last.lng, latest.lat, latest.lng) <= StayDetector.RADIUS_M
                     && latest.time - last.end <= StayDetector.BRIDGE_MAX_GAP_MS;
@@ -116,6 +122,37 @@ final class PlaceTimeline {
         }
         if (current == null && detected.ongoing != null) current = toStay(detected.ongoing, labeled);
         if (current == null && checkedAt != -1) movingSince = firstAfterLastStay(last, points);
+    }
+
+    private static final class Departure {
+        final long since; // 반경 밖으로 나간 시각
+        final Point lastInside; // 나가기 전 마지막으로 반경 안이던 좌표. 없으면 null
+
+        private Departure(long since, Point lastInside) {
+            this.since = since;
+            this.lastInside = lastInside;
+        }
+    }
+
+    // recomputeStays.ts의 findDeparture와 같은 규칙. 떠난 적이 없으면 null
+    private static Departure findDeparture(Stay stay, List<Point> points) {
+        long since = -1;
+        Point lastInside = null;
+        long end = stay.end;
+        for (Point p : points) {
+            if (p.accuracy != null && p.accuracy > StayDetector.MAX_ACCURACY_M) continue;
+            if (StayDetector.distanceM(stay.lat, stay.lng, p.lat, p.lng) <= StayDetector.RADIUS_M) {
+                since = -1;
+                if (p.time - end <= StayDetector.BRIDGE_MAX_GAP_MS) {
+                    lastInside = p;
+                    end = p.time;
+                }
+                continue;
+            }
+            if (since == -1) since = p.time;
+            if (p.time - since >= StayDetector.GRACE_MS) return new Departure(since, lastInside);
+        }
+        return null;
     }
 
     private static Stay lastCollected(List<Stay> stays) {
