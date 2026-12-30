@@ -355,6 +355,27 @@ export const de: Messages = {
     imageLimit: (max) => `Du kannst bis zu ${max} Bilder hinzufügen.`,
   },
 
+  crash: {
+    title: 'Die Ansicht konnte nicht angezeigt werden',
+    desc: 'Tippe auf die Schaltfläche, um die Fehlerdetails zu senden. Du musst nichts schreiben.',
+    publicNote:
+      'Was du sendest, wird öffentlich und ist für alle sichtbar. Standorte und Ortsnamen werden nicht automatisch hinzugefügt.',
+    send: 'Fehler senden',
+    sending: 'Wird gesendet…',
+    resend: 'Erneut senden',
+    restart: 'Neu starten',
+    viewContents: 'Ansehen, was gesendet wird',
+    contents: 'Was gesendet wird',
+    sent: 'Fehler gesendet',
+    alreadySent: 'Du hast diesen Fehler bereits gesendet. Wir sehen uns das an.',
+    failTitle: 'Der Fehler konnte nicht gesendet werden',
+    fail: {
+      network: 'Prüfe deine Internetverbindung und sende erneut.',
+      busy: 'Im Moment gibt es viele Meldungen. Sende in einer Minute erneut.',
+      server: 'Es gibt ein Problem mit dem Server. Sende später erneut.',
+    },
+  },
+
   search: {
     title: 'Orte suchen',
     placeholder: 'Nach Ortsnamen suchen',

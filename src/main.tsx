@@ -4,10 +4,13 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Capacitor } from '@capacitor/core';
 import './index.css';
 import App from './App.tsx';
+import { ErrorBoundary } from './features/crash/ErrorBoundary';
 import { applyLanguage } from './i18n';
 import { syncNativeLanguage } from './i18n/nativeLanguage';
 import { applyTheme } from './lib/theme';
+import { logUncaughtErrors } from './lib/uncaughtErrors';
 
+logUncaughtErrors();
 applyTheme();
 applyLanguage();
 syncNativeLanguage();
@@ -30,7 +33,9 @@ async function bootstrap() {
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <QueryClientProvider client={queryClient}>
-        <App />
+        <ErrorBoundary>
+          <App />
+        </ErrorBoundary>
       </QueryClientProvider>
     </StrictMode>,
   );

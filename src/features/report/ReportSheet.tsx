@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import type { Dispatch, ReactNode, SetStateAction } from 'react';
+import type { Dispatch, SetStateAction } from 'react';
 import { BottomSheet } from '../../components/BottomSheet';
 import { OptionList } from '../../components/OptionList';
 import { slideClass } from '../../lib/slide';
 import type { SlideDir } from '../../lib/slide';
-import { imageSrc } from './image';
 import { ImagePicker } from './ImagePicker';
+import { ReportContents } from './ReportContents';
 import { buildReport, CATEGORIES, EMPTY_DRAFT, MESSAGE_MAX, submitReport } from './report';
 import type { Report, ReportDraft, SubmitResult } from './report';
 import { t } from '../../i18n';
@@ -22,15 +22,6 @@ const SUB_BUTTON =
   'flex-1 glass-button glass-press rounded-full py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-200 disabled:opacity-40';
 const MAIN_BUTTON = 'rounded-full bg-blue-600 py-2.5 text-sm font-semibold text-white disabled:opacity-40';
 const TEXT = 'break-keep text-sm leading-relaxed text-slate-600 dark:text-slate-300';
-
-function Row({ name, children }: { name: string; children: ReactNode }) {
-  return (
-    <div className="flex gap-3">
-      <dt className="w-16 shrink-0 text-slate-600 dark:text-slate-300">{name}</dt>
-      <dd className="min-w-0 whitespace-pre-wrap break-words text-slate-900 dark:text-slate-100">{children}</dd>
-    </div>
-  );
-}
 
 export function ReportSheet({ draft, onDraftChange, onClose }: ReportSheetProps) {
   const [step, setStep] = useState<Step>(1);
@@ -130,30 +121,7 @@ export function ReportSheet({ draft, onDraftChange, onClose }: ReportSheetProps)
           {step === 3 && report && (
             <>
               <p className={`mt-1.5 ${TEXT}`}>{t.report.publicNote}</p>
-              <dl className="glass-button mt-2.5 max-h-[40vh] space-y-1 overflow-y-auto overscroll-contain rounded-[18px] p-3.5 text-sm leading-relaxed">
-                <Row name={t.report.rowProblem}>{t.report.categories[report.category].label}</Row>
-                <Row name={t.report.rowMessage}>{report.message || t.report.noMessage}</Row>
-                {draft.images.length > 0 && (
-                  <Row name={t.report.rowImages}>
-                    <span className="flex gap-2 py-1">
-                      {draft.images.map((image, i) => (
-                        <img
-                          key={image.id}
-                          src={imageSrc(image)}
-                          alt={t.report.imageAlt(i + 1)}
-                          className="h-14 w-14 rounded-xl object-cover ring-1 ring-slate-900/15 dark:ring-white/20"
-                        />
-                      ))}
-                    </span>
-                  </Row>
-                )}
-                <Row name={t.report.rowVersion}>{report.appVersion}</Row>
-                <Row name={t.report.rowDevice}>{report.device}</Row>
-                <Row name={t.report.rowErrors}>{report.errors.join('\n') || t.report.noErrors}</Row>
-              </dl>
-              <p className="mt-3 break-keep text-sm leading-relaxed text-emerald-700 dark:text-emerald-300">
-                {t.report.notIncluded}
-              </p>
+              <ReportContents report={report} images={draft.images} />
               {result && (
                 <div
                   role="alert"

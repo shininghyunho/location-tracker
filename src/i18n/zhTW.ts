@@ -318,6 +318,26 @@ export const zhTW: Messages = {
     imageLimit: (max) => `最多可新增 ${max} 張圖片。`,
   },
 
+  crash: {
+    title: '無法顯示這個畫面',
+    desc: '只要輕觸按鈕就能送出錯誤資訊，不需要填寫任何內容。',
+    publicNote: '送出的內容會公開，任何人都能看到。不會自動包含位置和地點名稱。',
+    send: '送出錯誤',
+    sending: '正在送出…',
+    resend: '重新送出',
+    restart: '重新啟動',
+    viewContents: '查看要送出的內容',
+    contents: '要送出的內容',
+    sent: '錯誤已送出',
+    alreadySent: '你已經送出過這個錯誤，我們會進行確認。',
+    failTitle: '無法送出錯誤',
+    fail: {
+      network: '請檢查網路連線後重新送出。',
+      busy: '目前回報較多，請一分鐘後重新送出。',
+      server: '伺服器發生問題，請稍後重新送出。',
+    },
+  },
+
   search: {
     title: '搜尋地點',
     placeholder: '以地點名稱搜尋',

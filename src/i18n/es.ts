@@ -354,6 +354,27 @@ export const es: Messages = {
     imageLimit: (max) => `Puedes añadir hasta ${max} imágenes.`,
   },
 
+  crash: {
+    title: 'No se ha podido mostrar la pantalla',
+    desc: 'Toca el botón para enviar los detalles del error. No tienes que escribir nada.',
+    publicNote:
+      'Lo que envíes será público y cualquiera podrá verlo. Las ubicaciones y los nombres de los lugares no se incluyen automáticamente.',
+    send: 'Enviar error',
+    sending: 'Enviando…',
+    resend: 'Volver a enviar',
+    restart: 'Reiniciar',
+    viewContents: 'Ver lo que se enviará',
+    contents: 'Lo que se enviará',
+    sent: 'Error enviado',
+    alreadySent: 'Ya has enviado este error. Lo revisaremos.',
+    failTitle: 'No se ha podido enviar el error',
+    fail: {
+      network: 'Comprueba tu conexión a internet y vuelve a enviarlo.',
+      busy: 'Hay muchos informes en este momento. Vuelve a enviarlo dentro de un minuto.',
+      server: 'Hay un problema con el servidor. Vuelve a enviarlo más tarde.',
+    },
+  },
+
   search: {
     title: 'Buscar lugares',
     placeholder: 'Buscar por nombre del lugar',

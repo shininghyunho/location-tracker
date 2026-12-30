@@ -348,6 +348,27 @@ export const id: Messages = {
     imageLimit: (max) => `Anda dapat menambahkan hingga ${max} gambar.`,
   },
 
+  crash: {
+    title: 'Layar tidak dapat ditampilkan',
+    desc: 'Ketuk tombol untuk mengirim detail error. Anda tidak perlu menulis apa pun.',
+    publicNote:
+      'Yang Anda kirim akan dipublikasikan dan dapat dilihat siapa saja. Lokasi dan nama tempat tidak disertakan secara otomatis.',
+    send: 'Kirim error',
+    sending: 'Mengirim…',
+    resend: 'Kirim lagi',
+    restart: 'Mulai ulang',
+    viewContents: 'Lihat yang akan dikirim',
+    contents: 'Yang akan dikirim',
+    sent: 'Error terkirim',
+    alreadySent: 'Anda sudah mengirim error ini. Kami akan memeriksanya.',
+    failTitle: 'Error tidak dapat dikirim',
+    fail: {
+      network: 'Periksa koneksi internet Anda, lalu kirim lagi.',
+      busy: 'Saat ini ada banyak laporan. Kirim lagi dalam satu menit.',
+      server: 'Ada masalah pada server. Kirim lagi nanti.',
+    },
+  },
+
   search: {
     title: 'Cari tempat',
     placeholder: 'Cari berdasarkan nama tempat',

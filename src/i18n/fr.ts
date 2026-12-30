@@ -357,6 +357,27 @@ export const fr: Messages = {
     imageLimit: (max) => `Vous pouvez ajouter jusqu’à ${max} images.`,
   },
 
+  crash: {
+    title: 'Impossible d’afficher l’écran',
+    desc: 'Appuyez sur le bouton pour envoyer les détails de l’erreur. Vous n’avez rien à écrire.',
+    publicNote:
+      'Ce que vous envoyez sera public et visible par tous. Les positions et les noms de lieux ne sont pas inclus automatiquement.',
+    send: 'Envoyer l’erreur',
+    sending: 'Envoi…',
+    resend: 'Renvoyer',
+    restart: 'Redémarrer',
+    viewContents: 'Voir ce qui sera envoyé',
+    contents: 'Ce qui sera envoyé',
+    sent: 'Erreur envoyée',
+    alreadySent: 'Vous avez déjà envoyé cette erreur. Nous allons vérifier.',
+    failTitle: 'Impossible d’envoyer l’erreur',
+    fail: {
+      network: 'Vérifiez votre connexion Internet et renvoyez.',
+      busy: 'Il y a beaucoup de signalements en ce moment. Renvoyez dans une minute.',
+      server: 'Le serveur rencontre un problème. Renvoyez plus tard.',
+    },
+  },
+
   search: {
     title: 'Rechercher un lieu',
     placeholder: 'Rechercher par nom de lieu',

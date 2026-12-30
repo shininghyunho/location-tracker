@@ -336,6 +336,27 @@ export const ko = {
     imageLimit: (max: number) => `이미지는 ${max}장까지 넣을 수 있어요.`,
   },
 
+  // 화면을 그리다가 오류가 났을 때 보이는 화면
+  crash: {
+    title: '화면을 표시하지 못했어요',
+    desc: '버튼만 누르면 오류 내용이 전달돼요. 따로 적을 것은 없어요.',
+    publicNote: '보낸 내용은 누구나 볼 수 있게 공개돼요. 위치와 장소 이름은 자동으로 넣지 않아요.',
+    send: '오류 보내기',
+    sending: '보내는 중…',
+    resend: '다시 보내기',
+    restart: '다시 시작',
+    viewContents: '보낼 내용 보기',
+    contents: '보낼 내용',
+    sent: '오류를 보냈어요',
+    alreadySent: '이미 보낸 오류예요. 확인하고 고칠게요.',
+    failTitle: '오류를 보내지 못했어요',
+    fail: {
+      network: '인터넷 연결을 확인하고 다시 보내 주세요.',
+      busy: '지금은 신고가 많아요. 1분 뒤에 다시 보내 주세요.',
+      server: '서버에 문제가 있어요. 잠시 뒤에 다시 보내 주세요.',
+    },
+  },
+
   search: {
     title: '장소 검색',
     placeholder: '장소 이름으로 검색',
