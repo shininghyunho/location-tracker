@@ -78,15 +78,17 @@ final class StayDetector {
     // points는 시간순
     StayDetector(List<Point> points) {
         Cluster cluster = null;
-        long outSince = -1; // 연속으로 반경 밖에 있는 구간의 첫 시각. 없으면 -1
-        for (Point p : points) {
-            if (p.accuracy != null && p.accuracy > MAX_ACCURACY_M) continue;
+        List<Point> usable = new ArrayList<>(points.size());
+        for (Point p : points) if (p.accuracy == null || p.accuracy <= MAX_ACCURACY_M) usable.add(p);
+        int outStart = -1; // 연속으로 반경 밖에 있는 구간의 첫 좌표 위치. 없으면 -1
+        for (int i = 0; i < usable.size(); i++) {
+            Point p = usable.get(i);
             if (cluster == null) {
                 cluster = new Cluster(p);
                 continue;
             }
             if (distanceM(cluster.lat(), cluster.lng(), p.lat, p.lng) <= RADIUS_M) {
-                outSince = -1;
+                outStart = -1;
                 if (p.time - cluster.end > BRIDGE_MAX_GAP_MS && cluster.isStay()) {
                     finalized.add(cluster);
                     cluster = new Cluster(p);
@@ -95,11 +97,13 @@ final class StayDetector {
                 }
                 continue;
             }
-            if (outSince == -1) outSince = p.time;
-            if (p.time - outSince < GRACE_MS) continue;
+            if (outStart == -1) outStart = i;
+            if (p.time - usable.get(outStart).time < GRACE_MS) continue;
+            // 떠난 것이 확정되면 반경 밖 구간의 첫 좌표부터 다시 판정한다
             if (cluster.isStay()) finalized.add(cluster);
-            cluster = new Cluster(p);
-            outSince = -1;
+            i = outStart;
+            cluster = new Cluster(usable.get(i));
+            outStart = -1;
         }
         if (cluster != null && cluster.isStay()) ongoing = cluster;
     }

@@ -83,8 +83,7 @@ describe('recomputeStays — 나갔다 돌아오면 이전 체류에 잇지 않�
     const { ongoing, liveStayId } = await goOutAndReturn(15);
 
     expect(liveStayId).toBeNull();
-    // 이동 좌표부터 5분씩 끊는 이탈 유예 때문에, 새 체류는 귀가 첫 좌표(19분)가 아니라 21분에 시작한다
-    expect(ongoing?.startTs).toBe(at(21));
+    expect(ongoing?.startTs).toBe(at(19)); // 귀가 첫 좌표
     const stays = await getAllStays();
     expect(stays.map((s) => s.end_ts)).toEqual([at(3)]);
   });
