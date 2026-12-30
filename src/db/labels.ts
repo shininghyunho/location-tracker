@@ -19,12 +19,19 @@ export async function getVisitDaysByLabel(
   const days = new Set<string>();
   for (const s of await getStaysByRange(fromDate, toDate)) {
     if (s.label !== label) continue;
-    const last = s.end_ts.slice(0, 10);
-    for (let d = s.start_ts.slice(0, 10); d <= last; d = addDaysStr(d, 1)) {
-      if (d >= fromDate && d < toDate) days.add(d);
-    }
+    for (const d of daysWithin(s.start_ts, s.end_ts, fromDate, toDate)) days.add(d);
   }
   return [...days];
+}
+
+// startTs~endTs가 걸친 날짜 중 [fromDate, toDate) 안의 날
+export function daysWithin(startTs: string, endTs: string, fromDate: string, toDate: string): string[] {
+  const days: string[] = [];
+  const last = endTs.slice(0, 10);
+  for (let d = startTs.slice(0, 10); d <= last; d = addDaysStr(d, 1)) {
+    if (d >= fromDate && d < toDate) days.push(d);
+  }
+  return days;
 }
 
 // 장소 검색용 — 이 라벨의 방문 이력 전체(최근순)
