@@ -29,6 +29,30 @@ export interface RecomputeResult {
   liveStayId: number | null;
 }
 
+// 직전 체류를 떠난 적이 있는지 본다. detectStays와 같이 반경 밖이 graceMs 이상 이어지면 떠난 것이다.
+// 떠난 시간이 짧아 그 사이에 확정 체류가 없어도, 돌아온 뒤를 직전 체류에 이으면 안 된다
+function findDeparture(stay: Stay, points: Point[]): { since: number; lastInside: Point | null } | null {
+  const { radiusM, graceMs, maxAccuracyM, bridgeMaxGapMs } = DEFAULT_STAY_PARAMS;
+  let since: number | null = null;
+  let lastInside: Point | null = null;
+  let end = Date.parse(stay.end_ts);
+  for (const p of points) {
+    if (p.accuracy_m != null && p.accuracy_m > maxAccuracyM) continue;
+    const time = Date.parse(p.ts);
+    if (haversineM(stay.lat, stay.lng, p.lat, p.lng) <= radiusM) {
+      since = null;
+      if (time - end <= bridgeMaxGapMs) {
+        lastInside = p;
+        end = time;
+      }
+      continue;
+    }
+    since ??= time;
+    if (time - since >= graceMs) return { since, lastInside };
+  }
+  return null;
+}
+
 // F2 증분 처리: 마지막 확정 stay 이후의 points만 다시 판정한다.
 // 확정(클러스터를 벗어난) stay만 저장하고, 진행 중 클러스터는 반환만 한다 —
 // 다음 실행 때 같은 구간을 다시 판정해도 결과가 같아 멱등이다.
@@ -77,7 +101,7 @@ async function recomputeAll(pageSize: number): Promise<RecomputeResult> {
     // 뒤에 점이 더 있다 — 확정분만 저장해 커서를 옮긴다. 확정분이 없으면(한곳에 오래 머묾) 더 넓게 읽는다
     const { finalized } = detectStays(points);
     if (finalized.length > 0) {
-      await saveFinalized(lastStay, finalized);
+      await saveFinalized(lastStay, points, finalized);
       limit = pageSize;
     } else {
       limit *= 2;
@@ -86,20 +110,29 @@ async function recomputeAll(pageSize: number): Promise<RecomputeResult> {
 }
 
 // 블랙아웃 이어붙이기: 시간상 첫 새 클러스터가 직전 저장 체류와 같은 장소면(정지 공백)
-// 별도 체류를 만들지 않고 그 체류의 끝을 늘린다. 지운 체류엔 잇지 않는다. 이어붙였으면 true.
+// 별도 체류를 만들지 않고 그 체류의 끝을 늘린다. 지운 체류와 떠났다가 돌아온 체류엔 잇지 않는다.
 async function saveFinalized(
   lastStay: Stay | null,
+  points: Point[],
   finalized: StayDraft[],
   ongoing: StayDraft | null = null,
-): Promise<boolean> {
+): Promise<{ bridged: boolean; departed: boolean }> {
   const first = finalized[0] ?? ongoing;
-  const bridged = lastStay != null && !lastStay.deleted && first != null && continuesStay(lastStay, first);
-  if (bridged) await updateStayEnd(lastStay!.id, matchOffset(first!.endTs, lastStay!.end_ts));
+  const resumable = lastStay != null && !lastStay.deleted;
+  const departure = resumable ? findDeparture(lastStay, points) : null;
+  const bridged =
+    resumable &&
+    first != null &&
+    continuesStay(lastStay, first) &&
+    (departure == null || Date.parse(first.startTs) < departure.since);
+  // 떠나기 전에 잠깐 머문 시간은 체류로 잡히지 않으므로, 끝을 마지막으로 안에 있던 시각까지 늘린다
+  const endTs = bridged ? first.endTs : departure?.lastInside?.ts;
+  if (endTs != null) await updateStayEnd(lastStay!.id, matchOffset(endTs, lastStay!.end_ts));
 
   // 이어붙인 클러스터가 확정분이었다면 그 하나만 건너뛰고 나머지를 저장한다
   const toInsert = bridged && finalized.length > 0 ? finalized.slice(1) : finalized;
   for (const s of toInsert) await insertStay(await toNewStay(s));
-  return bridged;
+  return { bridged, departed: departure != null };
 }
 
 // 위젯도 같은 계산을 한다(PlaceTimeline.java, ADR-024). 바꾸면 stayParity.test.ts가 알려 준다
@@ -107,14 +140,14 @@ async function settlePage(lastStay: Stay | null, points: Point[]): Promise<Recom
   const { finalized, ongoing } = detectStays(points);
   // 커서(lastStay.end_ts)는 이어붙인 뒤의 끝으로 봐야 한다 — 옛 끝으로 재면 앱을 16시간 넘게 안 연 뒤
   // 같은 체류가 저장 카드와 진행 중 카드로 두 번 뜬다
-  const bridged = await saveFinalized(lastStay, finalized, ongoing);
+  const { bridged, departed } = await saveFinalized(lastStay, points, finalized, ongoing);
 
-  // 진행 중 판정: 새 확정 체류가 안 생겼고(=아직 안 떠남) 직전 저장 체류가 안 지워졌으며
+  // 진행 중 판정: 새 확정 체류가 안 생겼고 떠난 적이 없으며 직전 저장 체류가 안 지워졌으며
   // 최신 점이 그 체류 반경 안이면 "지금 거기 머무는 중"이다. 방금 이어붙여 커서가 최신이라
   // 남은 점이 minDuration 미달로 ongoing 클러스터가 안 잡히는 짧은 꼬리에도 견고하다.
   // 라이브면 체류 끝을 최신 점까지 늘려 카드의 경과 시간이 흐르게 한다.
   let liveStayId: number | null = null;
-  if (lastStay != null && !lastStay.deleted && finalized.length === 0) {
+  if (lastStay != null && !lastStay.deleted && !departed && finalized.length === 0) {
     const latest = points.at(-1); // post-cursor 최신 점(정렬 오름차순), 없으면 이번 주기 신규 없음
     const endTs = bridged ? ongoing!.endTs : lastStay.end_ts;
     const latestIsHere =
