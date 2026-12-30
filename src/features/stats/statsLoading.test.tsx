@@ -2,7 +2,7 @@
 import { notifyManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { getVisitDaysByLabel } from '../../db/labels';
+import { getPlaceVisitDays } from './placeVisitDays';
 import { getStaysByRange } from '../../db/stays';
 import type { Stay } from '../../db/stays';
 import { todayStr } from '../../lib/date';
@@ -10,7 +10,7 @@ import { PlaceCalendar } from './PlaceCalendar';
 import { StatsPanel } from './StatsPanel';
 
 vi.mock('../../db/stays', () => ({ getStaysByRange: vi.fn() }));
-vi.mock('../../db/labels', () => ({ getVisitDaysByLabel: vi.fn() }));
+vi.mock('./placeVisitDays', () => ({ getPlaceVisitDays: vi.fn() }));
 
 // 조회 결과를 화면에 알리는 일은 기본이 setTimeout이라 finish의 setTimeout과 순서가 엇갈릴 수 있다.
 // 마이크로태스크로 바꿔 finish가 끝나면 항상 화면에 반영돼 있게 한다
@@ -38,7 +38,7 @@ beforeEach(() => {
   );
   vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => {} });
   vi.mocked(getStaysByRange).mockImplementation((from) => hold(from.slice(0, 4)));
-  vi.mocked(getVisitDaysByLabel).mockImplementation((_, from) => hold(from.slice(0, 7)));
+  vi.mocked(getPlaceVisitDays).mockImplementation((_, from) => hold(from.slice(0, 7)));
 });
 afterEach(() => {
   cleanup();

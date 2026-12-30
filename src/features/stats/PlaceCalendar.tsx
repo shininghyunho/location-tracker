@@ -1,6 +1,6 @@
 import type { TouchEvent } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { getVisitDaysByLabel } from '../../db/labels';
+import { getPlaceVisitDays } from './placeVisitDays';
 import { MonthView } from '../calendar/MonthView';
 import { useMonthView } from '../calendar/useMonthView';
 import { periodRange } from './period';
@@ -18,7 +18,7 @@ export function PlaceCalendar({ label, date }: { label: string; date?: string })
 
   const { data: days = [], isPending } = useQuery({
     queryKey: [TIMELINE, 'visitDays', label, view.month],
-    queryFn: () => getVisitDaysByLabel(label, fromDate, toDate),
+    queryFn: () => getPlaceVisitDays(label, fromDate, toDate),
   });
   const visited = new Set(days);
 
