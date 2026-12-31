@@ -36,3 +36,26 @@ it('한 번에 지우는 500개를 넘어도 모두 지우고, 사용 용량이 
   expect(freePages()).toBe(0);
   expect(await getAllPoints()).toEqual(all.slice(0, 10));
 });
+
+it('대량 저장은 1만 개씩 확정하고, 중간에 실패해도 다시 저장하면 빠진 좌표만 채워진다', async () => {
+  testDb.raw.exec('DELETE FROM points');
+  const start = Date.parse('2026-09-01T00:00:00Z');
+  const points = Array.from({ length: 10_400 }, (_, i) => ({
+    ...point(new Date(start + i * 1000).toISOString()),
+    accuracy_m: null,
+    lat: i === 10_300 ? 89 : 37,
+  }));
+  testDb.raw.exec(
+    "CREATE TRIGGER fail_insert BEFORE INSERT ON points WHEN NEW.lat = 89 BEGIN SELECT RAISE(ABORT, 'disk'); END",
+  );
+  const progress: number[] = [];
+  await expect(batchInsertPoints(points, (n) => progress.push(n))).rejects.toThrow('disk');
+  expect(await countPoints()).toBe(10_000);
+  expect(progress).toEqual([10_000]);
+
+  testDb.raw.exec('DROP TRIGGER fail_insert');
+  progress.length = 0;
+  expect(await batchInsertPoints(points, (n) => progress.push(n))).toBe(400);
+  expect(await countPoints()).toBe(10_400);
+  expect(progress).toEqual([10_000, 400]);
+});

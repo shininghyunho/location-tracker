@@ -28,6 +28,10 @@ vi.mock('@capacitor-community/sqlite', () => ({
       connected = true;
       opened = true;
       const { raw } = testDb;
+      const run = async (sql: string, values: Value[] = []) => {
+        const r = raw.prepare(sql).run(...values);
+        return { changes: { changes: Number(r.changes), lastId: Number(r.lastInsertRowid) } };
+      };
       return {
         open: async () => {},
         execute: async (sql: string) => raw.exec(sql),
@@ -36,9 +40,19 @@ vi.mock('@capacitor-community/sqlite', () => ({
           if (rows.length > testDb.maxRows) throw new Error('OutOfMemoryError');
           return { values: rows };
         },
-        run: async (sql: string, values: Value[] = []) => {
-          const r = raw.prepare(sql).run(...values);
-          return { changes: { changes: Number(r.changes), lastId: Number(r.lastInsertRowid) } };
+        run,
+        // 플러그인은 묶음 전체를 트랜잭션 하나로 실행하고, 중간에 실패하면 모두 되돌린다
+        executeSet: async (set: { statement: string; values: Value[] }[]) => {
+          raw.exec('BEGIN');
+          try {
+            let changes = 0;
+            for (const s of set) changes += (await run(s.statement, s.values)).changes.changes;
+            raw.exec('COMMIT');
+            return { changes: { changes } };
+          } catch (e) {
+            raw.exec('ROLLBACK');
+            throw e;
+          }
         },
       };
     };
