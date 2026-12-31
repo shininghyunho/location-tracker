@@ -128,6 +128,8 @@ export async function getAllPoints(): Promise<Point[]> {
 
 // F6 배치 삽입 청크 — 행당 바인드 5개 × 150 = 750, SQLite 한도(999) 이내
 const CHUNK = 150;
+// 트랜잭션 하나로 확정하는 행 수
+const TX_ROWS = 10_000;
 
 // import 대량 삽입 — 건당 브릿지 호출은 수만 건에 수 분이 걸려 멀티로우로 묶는다.
 // 반환값은 실제 삽입 행 수(OR IGNORE로 건너뛴 기존 행 제외)
@@ -147,16 +149,22 @@ export async function batchInsertPoints(
     return inserted;
   }
   const db = await getDb();
-  for (let i = 0; i < points.length; i += CHUNK) {
-    const chunk = points.slice(i, i + CHUNK);
-    const placeholders = chunk.map(() => '(?, ?, ?, ?, ?)').join(', ');
-    const values = chunk.flatMap((p) => [p.ts, p.lat, p.lng, p.accuracy_m, p.source]);
-    const res = await db.run(
-      `INSERT OR IGNORE INTO points (ts, lat, lng, accuracy_m, source) VALUES ${placeholders}`,
-      values,
-    );
+  // 확정(commit)이 느려서 묶음마다 하지 않고 모은다. beginTransaction을 쓰면 그사이의 다른 저장이
+  // 같은 트랜잭션에 섞이므로, 호출 한 번이 트랜잭션 하나인 executeSet을 쓴다
+  for (let i = 0; i < points.length; i += TX_ROWS) {
+    const rows = points.slice(i, i + TX_ROWS);
+    const set = [];
+    for (let j = 0; j < rows.length; j += CHUNK) {
+      const chunk = rows.slice(j, j + CHUNK);
+      const placeholders = chunk.map(() => '(?, ?, ?, ?, ?)').join(', ');
+      set.push({
+        statement: `INSERT OR IGNORE INTO points (ts, lat, lng, accuracy_m, source) VALUES ${placeholders}`,
+        values: chunk.flatMap((p) => [p.ts, p.lat, p.lng, p.accuracy_m, p.source]),
+      });
+    }
+    const res = await db.executeSet(set);
     inserted += res.changes?.changes ?? 0;
-    onChunk?.(chunk.length);
+    onChunk?.(rows.length);
   }
   return inserted;
 }
