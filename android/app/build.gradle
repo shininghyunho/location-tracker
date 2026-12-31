@@ -1,19 +1,19 @@
 apply plugin: 'com.android.application'
 
-// 스토어 제출용 서명 정보(ADR-022). 키와 비밀번호는 저장소 밖에 둔다
-def storeSigningFile = file(System.getenv('STORE_SIGNING_PROPERTIES')
-        ?: "${System.getProperty('user.home')}/keystores/location-tracker/store-signing.properties")
-def storeSigning = new Properties()
-if (storeSigningFile.exists()) {
-    storeSigningFile.withInputStream { storeSigning.load(it) }
+// 배포용 서명 정보(ADR-035). 키와 비밀번호는 저장소 밖에 둔다
+def signingPropertiesFile = file(System.getenv('APP_SIGNING_PROPERTIES')
+        ?: "${System.getProperty('user.home')}/keystores/location-tracker/app-signing.properties")
+def signingProperties = new Properties()
+if (signingPropertiesFile.exists()) {
+    signingPropertiesFile.withInputStream { signingProperties.load(it) }
 }
 
-// 서명 정보 없이 만든 스토어용 파일은 제출할 수 없으므로 빌드를 시작하기 전에 멈춘다
+// 서명 정보 없이 만든 배포 파일은 쓸 수 없으므로 빌드를 시작하기 전에 멈춘다
 gradle.taskGraph.whenReady { graph ->
-    def needsStoreKey = graph.hasTask("${project.path}:signStoreReleaseBundle") ||
-            graph.hasTask("${project.path}:packageStoreRelease")
-    if (needsStoreKey && !storeSigningFile.exists()) {
-        throw new GradleException("스토어용 서명 정보가 없습니다: ${storeSigningFile}")
+    def needsKey = ["packageGithubRelease", "packageStoreRelease", "signStoreReleaseBundle"]
+            .any { graph.hasTask("${project.path}:${it}") }
+    if (needsKey && !signingPropertiesFile.exists()) {
+        throw new GradleException("배포용 서명 정보가 없습니다: ${signingPropertiesFile}")
     }
 }
 
@@ -21,10 +21,10 @@ android {
     namespace = "com.choi.locationtracker"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.choi.locationtracker"
+        applicationId "com.shininghyunho.locationtracker"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 35
+        versionCode 36
         versionName "0.19.4-beta"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -38,12 +38,12 @@ android {
         unitTests.includeAndroidResources = true
     }
     signingConfigs {
-        if (storeSigningFile.exists()) {
-            store {
-                storeFile new File(storeSigningFile.parentFile, storeSigning['storeFile'])
-                storePassword storeSigning['storePassword']
-                keyAlias storeSigning['keyAlias']
-                keyPassword storeSigning['keyPassword']
+        if (signingPropertiesFile.exists()) {
+            distribution {
+                storeFile new File(signingPropertiesFile.parentFile, signingProperties['storeFile'])
+                storePassword signingProperties['storePassword']
+                keyAlias signingProperties['keyAlias']
+                keyPassword signingProperties['keyPassword']
             }
         }
     }
@@ -56,11 +56,6 @@ android {
         }
         store {
             dimension "distribution"
-            // Play Console에 등록한 패키지 이름. GitHub 앱과 함께 설치할 수 있다
-            applicationId "com.shininghyunho.locationtracker"
-            if (storeSigningFile.exists()) {
-                signingConfig = signingConfigs.getByName('store')
-            }
         }
     }
     // 스토어는 기본으로 폰의 언어만 내려받게 한다. 앱 안에서 다른 언어를 고를 수 있어 모두 넣는다
@@ -77,6 +72,7 @@ android {
             }
         }
         release {
+            signingConfig = signingConfigs.findByName('distribution')
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

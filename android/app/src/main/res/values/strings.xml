@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 기본 문구는 영어다. 폰의 언어를 지원하지 않으면 이 문구가 나온다. 언어별 문구는 values-<언어>에 둔다(ADR-026) -->
 <resources>
-    <string name="package_name" translatable="false">com.choi.locationtracker</string>
-    <string name="custom_url_scheme" translatable="false">com.choi.locationtracker</string>
+    <string name="package_name" translatable="false">com.shininghyunho.locationtracker</string>
+    <string name="custom_url_scheme" translatable="false">com.shininghyunho.locationtracker</string>
     <string name="app_name">Location Tracker</string>
     <string name="title_activity_main">Location Tracker</string>
     <string name="error_location_permission">Location permission is off.</string>

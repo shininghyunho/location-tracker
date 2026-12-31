@@ -23,7 +23,7 @@ public class DistributionTest {
     @Test
     public void GitHub용_앱의_패키지_이름() {
         Context context = ApplicationProvider.getApplicationContext();
-        assertEquals("com.choi.locationtracker", context.getPackageName());
+        assertEquals("com.shininghyunho.locationtracker", context.getPackageName());
     }
 
     @Test
