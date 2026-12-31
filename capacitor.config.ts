@@ -1,7 +1,7 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.choi.locationtracker',
+  appId: 'com.shininghyunho.locationtracker',
   appName: '위치트래커',
   webDir: 'dist',
   // 기본값(debug)은 디버그 빌드에서 DB 조회 결과(장소 이름·좌표)를 logcat에 그대로 출력한다.

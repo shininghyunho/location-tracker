@@ -3,7 +3,7 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
-const PKG = 'com.choi.locationtracker.bench';
+const PKG = 'com.shininghyunho.locationtracker.bench';
 const APK_DIR = 'android/app/build/outputs/apk/github/debug';
 const START_RUNS = 20;
 const counts = process.argv.slice(2).map(Number);
