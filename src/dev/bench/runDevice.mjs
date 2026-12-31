@@ -7,7 +7,7 @@ const PKG = 'com.choi.locationtracker.bench';
 const APK_DIR = 'android/app/build/outputs/apk/github/debug';
 const START_RUNS = 20;
 const counts = process.argv.slice(2).map(Number);
-if (counts.length === 0) counts.push(100_000, 500_000, 1_500_000);
+if (counts.length === 0) counts.push(100_000, 500_000);
 
 const run = (command, args, options) => execFileSync(command, args, { stdio: 'inherit', ...options });
 const adb = (args, input) => execFileSync('adb', args, { input, encoding: 'utf8', stdio: ['pipe', 'pipe', 'ignore'] }).trim();
