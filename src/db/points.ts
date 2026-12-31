@@ -111,6 +111,14 @@ export async function getPointsByDate(date: string): Promise<Point[]> {
   return (res.values ?? []) as Point[];
 }
 
+// 백업용 — id가 afterId보다 큰 좌표를 id순으로 최대 limit개. 전체를 한 번에 읽으면 폰의 메모리가 부족해진다
+export async function getPointsAfterId(afterId: number, limit: number): Promise<Point[]> {
+  if (!isNative) return webPoints.filter((p) => p.id > afterId).slice(0, limit);
+  const db = await getDb();
+  const res = await db.query('SELECT * FROM points WHERE id > ? ORDER BY id LIMIT ?', [afterId, limit]);
+  return (res.values ?? []) as Point[];
+}
+
 export async function getAllPoints(): Promise<Point[]> {
   if (!isNative) return [...webPoints].sort((a, b) => compareTs(a.ts, b.ts));
   const db = await getDb();

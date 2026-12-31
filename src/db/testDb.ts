@@ -4,7 +4,8 @@ import { afterAll, expect, vi } from 'vitest';
 // 테스트에서 폰과 같은 SQL을 실행한다. 테스트 파일의 첫 import로 둔다 —
 // db 모듈이 먼저 읽히면 웹용 배열 코드로 돌아가므로, 끝날 때 DB를 열었는지 확인한다.
 // raw는 앱이 DB를 열기 전에 옛 표를 만들거나, 앱을 새로 설치한 상태로 바꿀 때 쓴다
-export const testDb = { raw: new DatabaseSync(':memory:') };
+// 폰은 조회 결과를 문자열 하나로 만들어 넘기므로 행이 너무 많으면 메모리가 부족해진다(#132). maxRows로 흉내 낸다
+export const testDb = { raw: new DatabaseSync(':memory:'), maxRows: Infinity };
 
 type Value = string | number | null;
 let opened = false;
@@ -30,7 +31,11 @@ vi.mock('@capacitor-community/sqlite', () => ({
       return {
         open: async () => {},
         execute: async (sql: string) => raw.exec(sql),
-        query: async (sql: string, values: Value[] = []) => ({ values: raw.prepare(sql).all(...values) }),
+        query: async (sql: string, values: Value[] = []) => {
+          const rows = raw.prepare(sql).all(...values);
+          if (rows.length > testDb.maxRows) throw new Error('OutOfMemoryError');
+          return { values: rows };
+        },
         run: async (sql: string, values: Value[] = []) => {
           const r = raw.prepare(sql).run(...values);
           return { changes: { changes: Number(r.changes), lastId: Number(r.lastInsertRowid) } };
