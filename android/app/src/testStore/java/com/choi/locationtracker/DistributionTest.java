@@ -1,5 +1,6 @@
 package com.choi.locationtracker;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 
 import android.Manifest;
@@ -18,6 +19,12 @@ import java.util.Arrays;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 35)
 public class DistributionTest {
+
+    @Test
+    public void 스토어용_앱의_패키지_이름() {
+        Context context = ApplicationProvider.getApplicationContext();
+        assertEquals("com.shininghyunho.locationtracker", context.getPackageName());
+    }
 
     @Test
     public void 스토어용_앱에는_앱_내_업데이트가_없다() throws Exception {
