@@ -30,15 +30,23 @@ async function bootstrap() {
     }
   }
 
-  createRoot(document.getElementById('root')!).render(
-    <StrictMode>
-      <QueryClientProvider client={queryClient}>
-        <ErrorBoundary>
-          <App />
-        </ErrorBoundary>
-      </QueryClientProvider>
-    </StrictMode>,
-  );
+  const render = () =>
+    createRoot(document.getElementById('root')!).render(
+      <StrictMode>
+        <QueryClientProvider client={queryClient}>
+          <ErrorBoundary>
+            <App />
+          </ErrorBoundary>
+        </QueryClientProvider>
+      </StrictMode>,
+    );
+
+  // 폰 성능 측정용 빌드(runDevice.mjs). 일반 빌드에는 들어가지 않는다
+  if (import.meta.env.MODE === 'bench') {
+    const { runBench } = await import('./dev/bench/device');
+    return runBench(queryClient, render);
+  }
+  render();
 }
 
 void bootstrap();

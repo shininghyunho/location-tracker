@@ -68,6 +68,12 @@ android {
         }
     }
     buildTypes {
+        debug {
+            // 성능 측정용 앱은 따로 설치해 사용 중인 앱의 기록을 건드리지 않는다
+            if (project.hasProperty('bench')) {
+                applicationIdSuffix '.bench'
+            }
+        }
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'

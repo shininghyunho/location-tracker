@@ -9,7 +9,10 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test": "vitest run --exclude '.claude/**'"
+    "test": "vitest run --exclude '.claude/**'",
+    "bench": "node src/dev/bench/runMac.mjs",
+    "bench:device": "node src/dev/bench/runDevice.mjs",
+    "bench:server": "node src/dev/bench/runServer.mjs"
   },
   "dependencies": {
     "@capacitor-community/sqlite": "^8.1.0",
