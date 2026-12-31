@@ -1,6 +1,6 @@
 // 첫 import여야 한다 — 앱의 DB 코드를 Node의 SQLite로 실행한다
 import { testDb } from '../../db/testDb';
-import { mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { appendFileSync, mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -23,6 +23,7 @@ vi.mock('@capacitor/filesystem', () => ({
       writeFileSync(join(backupDir, path), data);
       return { uri: join(backupDir, path) };
     },
+    appendFile: async ({ path, data }: { path: string; data: string }) => appendFileSync(join(backupDir, path), data),
   },
 }));
 vi.mock('@capacitor/share', () => ({ Share: { share: async () => {} } }));

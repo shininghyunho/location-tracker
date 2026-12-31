@@ -15,6 +15,9 @@ vi.mock('@capacitor/filesystem', () => ({
       h.file = data;
       return { uri: 'file:///backup.json' };
     },
+    appendFile: async ({ data }: { data: string }) => {
+      h.file += data;
+    },
   },
 }));
 vi.mock('@capacitor/share', () => ({ Share: { share: async () => ({}) } }));
@@ -82,4 +85,26 @@ it('내보낸 파일을 새로 설치한 앱에 가져오면 위치·체류·장
   // 같은 파일을 다시 골라도 늘어나지 않는다
   expect(await newApp.importTimeline(file, () => {})).toEqual({ pointCount: 0, stayCount: 0 });
   expect(newApp.all()).toEqual(before);
+});
+
+it('좌표를 한 번에 읽을 수 없을 만큼 많아도 모두 백업한다', async () => {
+  const points = Array.from({ length: 25_000 }, (_, i): NewPoint => ({
+    ts: at(i),
+    lat: 37.5,
+    lng: 127,
+    accuracy_m: 10,
+    source: 'collector',
+  }));
+  const app = await installApp();
+  await app.batchInsertPoints(points);
+  testDb.maxRows = 10_000;
+
+  expect(await app.exportBackup()).toBe(true);
+  expect(JSON.parse(h.file).points).toEqual(points);
+});
+
+it('기록이 하나도 없어도 읽을 수 있는 백업 파일을 만든다', async () => {
+  const app = await installApp();
+  expect(await app.exportBackup()).toBe(true);
+  expect(JSON.parse(h.file)).toMatchObject({ app: 'location-tracker', schemaVersion: 1, points: [], stays: [] });
 });

@@ -46,17 +46,17 @@ async function launch(mode, count, onWait) {
   }
 }
 
-// 백업 중 앱과 화면(WebView) 프로세스의 메모리를 계속 읽어 가장 큰 값을 남긴다
-async function backup(count) {
+// 백업·복원 중 앱과 화면(WebView) 프로세스의 메모리를 계속 읽어 가장 큰 값을 남긴다
+async function withMemory(mode, count, describe) {
   adb(['shell', 'am', 'force-stop', PKG]);
   const others = new Set(pids(/sandboxed_process/));
   let peakBytes = 0;
   try {
-    const result = await launch('backup', count, () => {
+    const result = await launch(mode, count, () => {
       const mine = [appPid(), ...pids(/sandboxed_process/).filter((pid) => !others.has(pid))].filter(Boolean);
       peakBytes = Math.max(peakBytes, mine.reduce((sum, pid) => sum + pss(pid), 0));
     });
-    return `${ms(result.backup)}, 최대 메모리 ${mb(peakBytes)}`;
+    return `${describe(result)}, 최대 메모리 ${mb(peakBytes)}`;
   } catch (e) {
     return `실패(${e.message}), 그때까지 최대 메모리 ${mb(peakBytes)}`;
   }
@@ -93,7 +93,9 @@ try {
     console.log(`  체류 판정 처음부터   ${ms(q.full)}`);
     console.log(`  연 통계              ${ms(q.yearStats)}`);
     console.log(`  좌표 대량 저장       ${q.insertPerSec.toLocaleString()}개/초 (1회)`);
-    console.log(`  백업 만들기          ${await backup(count)}`);
+    console.log(`  백업 만들기          ${await withMemory('backup', count, (r) => ms(r.backup))}`);
+    const restored = (r) => `${(r.restoreMs / 1000).toFixed(1)}초 (1회), 좌표 ${r.restored.toLocaleString()}개, 파일 ${mb(r.fileBytes)}`;
+    console.log(`  백업 가져오기        ${await withMemory('restore', count, restored)}`);
     console.log(`  홈 화면이 보일 때까지 ${await startup(count)}`);
   }
 } finally {

@@ -1,7 +1,10 @@
 import { App } from '@capacitor/app';
+import { Capacitor } from '@capacitor/core';
 import { Directory, Encoding, Filesystem } from '@capacitor/filesystem';
 import type { QueryClient } from '@tanstack/react-query';
+import { getDb } from '../../db/client';
 import { exportBackup } from '../../features/backup/exportBackup';
+import { importTimeline } from '../../features/import/importTimeline';
 import { todayStr } from '../../lib/date';
 import { TIMELINE } from '../../lib/queryKeys';
 import { writeText } from '../../lib/storage';
@@ -10,7 +13,7 @@ import { repeat } from './summary';
 
 // runDevice.mjs가 bench-command.json에 할 일을 적고 앱을 켠다. 결과는 bench-result.json에 적는다
 interface Command {
-  mode: 'query' | 'backup' | 'start';
+  mode: 'query' | 'backup' | 'restore' | 'start';
   count: number;
 }
 
@@ -24,7 +27,18 @@ async function measure({ mode, count }: Command): Promise<object> {
     const insertMs = await loadData(count, todayStr());
     return { insertPerSec: Math.round(count / (insertMs / 1000)), ...(await measureQueries(count, todayStr())) };
   }
-  return { backup: await repeat(3, () => exportBackup()) };
+  if (mode === 'backup') return { backup: await repeat(3, () => exportBackup()) };
+  return restore();
+}
+
+// 방금 만든 백업을 빈 DB에 가져온다. 앱의 파일 고르기처럼 화면(WebView)에서 파일을 읽는다
+async function restore(): Promise<object> {
+  const { uri } = await Filesystem.getUri({ directory: Directory.Cache, path: `location-tracker-backup-${todayStr()}.json` });
+  const blob = await (await fetch(Capacitor.convertFileSrc(uri))).blob();
+  await (await getDb()).execute('DELETE FROM points; DELETE FROM stays;');
+  const startedAt = performance.now();
+  const { pointCount } = await importTimeline(new File([blob], 'backup.json'), () => {});
+  return { restoreMs: performance.now() - startedAt, restored: pointCount, fileBytes: blob.size };
 }
 
 export async function runBench(queryClient: QueryClient, render: () => void): Promise<void> {
