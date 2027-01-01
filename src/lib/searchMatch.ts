@@ -6,9 +6,16 @@ const PER_INITIAL = 21 * 28; // 초성 하나가 차지하는 음절 수 (중성
 const INITIAL_FIRST = 0x1100; // 조합용 자모 초성 'ᄀ' — NFKC 정규화를 거치면 호환 자모(ㄱ)도 이 모양이 된다
 const INITIAL_LAST = 0x1112; // 'ᄒ'
 
+// 한글 자판은 자음을 이어 치면 겹자음 한 글자로 합치므로 초성 검색을 위해 다시 나눈다
+const COMPOUND_JAMO: Record<string, string> = {
+  ㄳ: 'ㄱㅅ', ㄵ: 'ㄴㅈ', ㄶ: 'ㄴㅎ', ㄺ: 'ㄹㄱ', ㄻ: 'ㄹㅁ', ㄼ: 'ㄹㅂ',
+  ㄽ: 'ㄹㅅ', ㄾ: 'ㄹㅌ', ㄿ: 'ㄹㅍ', ㅀ: 'ㄹㅎ', ㅄ: 'ㅂㅅ',
+};
+
 // NFKC로 전각 영문·호환 자모를 한 모양으로 모으고, 소문자로 바꾸고, 공백을 모두 뺀다
 export function normalizeForSearch(text: string): string {
   return text
+    .replace(/[ㄳㄵㄶㄺ-ㅀㅄ]/g, (jamo) => COMPOUND_JAMO[jamo])
     .normalize('NFKC')
     .toLowerCase()
     .replace(/[\s\u200b-\u200d\ufeff]+/g, '');

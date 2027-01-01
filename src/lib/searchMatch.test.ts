@@ -48,6 +48,13 @@ describe('matchesPlaceName', () => {
     expect(matchesPlaceName('까페', 'ㄱㅍ')).toBe(false);
   });
 
+  it('자판에서 겹자음으로 합쳐진 초성도 나눠서 찾는다', () => {
+    expect(matchesPlaceName('강서', 'ㄳ')).toBe(true);
+    expect(matchesPlaceName('백석', 'ㅄ')).toBe(true);
+    expect(matchesPlaceName('라거', 'ㄺ')).toBe(true);
+    expect(matchesPlaceName('강남', 'ㄳ')).toBe(false);
+  });
+
   it('검색어가 이름보다 길면 맞지 않는다', () => {
     expect(matchesPlaceName('집', '집밥')).toBe(false);
     expect(matchesPlaceName('집', 'ㅈㅂ')).toBe(false);
