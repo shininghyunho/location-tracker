@@ -8,7 +8,7 @@
 Your phone automatically records where you were today and for how long.<br>
 **Your records are stored only on your phone.**
 
-[**Get the Android app**](https://github.com/shininghyunho/location-tracker/releases/download/v0.20.0-beta/location-tracker-v0.20.0-beta.apk)
+[**Get the Android app**](https://github.com/shininghyunho/location-tracker/releases/download/v0.20.1-beta/location-tracker-v0.20.1-beta.apk)
 
 The images below show the app in Korean.
 
@@ -58,7 +58,7 @@ No login needed. Reports are posted publicly on GitHub.
 
 > **If you use v0.19.4-beta or earlier**, do not delete the old app yet. The new version installs as a separate app and your records do not move automatically. Stop tracking in the old app, export a JSON backup (Settings → Export), import it into the new app, check that the location count matches, and only then delete the old app.
 
-1. Download and install the [APK](https://github.com/shininghyunho/location-tracker/releases/download/v0.20.0-beta/location-tracker-v0.20.0-beta.apk)
+1. Download and install the [APK](https://github.com/shininghyunho/location-tracker/releases/download/v0.20.1-beta/location-tracker-v0.20.1-beta.apk)
 2. Tap **Not recording** to start recording
 3. Set the location permission to **Allow all the time**
 
