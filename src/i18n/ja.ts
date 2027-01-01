@@ -104,6 +104,7 @@ export const ja: Messages = {
   label: {
     title: '場所の名前',
     placeholder: '例: 自宅、職場',
+    renameAll: (n) => `${int(n)}件の訪問がまとめて変わります`,
     merge: (name, n) =>
       parts(b(`「${name}」`), `はすでに他の${n}件の滞在で使われています。保存すると1つの場所にまとめられます。`),
     mergeButton: 'まとめる',

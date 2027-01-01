@@ -123,6 +123,7 @@ export const ar: Messages = {
   label: {
     title: 'اسم المكان',
     placeholder: 'مثال: المنزل، العمل',
+    renameAll: (n) => `ستتغير معًا (عدد الزيارات: ${int(n)})`,
     merge: (label, n) =>
       parts(
         'الاسم ',

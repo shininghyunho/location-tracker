@@ -119,6 +119,7 @@ export const ru: Messages = {
   label: {
     title: 'Название места',
     placeholder: 'Например: Дом, Работа',
+    renameAll: (n) => `Изменятся вместе: ${visits(n)}`,
     merge: (name, n) =>
       parts(
         b(`«${name}»`),
