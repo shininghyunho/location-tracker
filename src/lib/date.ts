@@ -45,7 +45,7 @@ export const fmtMonth = (dateStr: string) => t.date.month(dateStr, fmt.monthName
 export const fmtMonthName = (idx: number) => fmt.monthName(new Date(2026, idx, 1)); // 0 → '1월'
 
 export const fmtDateWithDay = (dateStr: string) =>
-  t.date.withWeekday(dateStr, fmtWeekday(dateStr), fmtMonthDay(dateStr)); // '2026-07-05(일요일)'
+  t.date.withWeekday(dateStr, fmtWeekday(dateStr), fmtMonthDay(dateStr)); // '2026-07-05 (일요일)'
 
 // '2026-07-05' → 5
 export const dayNo = (dateStr: string) => Number(dateStr.slice(8, 10));

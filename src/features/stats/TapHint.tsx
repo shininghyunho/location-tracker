@@ -6,7 +6,7 @@ export function TapHint() {
   const text = t.stats.tapHint;
   const chunks = splitHint(text);
   return (
-    <span className="mt-2 block rounded-[10px] bg-blue-100 px-2.5 py-2 text-[13px] font-semibold dark:bg-blue-900">
+    <span className="mt-1.5 block text-xs text-slate-600 dark:text-slate-300">
       <span className="sr-only">{text}</span>
       <span aria-hidden="true">
         {chunks.map((chunk, i) => (

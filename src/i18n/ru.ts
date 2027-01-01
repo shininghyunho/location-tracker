@@ -41,7 +41,7 @@ export const ru: Messages = {
   },
 
   date: {
-    duration: (h, m) => (h > 0 ? `${h} ч ${m} мин` : `${m} мин`),
+    duration: (h, m) => (h > 0 ? (m > 0 ? `${h} ч ${m} мин` : `${h} ч`) : `${m} мин`),
     hours: (h) => `${int(h)} ч`,
     clockHour: (h) => `${h}:00`,
     daysAgo: (n) => `${days(n)} назад`,

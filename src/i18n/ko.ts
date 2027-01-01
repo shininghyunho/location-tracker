@@ -29,15 +29,17 @@ export const ko = {
 
   // iso는 'YYYY-MM-DD', weekday는 짧은 요일, monthDay는 '7월 5일' 모양
   date: {
-    duration: (h: number, m: number) => (h > 0 ? `${h}시간 ${m}분` : `${m}분`),
+    duration: (h: number, m: number) => (h > 0 ? (m > 0 ? `${h}시간 ${m}분` : `${h}시간`) : `${m}분`),
     hours: (h: number) => `${int(h)}시간`,
     clockHour: (h: number) => `${h}시`,
     daysAgo: (n: number) => `${n}일 전`,
     yesterday: '어제',
-    withWeekday: (iso: string, weekday: string, _monthDay: string) => `${iso}(${weekday}요일)`,
+    withWeekday: (iso: string, weekday: string, _monthDay: string) => `${iso} (${weekday}요일)`,
     periodDay: (iso: string, weekday: string, _monthDay: string) => `${iso} (${weekday})`,
     periodWeek: (fromIso: string, toIso: string, _from: string, _to: string) =>
-      `${fromIso} ~ ${toIso.slice(5)}`,
+      fromIso.slice(0, 4) === toIso.slice(0, 4)
+        ? `${fromIso} ~ ${toIso.slice(5)}`
+        : `${fromIso} ~ ${toIso}`,
     month: (iso: string, _monthName: string) => iso.slice(0, 7),
     year: (y: number) => `${y}년`,
     onYesterday: (time: string) => `${time}(어제)`,
@@ -148,7 +150,7 @@ export const ko = {
     denied: '거부됨',
     unknown: '미확인',
     total: '누적 위치',
-    points: (n: number) => `${int(n)} points`,
+    points: (n: number) => `${int(n)}개`,
     batteryWarning: '배터리 절약 때문에 기록이 끊길 수 있어요.',
     batteryFix: '끊기지 않게 설정',
     start: '수집 시작',
@@ -477,7 +479,7 @@ export const ko = {
       even: '평일과 주말이 비슷한 주',
     },
     longestOut: (day: string, duration: string) =>
-      parts(b(day), '에 가장 오래, ', b(duration), ' 외출했습니다.'),
+      parts(b(day), '에 ', b(duration), '으로 가장 오래 외출했습니다.'),
     distanceShare: (distance: string, pct: number, day: string) =>
       parts('이동 거리는 ', b(distance), '이고, 그중 ', b(`${pct}%`), `를 ${day}에 이동했습니다.`),
     stayedIn: (days: string[]) => parts(b(days.join(', ')), '에는 다른 곳으로 이동하지 않았습니다.'),

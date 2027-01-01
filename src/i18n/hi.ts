@@ -36,7 +36,7 @@ export const hi: Messages = {
   },
 
   date: {
-    duration: (h, m) => (h > 0 ? `${h} घं ${m} मि` : `${m} मि`),
+    duration: (h, m) => (h > 0 ? (m > 0 ? `${h} घं ${m} मि` : `${h} घं`) : `${m} मि`),
     hours: (h) => `${int(h)} घं`,
     clockHour: (h) => `${h}:00`,
     daysAgo: (n) => `${days(n)} पहले`,
