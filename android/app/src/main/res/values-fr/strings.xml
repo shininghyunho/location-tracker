@@ -28,6 +28,7 @@
     <string name="widget_moving">En déplacement</string>
     <string name="widget_no_record">Aucune donnée</string>
     <string name="widget_duration_hours">%1$s h %2$s min</string>
+    <string name="widget_duration_whole_hours">%1$s h</string>
     <string name="widget_duration_minutes">%1$s min</string>
     <string name="widget_lasting">depuis %s</string>
     <string name="widget_checked">vu : %s</string>

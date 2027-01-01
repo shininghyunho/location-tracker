@@ -28,6 +28,7 @@
     <string name="widget_moving">यात्रा में</string>
     <string name="widget_no_record">रिकॉर्ड नहीं</string>
     <string name="widget_duration_hours">%1$s घं %2$s मि</string>
+    <string name="widget_duration_whole_hours">%1$s घं</string>
     <string name="widget_duration_minutes">%1$s मि</string>
     <string name="widget_lasting">%s से</string>
     <string name="widget_checked">%s तक</string>

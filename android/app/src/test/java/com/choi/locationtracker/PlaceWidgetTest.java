@@ -87,7 +87,7 @@ public class PlaceWidgetTest {
         assertNull(t.checked);
         assertEquals("이름 없는 장소", t.past.get(0).name);
         assertEquals("09:00~12:00", t.past.get(0).range);
-        assertEquals("3시간 0분", t.past.get(0).duration);
+        assertEquals("3시간", t.past.get(0).duration);
         assertEquals("집", t.past.get(1).name);
         assertEquals("어제 23:10~07:30", t.past.get(1).range);
     }
@@ -106,7 +106,7 @@ public class PlaceWidgetTest {
     public void 새_위치가_없으면_시간을_늘리지_않고_확인한_시각을_보여준다() {
         List<Point> points = points("27T12:00", "27T13:00", 37.3);
         WidgetText t = text(Collections.emptyList(), points, true, "29T09:00");
-        assertEquals("1시간 0분", t.duration);
+        assertEquals("1시간", t.duration);
         assertEquals("12/27 13:00 확인", t.checked);
 
         assertNull(text(Collections.emptyList(), points, true, "27T13:15").checked);
@@ -305,7 +305,7 @@ public class PlaceWidgetTest {
     public void 지금_장소_위젯은_세로로_키우면_이전_장소도_보여준다() {
         View wide = render(new MiniWidget(), true, 401, 96);
         assertEquals("지금 장소", shown(wide, R.id.caption));
-        assertEquals("1시간 0분째", shown(wide, R.id.duration));
+        assertEquals("1시간째", shown(wide, R.id.duration));
 
         View tall = render(new MiniWidget(), true, 188, 217);
         assertEquals("회사", shown(tall, R.id.past_name));
@@ -324,9 +324,9 @@ public class PlaceWidgetTest {
 
         View large = render(new ListWidget(), true, 401, 338);
         assertEquals(5, rows(large));
-        assertEquals("1시간 0분째", shown(large, R.id.now_duration_end));
+        assertEquals("1시간째", shown(large, R.id.now_duration_end));
         assertNull(shown(large, R.id.now_duration));
-        assertEquals("1시간 0분", shown(large, R.id.past_duration));
+        assertEquals("1시간", shown(large, R.id.past_duration));
     }
 
     @Test
