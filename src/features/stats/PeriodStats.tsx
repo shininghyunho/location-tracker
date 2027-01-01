@@ -42,7 +42,7 @@ export function PeriodStats({ history, unit, anchor, today }: PeriodStatsProps) 
       barBy="visitCount"
       colorOf={colorOf}
       detail={(p) => <Heatmap grid={stats.heatmap[p.key]} />}
-      calendarDate={unit === 'month' ? anchor : undefined}
+      calendarDate={anchor}
       empty={isCurrentPeriod(unit, anchor, today) ? t.common.noStaysYet : t.common.noStaysInPeriod}
     />
   );
