@@ -21,11 +21,11 @@ export function PermissionNotice({ isCollecting, permStatus, onRequest }: Permis
       <button
         type="button"
         onClick={onRequest}
-        className="mt-2 rounded-full bg-amber-500 px-3 py-1.5 text-xs font-semibold text-white"
+        className="mt-2 min-h-[44px] rounded-full bg-amber-700 px-4 py-2.5 text-sm font-semibold text-white dark:bg-amber-400 dark:text-amber-950"
       >
         {t.permission.requestAgain}
       </button>
-      <p className="mt-1.5 text-xs text-amber-600 dark:text-amber-400">
+      <p className="mt-1.5 text-[13px] text-amber-800 dark:text-amber-200">
         {t.permission.manual}
       </p>
     </div>
