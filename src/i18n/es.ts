@@ -113,6 +113,7 @@ export const es: Messages = {
   label: {
     title: 'Nombre del lugar',
     placeholder: 'p. ej., Casa, Trabajo',
+    renameAll: (n) => `${visits(n)} cambiarán a la vez`,
     merge: (name, n) =>
       parts(
         b(`«${name}»`),

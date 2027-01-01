@@ -15,6 +15,7 @@ import type { SuggestResult } from '../places/kakaoPlaces';
 import { getNearbyLabels, relabelNearbyUnlabeled } from './nearestLabel';
 import { t } from '../../i18n';
 import { RichText } from '../../components/RichText';
+import { Exclamation } from '../../components/icons';
 
 export function LabelSheet({ stay, onClose }: { stay: Stay; onClose: () => void }) {
   const queryClient = useQueryClient();
@@ -45,6 +46,13 @@ export function LabelSheet({ stay, onClose }: { stay: Stay; onClose: () => void 
     queryFn: () => getNearbyLabels(stay.lat, stay.lng),
   });
   const { data: allLabels = [] } = useQuery({ queryKey: ['allLabels'], queryFn: getAllLabels });
+
+  // 이름을 바꾸면 함께 바뀌는 기록 수
+  const { data: sameNameCount = 0 } = useQuery({
+    queryKey: ['labelCount', stay.label],
+    queryFn: () => countStaysByLabel(stay.label!),
+    enabled: stay.label !== null,
+  });
 
   const query = value.trim();
   // 입력 중이면 전체 라벨에서 매칭, 비었으면 근처 라벨 추천
@@ -132,6 +140,21 @@ export function LabelSheet({ stay, onClose }: { stay: Stay; onClose: () => void 
             placeholder={t.label.placeholder}
             className="glass-button w-full rounded-[18px] px-4 py-3 text-sm text-slate-900 placeholder:text-slate-600 dark:text-slate-100 dark:placeholder:text-slate-400"
           />
+          {/* 이름을 비우면 이 기록만 지워지므로 알리지 않는다 */}
+          {sameNameCount > 1 && query && (
+            <div className="flex gap-1.5 px-1 pt-2 text-xs text-slate-600 dark:text-slate-400">
+              <Exclamation />
+              <div>
+                <p>{t.label.renameAll(sameNameCount)}</p>
+                {query !== stay.label && (
+                  <p>
+                    <bdi>'{stay.label}'</bdi>{' '}
+                    <span className="inline-block rtl:-scale-x-100">→</span> <bdi>'{query}'</bdi>
+                  </p>
+                )}
+              </div>
+            </div>
+          )}
           {suggestions.length > 0 && (
             <div className="flex flex-wrap gap-2 pt-3">
               {suggestions.map((l) => (

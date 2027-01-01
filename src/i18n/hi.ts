@@ -114,6 +114,7 @@ export const hi: Messages = {
   label: {
     title: 'जगह का नाम',
     placeholder: 'जैसे: घर, ऑफ़िस',
+    renameAll: (n) => `${int(n)} विज़िट एक साथ बदलेंगी`,
     merge: (name, n) =>
       parts(
         b(`“${name}”`),

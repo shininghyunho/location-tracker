@@ -160,3 +160,44 @@ describe('장소 이름 저장 실패', () => {
     await expectCanSaveTypedName();
   });
 });
+
+describe('장소 이름 수정 범위 안내', () => {
+  const named = { ...stay, label: '회사' } as Stay;
+  const notice = () => screen.queryByText(/함께 바뀌어요/);
+  const type = (value: string) =>
+    fireEvent.change(screen.getByRole('textbox'), { target: { value } });
+
+  it('같은 이름의 기록이 2개 이상이면 함께 바뀐다고 알린다', async () => {
+    vi.mocked(countStaysByLabel).mockResolvedValueOnce(2);
+    openSheet(named);
+    await screen.findByText('방문 2건이 함께 바뀌어요');
+    expect(countStaysByLabel).toHaveBeenLastCalledWith('회사');
+  });
+
+  it('이름을 고치면 바뀌기 전후 이름을 보여주고, 비우면 안내를 숨긴다', async () => {
+    vi.mocked(countStaysByLabel).mockResolvedValueOnce(12);
+    openSheet(named);
+    await screen.findByText('방문 12건이 함께 바뀌어요');
+    expect(screen.queryByText('→')).toBeNull();
+
+    type('본사');
+    expect(screen.getByText('→').parentElement!.textContent).toBe("'회사' → '본사'");
+
+    type('');
+    expect(notice()).toBeNull();
+  });
+
+  it('이 기록만 쓰는 이름이면 알리지 않는다', async () => {
+    vi.mocked(countStaysByLabel).mockClear().mockResolvedValueOnce(1);
+    openSheet(named);
+    await waitFor(() => expect(countStaysByLabel).toHaveBeenCalled());
+    expect(notice()).toBeNull();
+  });
+
+  it('이름이 없는 장소에는 알리지 않고 개수도 세지 않는다', () => {
+    vi.mocked(countStaysByLabel).mockClear();
+    openSheet();
+    expect(notice()).toBeNull();
+    expect(countStaysByLabel).not.toHaveBeenCalled();
+  });
+});

@@ -108,6 +108,7 @@ export const ko = {
   label: {
     title: '장소 이름',
     placeholder: '예: 집, 회사',
+    renameAll: (count: number) => `방문 ${count}건이 함께 바뀌어요`,
     merge: (name: string, count: number) =>
       parts(
         b(`'${name}'`),

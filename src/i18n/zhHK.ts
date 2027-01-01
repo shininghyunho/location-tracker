@@ -105,6 +105,7 @@ export const zhHK: Messages = {
   label: {
     title: '地點名稱',
     placeholder: '例如：屋企、公司',
+    renameAll: (n) => `${int(n)} 次到訪會一齊更改`,
     merge: (name, n) => parts(b(`「${name}」`), `已經用喺另外 ${n} 個停留記錄。儲存之後會合併做同一個地點。`),
     mergeButton: '合併',
     merging: '合併緊…',
