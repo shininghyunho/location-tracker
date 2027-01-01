@@ -74,16 +74,17 @@ export function StayCard({
       data-selected={selected || undefined}
       className="glass-card glass-press relative rounded-[22px] px-4 py-3"
     >
-      <div className="flex items-baseline justify-between">
+      <div className="flex items-baseline justify-between gap-2">
         <span
-          className={`flex items-center gap-[7px] font-semibold ${
+          title={title}
+          className={`flex min-w-0 items-center gap-[7px] font-semibold ${
             live ? 'text-blue-700 dark:text-blue-300' : 'text-slate-900 dark:text-slate-100'
           }`}
         >
-          <bdi>{title}</bdi>
+          <bdi className="truncate">{title}</bdi>
           {nameHint && !selected && <RedDot label={t.stay.canName} />}
         </span>
-        <span className="text-sm text-slate-600 dark:text-slate-300">
+        <span className="shrink-0 whitespace-nowrap text-sm text-slate-600 dark:text-slate-300">
           {live ? t.stay.lasting(duration) : duration}
         </span>
       </div>

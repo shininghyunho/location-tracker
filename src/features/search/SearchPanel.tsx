@@ -136,10 +136,10 @@ export function SearchPanel({ onPickDate }: SearchPanelProps) {
           <>
             <section className="glass-card rounded-[22px] p-4">
               <div className="flex items-center gap-2">
-                <span className="text-base font-bold text-slate-900 dark:text-slate-100">
+                <span className="min-w-0 truncate text-base font-bold text-slate-900 dark:text-slate-100">
                   <bdi>{selected}</bdi>
                 </span>
-                <span className="rounded-full bg-blue-600/10 px-2 py-0.5 text-[10px] font-semibold text-blue-700 dark:bg-blue-400/20 dark:text-blue-200">
+                <span className="shrink-0 whitespace-nowrap rounded-full bg-blue-600/10 px-2 py-0.5 text-[10px] font-semibold text-blue-700 dark:bg-blue-400/20 dark:text-blue-200">
                   {t.search.labelMark}
                 </span>
               </div>
@@ -166,7 +166,7 @@ export function SearchPanel({ onPickDate }: SearchPanelProps) {
                       <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                         {fmtDateWithDay(v.start_ts.slice(0, 10))}
                       </span>
-                      <span className="text-xs tabular-nums text-slate-600 dark:text-slate-300">
+                      <span className="shrink-0 whitespace-nowrap text-xs tabular-nums text-slate-600 dark:text-slate-300">
                         {v.start_ts.slice(11, 16)} – {v.end_ts.slice(11, 16)} ·{' '}
                         {fmtDuration(Date.parse(v.end_ts) - Date.parse(v.start_ts))}
                       </span>
