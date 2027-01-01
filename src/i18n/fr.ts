@@ -117,6 +117,9 @@ export const fr: Messages = {
     title: 'Nom du lieu',
     placeholder: 'Ex.\u00a0: Maison, Travail',
     renameAll: (n) => `${visits(n)} seront modifiées ensemble`,
+    renameNearby: (n, r) => `${visits(n)} dans un rayon de ${int(r)}\u00a0m seront modifiées ensemble`,
+    removeOne: 'Seul le nom de cette visite sera supprimé',
+    removeButton: 'Supprimer le nom',
     merge: (name, n) =>
       parts(
         b(`«\u00a0${name}\u00a0»`),

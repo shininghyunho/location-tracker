@@ -32,7 +32,14 @@ export async function getNearbyLabels(lat: number, lng: number): Promise<string[
   return [...new Set(labels)];
 }
 
+const getNearbyUnlabeled = async (lat: number, lng: number) =>
+  (await getAllStays()).filter((s) => s.label === null && isNearby(s, lat, lng));
+
+export async function countNearbyUnlabeled(lat: number, lng: number): Promise<number> {
+  return (await getNearbyUnlabeled(lat, lng)).length;
+}
+
 export async function relabelNearbyUnlabeled(lat: number, lng: number, label: string): Promise<void> {
-  const targets = (await getAllStays()).filter((s) => s.label === null && isNearby(s, lat, lng));
+  const targets = await getNearbyUnlabeled(lat, lng);
   await updateStayLabels(targets.map((s) => s.id), label);
 }

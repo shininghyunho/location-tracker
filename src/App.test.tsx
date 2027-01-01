@@ -822,7 +822,7 @@ describe('체류 선택과 지도', () => {
       const rename = (value: string) => {
         fireEvent.click(within(cards()[0]).getByRole('button', { name: '수정' }));
         fireEvent.change(screen.getByRole('textbox'), { target: { value } });
-        tap('저장');
+        tap(value ? '저장' : '이름 지우기');
       };
 
       rename('빵집');

@@ -117,6 +117,9 @@ export const pt: Messages = {
     title: 'Nome do lugar',
     placeholder: 'Ex.: Casa, Trabalho',
     renameAll: (n) => `${visits(n)} vão mudar juntas`,
+    renameNearby: (n, r) => `${visits(n)} num raio de ${int(r)} m vão mudar juntas`,
+    removeOne: 'Só o nome desta visita será removido',
+    removeButton: 'Remover nome',
     merge: (name, n) =>
       parts(
         b(`“${name}”`),

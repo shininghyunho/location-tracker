@@ -109,6 +109,9 @@ export const ko = {
     title: '장소 이름',
     placeholder: '예: 집, 회사',
     renameAll: (count: number) => `방문 ${count}건이 함께 바뀌어요`,
+    renameNearby: (count: number, radius: number) => `반경 ${radius}m 안 방문 ${count}건이 함께 바뀌어요`,
+    removeOne: '이 방문의 이름만 지워져요',
+    removeButton: '이름 지우기',
     merge: (name: string, count: number) =>
       parts(
         b(`'${name}'`),

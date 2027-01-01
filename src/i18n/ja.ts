@@ -105,6 +105,9 @@ export const ja: Messages = {
     title: '場所の名前',
     placeholder: '例: 自宅、職場',
     renameAll: (n) => `${int(n)}件の訪問がまとめて変わります`,
+    renameNearby: (n, r) => `半径${int(r)}m以内の${int(n)}件の訪問がまとめて変わります`,
+    removeOne: 'この訪問の名前だけが削除されます',
+    removeButton: '名前を削除',
     merge: (name, n) =>
       parts(b(`「${name}」`), `はすでに他の${n}件の滞在で使われています。保存すると1つの場所にまとめられます。`),
     mergeButton: 'まとめる',

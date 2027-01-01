@@ -12,7 +12,8 @@ import { TIMELINE } from '../../lib/queryKeys';
 import { BottomSheet } from '../../components/BottomSheet';
 import { canSuggestPlaces, fetchNearbyPlaces } from '../places/kakaoPlaces';
 import type { SuggestResult } from '../places/kakaoPlaces';
-import { getNearbyLabels, relabelNearbyUnlabeled } from './nearestLabel';
+import { countNearbyUnlabeled, getNearbyLabels, relabelNearbyUnlabeled } from './nearestLabel';
+import { DEFAULT_STAY_PARAMS } from './stayParams';
 import { t } from '../../i18n';
 import { RichText } from '../../components/RichText';
 import { Exclamation } from '../../components/icons';
@@ -53,8 +54,24 @@ export function LabelSheet({ stay, onClose }: { stay: Stay; onClose: () => void 
     queryFn: () => countStaysByLabel(stay.label!),
     enabled: stay.label !== null,
   });
+  // 이름 없는 장소에 이름을 붙이면 반경 안의 이름 없는 기록에도 붙는다
+  const { data: nearbyUnlabeledCount = 0 } = useQuery({
+    queryKey: ['nearbyUnlabeledCount', stay.id],
+    queryFn: () => countNearbyUnlabeled(stay.lat, stay.lng),
+    enabled: stay.label === null,
+  });
 
   const query = value.trim();
+  const changedCount = stay.label === null ? nearbyUnlabeledCount : sameNameCount;
+  // 이름이 있던 기록을 비우면 이 기록만 지워지고, 이름 없는 기록은 저장할 것이 없다
+  const removing = stay.label !== null && !query;
+  const notice = removing
+    ? t.label.removeOne
+    : query && changedCount > 1
+      ? stay.label === null
+        ? t.label.renameNearby(changedCount, DEFAULT_STAY_PARAMS.radiusM)
+        : t.label.renameAll(changedCount)
+      : null;
   // 입력 중이면 전체 라벨에서 매칭, 비었으면 근처 라벨 추천
   const suggestions = query
     ? allLabels.filter((l) => l.includes(query) && l !== query)
@@ -140,13 +157,12 @@ export function LabelSheet({ stay, onClose }: { stay: Stay; onClose: () => void 
             placeholder={t.label.placeholder}
             className="glass-button w-full rounded-[18px] px-4 py-3 text-sm text-slate-900 placeholder:text-slate-600 dark:text-slate-100 dark:placeholder:text-slate-400"
           />
-          {/* 이름을 비우면 이 기록만 지워지므로 알리지 않는다 */}
-          {sameNameCount > 1 && query && (
+          {notice && (
             <div className="flex gap-1.5 px-1 pt-2 text-xs text-slate-600 dark:text-slate-400">
               <Exclamation />
               <div>
-                <p>{t.label.renameAll(sameNameCount)}</p>
-                {query !== stay.label && (
+                <p>{notice}</p>
+                {stay.label && query && query !== stay.label && (
                   <p>
                     <bdi>'{stay.label}'</bdi>{' '}
                     <span className="inline-block rtl:-scale-x-100">→</span> <bdi>'{query}'</bdi>
@@ -215,10 +231,10 @@ export function LabelSheet({ stay, onClose }: { stay: Stay; onClose: () => void 
             <button
               type="button"
               onClick={onSave}
-              disabled={saving}
+              disabled={saving || (stay.label === null && !query)}
               className="flex-1 rounded-full bg-blue-600 py-3 text-sm font-semibold text-white disabled:bg-blue-300 dark:disabled:bg-blue-900"
             >
-              {saving ? t.label.saving : t.label.save}
+              {saving ? t.label.saving : removing ? t.label.removeButton : t.label.save}
             </button>
           </div>
         </>
