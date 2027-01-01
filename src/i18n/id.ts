@@ -115,6 +115,9 @@ export const id: Messages = {
     title: 'Nama tempat',
     placeholder: 'mis. Rumah, Kantor',
     renameAll: (n) => `${visits(n)} akan berubah bersamaan`,
+    renameNearby: (n, r) => `${visits(n)} dalam radius ${int(r)} m akan berubah bersamaan`,
+    removeOne: 'Hanya nama kunjungan ini yang akan dihapus',
+    removeButton: 'Hapus nama',
     merge: (name, n) =>
       parts(
         b(`“${name}”`),

@@ -1,6 +1,6 @@
 import { testDb } from '../../db/testDb';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { getNearbyLabels, nearestLabelIn, relabelNearbyUnlabeled } from './nearestLabel';
+import { countNearbyUnlabeled, getNearbyLabels, nearestLabelIn, relabelNearbyUnlabeled } from './nearestLabel';
 import { getDb } from '../../db/client';
 import { countStaysByLabel } from '../../db/labels';
 import { batchInsertStays, deleteStay, getAllStays, insertStay } from '../../db/stays';
@@ -83,5 +83,14 @@ describe('저장된 체류에서 근처 찾기', () => {
     expect(await countStaysByLabel('집')).toBe(501);
     expect(await countStaysByLabel('이웃집')).toBe(1);
     expect((await getAllStays()).filter((s) => s.label === null)).toHaveLength(1);
+  });
+
+  it('이름을 붙일 때 함께 바뀌는 수는 반경 안의 이름 없고 지우지 않은 체류만 센다', async () => {
+    await insertStay(saved(0, BASE, null));
+    await insertStay(saved(1, NEAR, null));
+    await insertStay(saved(2, NEAR, '카페'));
+    await insertStay(saved(3, OUTSIDE, null));
+    await deleteStay(await insertStay(saved(4, BASE, null)));
+    expect(await countNearbyUnlabeled(BASE.lat, BASE.lng)).toBe(2);
   });
 });

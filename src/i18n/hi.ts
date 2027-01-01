@@ -115,6 +115,9 @@ export const hi: Messages = {
     title: 'जगह का नाम',
     placeholder: 'जैसे: घर, ऑफ़िस',
     renameAll: (n) => `${int(n)} विज़िट एक साथ बदलेंगी`,
+    renameNearby: (n, r) => `${int(r)} मी के दायरे की ${int(n)} विज़िट एक साथ बदलेंगी`,
+    removeOne: 'सिर्फ़ इस विज़िट का नाम हटेगा',
+    removeButton: 'नाम हटाएं',
     merge: (name, n) =>
       parts(
         b(`“${name}”`),

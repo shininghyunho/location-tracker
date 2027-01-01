@@ -120,6 +120,9 @@ export const ru: Messages = {
     title: 'Название места',
     placeholder: 'Например: Дом, Работа',
     renameAll: (n) => `Изменятся вместе: ${visits(n)}`,
+    renameNearby: (n, r) => `Изменятся вместе в радиусе ${int(r)} м: ${visits(n)}`,
+    removeOne: 'Название удалится только у этого визита',
+    removeButton: 'Удалить название',
     merge: (name, n) =>
       parts(
         b(`«${name}»`),

@@ -124,6 +124,9 @@ export const ar: Messages = {
     title: 'اسم المكان',
     placeholder: 'مثال: المنزل، العمل',
     renameAll: (n) => `ستتغير معًا (عدد الزيارات: ${int(n)})`,
+    renameNearby: (n, r) => `ستتغير معًا الزيارات ضمن ${int(r)} م (عدد الزيارات: ${int(n)})`,
+    removeOne: 'سيُحذف اسم هذه الزيارة فقط',
+    removeButton: 'حذف الاسم',
     merge: (label, n) =>
       parts(
         'الاسم ',

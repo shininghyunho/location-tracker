@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Stay } from '../../db/stays';
 import { countStaysByLabel, updateStayLabel } from '../../db/labels';
 import { LabelSheet } from './LabelSheet';
+import { countNearbyUnlabeled } from './nearestLabel';
 
 const { get } = vi.hoisted(() => ({ get: vi.fn() }));
 vi.mock('@capacitor/core', () => ({ CapacitorHttp: { get } }));
@@ -16,6 +17,7 @@ vi.mock('../../db/labels', () => ({
 }));
 vi.mock('./nearestLabel', () => ({
   getNearbyLabels: vi.fn(async () => []),
+  countNearbyUnlabeled: vi.fn(async () => 1),
   relabelNearbyUnlabeled: vi.fn(),
 }));
 
@@ -194,10 +196,48 @@ describe('장소 이름 수정 범위 안내', () => {
     expect(notice()).toBeNull();
   });
 
-  it('이름이 없는 장소에는 알리지 않고 개수도 세지 않는다', () => {
-    vi.mocked(countStaysByLabel).mockClear();
+  it('이름 없는 장소에 이름을 입력하면 근처의 이름 없는 기록도 함께 바뀐다고 알린다', async () => {
+    vi.mocked(countNearbyUnlabeled).mockClear().mockResolvedValueOnce(3);
     openSheet();
+    await waitFor(() => expect(countNearbyUnlabeled).toHaveBeenCalledWith(37.5, 127));
     expect(notice()).toBeNull();
-    expect(countStaysByLabel).not.toHaveBeenCalled();
+
+    type('회사');
+    await screen.findByText('반경 100m 안 방문 3건이 함께 바뀌어요');
+  });
+
+  it('근처에 다른 이름 없는 기록이 없으면 알리지 않는다', async () => {
+    vi.mocked(countNearbyUnlabeled).mockClear();
+    openSheet();
+    type('회사');
+    await waitFor(() => expect(countNearbyUnlabeled).toHaveBeenCalled());
+    expect(notice()).toBeNull();
+  });
+});
+
+describe('빈 이름 저장', () => {
+  const type = (value: string) =>
+    fireEvent.change(screen.getByRole('textbox'), { target: { value } });
+  const saveButton = () => screen.getByRole<HTMLButtonElement>('button', { name: '저장' });
+
+  it('이름이 있던 기록을 비우면 이 방문의 이름만 지워진다고 알리고, 이 기록만 지운다', async () => {
+    openSheet({ ...stay, label: '회사' } as Stay);
+    expect(screen.queryByText('이 방문의 이름만 지워져요')).toBeNull();
+
+    type(' ');
+    expect(screen.getByText('이 방문의 이름만 지워져요')).not.toBeNull();
+    expect(screen.queryByRole('button', { name: '저장' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: '이름 지우기' }));
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(updateStayLabel).toHaveBeenCalledWith(1, null);
+  });
+
+  it('이름이 없는 기록은 비어 있으면 저장할 수 없다', () => {
+    openSheet();
+    expect(saveButton().disabled).toBe(true);
+    expect(screen.queryByText('이 방문의 이름만 지워져요')).toBeNull();
+
+    type('회사');
+    expect(saveButton().disabled).toBe(false);
   });
 });
