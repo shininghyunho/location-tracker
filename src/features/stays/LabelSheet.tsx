@@ -8,6 +8,7 @@ import {
   updateStayLabel,
 } from '../../db/labels';
 import { appLog } from '../../lib/appLog';
+import { matchesPlaceName } from '../../lib/searchMatch';
 import { TIMELINE } from '../../lib/queryKeys';
 import { BottomSheet } from '../../components/BottomSheet';
 import { canSuggestPlaces, fetchNearbyPlaces } from '../places/kakaoPlaces';
@@ -74,7 +75,7 @@ export function LabelSheet({ stay, onClose }: { stay: Stay; onClose: () => void 
       : null;
   // 입력 중이면 전체 라벨에서 매칭, 비었으면 근처 라벨 추천
   const suggestions = query
-    ? allLabels.filter((l) => l.includes(query) && l !== query)
+    ? allLabels.filter((l) => matchesPlaceName(l, query) && l !== query)
     : nearbyLabels;
 
   const doSave = async (label: string | null) => {
