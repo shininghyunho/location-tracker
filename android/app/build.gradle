@@ -20,6 +20,8 @@ gradle.taskGraph.whenReady { graph ->
 android {
     namespace = "com.choi.locationtracker"
     compileSdk = rootProject.ext.compileSdkVersion
+    // 지정하지 않으면 설치되지 않은 기본 NDK를 찾아, 빌드는 성공하면서 디버그 기호가 빠진다(이슈 #156)
+    ndkVersion "28.2.13676358"
     defaultConfig {
         applicationId "com.shininghyunho.locationtracker"
         minSdkVersion rootProject.ext.minSdkVersion
