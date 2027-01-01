@@ -35,6 +35,8 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.TimeZone;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 35, qualifiers = "ko")
@@ -237,9 +239,21 @@ public class PlaceWidgetTest {
         }
     }
 
+    // 위젯을 만들거나 누르면 앱이 다른 스레드에서도 그린다. 그 작업 뒤에 줄을 서서 끝날 때까지 기다리지 않으면
+    // 줄을 지우고 다시 넣는 도중의 화면을 읽을 수 있다
+    private void refreshAndWait() {
+        CountDownLatch done = new CountDownLatch(1);
+        PlaceWidget.refreshInBackground(app, done::countDown);
+        try {
+            assertTrue(done.await(10, TimeUnit.SECONDS));
+        } catch (InterruptedException e) {
+            throw new AssertionError(e);
+        }
+    }
+
     private View place(Class<? extends PlaceWidget> widget, int layout) {
         int id = shadowOf(AppWidgetManager.getInstance(app)).createWidget(widget, layout);
-        PlaceWidget.refresh(app);
+        refreshAndWait();
         return shadowOf(AppWidgetManager.getInstance(app)).getViewFor(id);
     }
 
@@ -336,7 +350,7 @@ public class PlaceWidgetTest {
         options.putParcelableArrayList(AppWidgetManager.OPTION_APPWIDGET_SIZES,
                 new ArrayList<>(Collections.singletonList(new SizeF(401, 217))));
         manager.updateAppWidgetOptions(id, options);
-        PlaceWidget.refresh(app);
+        refreshAndWait();
         assertEquals("29분", shown(shadowOf(manager).getViewFor(id), R.id.past_duration));
     }
 
@@ -358,7 +372,7 @@ public class PlaceWidgetTest {
         shadowOf(Looper.getMainLooper()).idle();
         List<Intent> sent = shadowOf(app).getBroadcastIntents();
         new MiniWidget().onReceive(app, sent.get(sent.size() - 1));
-        PlaceWidget.refresh(app);
+        refreshAndWait();
         shadowOf(Looper.getMainLooper()).idle();
     }
 }
