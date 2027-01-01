@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { getStaysByLabel } from '../../db/labels';
 import { getAllStays } from '../../db/stays';
 import { fmtDateWithDay, fmtDuration, HOUR_MS, todayStr } from '../../lib/date';
+import { matchesPlaceName } from '../../lib/searchMatch';
 import { computePlaceSummary } from './placeSummary';
 import { getSearchHistory, pushSearchHistory, removeSearchHistory } from './searchHistory';
 import { countVisits } from './visitCounts';
@@ -34,7 +35,7 @@ export function SearchPanel({ onPickDate }: SearchPanelProps) {
   // 별도 선택 state 없이 입력값이 라벨과 정확히 일치하면 선택으로 본다 — 목록 탭이 입력을 채우는 방식
   const selectedPlace = places.find((p) => p.label === q);
   const selected = selectedPlace?.label ?? null;
-  const matches = q === '' ? places : places.filter((p) => p.label.includes(q));
+  const matches = q === '' ? places : places.filter((p) => matchesPlaceName(p.label, q));
 
   // 선택되는 순간이 곧 검색 — 진입 경로(타이핑·목록 탭) 구분 없이 기록
   useEffect(() => {
