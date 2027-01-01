@@ -56,6 +56,8 @@ No login needed. Reports are posted publicly on GitHub.
 
 ## Getting started
 
+> **If you use v0.19.4-beta or earlier**, do not delete the old app yet. The new version installs as a separate app and your records do not move automatically. Stop tracking in the old app, export a JSON backup (Settings → Export), import it into the new app, check that the location count matches, and only then delete the old app.
+
 1. Download and install the [APK](https://github.com/shininghyunho/location-tracker/releases/download/v0.19.4-beta/location-tracker-v0.19.4-beta.apk)
 2. Tap **Not recording** to start recording
 3. Set the location permission to **Allow all the time**

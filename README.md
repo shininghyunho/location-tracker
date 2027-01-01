@@ -54,6 +54,8 @@
 
 ## 시작하기
 
+> **v0.19.4-beta 이하를 쓰고 있다면** 기존 앱을 지우지 말고 [옮기기 안내](docs/05_스토어_앱으로_옮기기.md)를 먼저 따른다. 새 버전은 다른 앱으로 설치되고 기록이 자동으로 옮겨지지 않는다.
+
 1. [APK](https://github.com/shininghyunho/location-tracker/releases/download/v0.19.4-beta/location-tracker-v0.19.4-beta.apk)를 받아 설치
 2. **수집 꺼짐**을 눌러 수집 시작
 3. 위치 권한은 **항상 허용**
