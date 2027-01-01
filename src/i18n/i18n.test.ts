@@ -123,20 +123,46 @@ describe('가져오기 안내', () => {
 describe('날짜와 숫자', () => {
   it('언어에 맞는 순서와 단위로 쓴다', () => {
     applyLanguage();
-    expect(fmtDateWithDay('2026-07-05')).toBe('2026-07-05(일요일)');
+    expect(fmtDateWithDay('2026-07-05')).toBe('2026-07-05 (일요일)');
     expect(fmtMonthDay('2026-07-05')).toBe('7월 5일');
     expect(weekdaysFromMon()).toEqual(['월', '화', '수', '목', '금', '토', '일']);
     expect(periodLabel('week', '2026-07-06')).toBe('2026-07-06 ~ 07-12');
+    // 해를 넘기는 주는 끝 날짜에도 연도를 쓴다
+    expect(periodLabel('week', '2026-12-28')).toBe('2026-12-28 ~ 2027-01-03');
+    expect(fmtDuration(60 * 60_000)).toBe('1시간');
+    expect(fmtDuration(90 * 60_000)).toBe('1시간 30분');
+    expect(fmtDuration(56 * 60_000)).toBe('56분');
+    expect(ko.collector.points(2462)).toBe('2,462개');
+    expect(ko.week.longestOut('월요일', '13시간 15분').map((p) => p.text).join('')).toBe(
+      '월요일에 13시간 15분으로 가장 오래 외출했습니다.',
+    );
     expect(periodLabel('year', '2026-01-01')).toBe('2026년');
 
     setLanguageChoice('en');
     expect(fmtDateWithDay('2026-07-05')).toBe('Sun, Jul 5, 2026');
     expect(weekdaysFromMon()[0]).toBe('Mon');
     expect(fmtDuration(90 * 60_000)).toBe('1h 30m');
+    expect(fmtDuration(60 * 60_000)).toBe('1h');
     expect(periodLabel('week', '2026-07-06')).toBe('Jul 6 – Jul 12, 2026');
     // 해를 넘기는 주는 뒤에 붙는 연도가 끝나는 날의 연도다
     expect(periodLabel('week', '2026-12-28')).toBe('Dec 28 – Jan 3, 2027');
     expect(periodLabel('month', '2026-07-01')).toBe('Jul 2026');
+  });
+
+  it('모든 언어에서 분이 0이면 분을 쓰지 않는다', () => {
+    for (const { messages } of Object.values(LANGUAGES)) {
+      expect(messages.date.duration(1, 0)).not.toContain('0');
+      expect(messages.date.duration(1, 30)).toContain('30');
+      expect(messages.date.duration(0, 5)).toContain('5');
+    }
+  });
+
+  it('일본어·중국어 주 범위도 해를 넘기면 끝 날짜에 연도를 쓴다', () => {
+    for (const code of ['ja', 'zh', 'zh-HK', 'zh-TW'] as const) {
+      const { periodWeek } = LANGUAGES[code].messages.date;
+      expect(periodWeek('2026-12-28', '2027-01-03', '12/28', '1/3')).toContain('2027');
+      expect(periodWeek('2026-07-06', '2026-07-12', '7/6', '7/12')).not.toContain('2026年7/12');
+    }
   });
 
   it('수에 맞는 단어를 고른다', () => {

@@ -26,14 +26,15 @@ export const ja: Messages = {
   },
 
   date: {
-    duration: (h, m) => (h > 0 ? `${h}時間${m}分` : `${m}分`),
+    duration: (h, m) => (h > 0 ? (m > 0 ? `${h}時間${m}分` : `${h}時間`) : `${m}分`),
     hours: (h) => `${int(h)}時間`,
     clockHour: (h) => `${h}時`,
     daysAgo: (n) => `${n}日前`,
     yesterday: '昨日',
     withWeekday: (iso, weekday, monthDay) => `${iso.slice(0, 4)}年${monthDay}(${weekday})`,
     periodDay: (iso, weekday, monthDay) => `${iso.slice(0, 4)}年${monthDay}(${weekday})`,
-    periodWeek: (fromIso, _toIso, from, to) => `${fromIso.slice(0, 4)}年${from}~${to}`,
+    periodWeek: (fromIso, toIso, from, to) =>
+      `${fromIso.slice(0, 4)}年${from}~${fromIso.slice(0, 4) === toIso.slice(0, 4) ? to : `${toIso.slice(0, 4)}年${to}`}`,
     month: (iso, monthName) => `${iso.slice(0, 4)}年${monthName}`,
     year: (y) => `${y}年`,
     onYesterday: (time) => `${time}(前日)`,

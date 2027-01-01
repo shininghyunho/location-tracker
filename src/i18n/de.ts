@@ -38,7 +38,7 @@ export const de: Messages = {
   },
 
   date: {
-    duration: (h, m) => (h > 0 ? `${h} Std. ${m} Min.` : `${m} Min.`),
+    duration: (h, m) => (h > 0 ? (m > 0 ? `${h} Std. ${m} Min.` : `${h} Std.`) : `${m} Min.`),
     hours: (h) => `${int(h)} Std.`,
     clockHour: (h) => `${h} Uhr`,
     daysAgo: (n) => `vor ${inDays(n)}`,

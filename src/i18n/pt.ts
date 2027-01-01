@@ -38,7 +38,7 @@ export const pt: Messages = {
   },
 
   date: {
-    duration: (h, m) => (h > 0 ? `${h} h ${m} min` : `${m} min`),
+    duration: (h, m) => (h > 0 ? (m > 0 ? `${h} h ${m} min` : `${h} h`) : `${m} min`),
     hours: (h) => `${int(h)} h`,
     clockHour: (h) => `${h}:00`,
     daysAgo: (n) => `há ${days(n)}`,

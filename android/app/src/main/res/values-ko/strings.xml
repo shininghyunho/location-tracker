@@ -28,6 +28,7 @@
     <string name="widget_moving">이동 중</string>
     <string name="widget_no_record">기록 없음</string>
     <string name="widget_duration_hours">%1$s시간 %2$s분</string>
+    <string name="widget_duration_whole_hours">%1$s시간</string>
     <string name="widget_duration_minutes">%1$s분</string>
     <string name="widget_lasting">%s째</string>
     <string name="widget_checked">%s 확인</string>

@@ -31,6 +31,7 @@
     <string name="widget_moving">On the move</string>
     <string name="widget_no_record">No record</string>
     <string name="widget_duration_hours">%1$sh %2$sm</string>
+    <string name="widget_duration_whole_hours">%1$sh</string>
     <string name="widget_duration_minutes">%1$sm</string>
     <string name="widget_lasting">for %s</string>
     <string name="widget_checked">as of %s</string>

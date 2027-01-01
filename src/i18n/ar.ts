@@ -45,7 +45,7 @@ export const ar: Messages = {
   },
 
   date: {
-    duration: (h, m) => (h > 0 ? `${h} س ${m} د` : `${m} د`),
+    duration: (h, m) => (h > 0 ? (m > 0 ? `${h} س ${m} د` : `${h} س`) : `${m} د`),
     hours: (h) => `${int(h)} س`,
     clockHour: (h) => `${h}:00`,
     daysAgo: (n) => `قبل ${inDays(n)}`,

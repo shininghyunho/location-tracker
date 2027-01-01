@@ -27,14 +27,15 @@ export const zhHK: Messages = {
   },
 
   date: {
-    duration: (h, m) => (h > 0 ? `${h}小時${m}分鐘` : `${m}分鐘`),
+    duration: (h, m) => (h > 0 ? (m > 0 ? `${h}小時${m}分鐘` : `${h}小時`) : `${m}分鐘`),
     hours: (h) => `${int(h)}小時`,
     clockHour: (h) => `${h}時`,
     daysAgo: (n) => `${n}日前`,
     yesterday: '尋日',
     withWeekday: (iso, weekday, monthDay) => `${iso.slice(0, 4)}年${monthDay} ${weekday}`,
     periodDay: (iso, weekday, monthDay) => `${iso.slice(0, 4)}年${monthDay} ${weekday}`,
-    periodWeek: (fromIso, _toIso, from, to) => `${fromIso.slice(0, 4)}年${from}至${to}`,
+    periodWeek: (fromIso, toIso, from, to) =>
+      `${fromIso.slice(0, 4)}年${from}至${fromIso.slice(0, 4) === toIso.slice(0, 4) ? to : `${toIso.slice(0, 4)}年${to}`}`,
     month: (iso, monthName) => `${iso.slice(0, 4)}年${monthName}`,
     year: (y) => `${y}年`,
     onYesterday: (time) => `${time}（前一日）`,
