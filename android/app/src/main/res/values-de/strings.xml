@@ -27,8 +27,8 @@
     <string name="widget_unnamed">Unbenannter Ort</string>
     <string name="widget_moving">In Bewegung</string>
     <string name="widget_no_record">Keine Daten</string>
-    <string name="widget_duration_hours">%1$d Std. %2$d Min.</string>
-    <string name="widget_duration_minutes">%1$d Min.</string>
+    <string name="widget_duration_hours">%1$s Std. %2$s Min.</string>
+    <string name="widget_duration_minutes">%1$s Min.</string>
     <string name="widget_lasting">seit %s</string>
     <string name="widget_checked">Stand: %s</string>
     <string name="widget_yesterday">gestern %s</string>
