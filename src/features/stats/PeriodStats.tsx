@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { splitByDay } from '../../lib/localTime';
 import { computeStats, UNLABELED } from './computeStats';
 import type { DayHistory } from './dayHistory';
 import { MonthStats } from './MonthStats';
@@ -36,13 +37,20 @@ export function PeriodStats({ history, unit, anchor, today }: PeriodStatsProps) 
   const colorOf = (key: string) =>
     PLACE_COLORS[labeled.findIndex((p) => p.key === key)] ?? ETC_COLOR;
 
+  // 주는 두 달에 걸칠 수 있어, 달력은 그 장소를 기간 안에서 마지막으로 방문한 달을 보여준다
+  const lastVisitDate = (key: string) => {
+    const { toDate } = periodRange(unit, anchor);
+    const last = history.stays.findLast((s) => s.label === key && s.start_ts.slice(0, 10) < toDate)!;
+    return splitByDay(last.start_ts, last.end_ts).findLast((piece) => piece.date < toDate)!.date;
+  };
+
   const placeList = (
     <PlaceList
       places={stats.places}
       barBy="visitCount"
       colorOf={colorOf}
       detail={(p) => <Heatmap grid={stats.heatmap[p.key]} />}
-      calendarDate={anchor}
+      calendarDate={lastVisitDate}
       empty={isCurrentPeriod(unit, anchor, today) ? t.common.noStaysYet : t.common.noStaysInPeriod}
     />
   );

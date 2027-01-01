@@ -153,7 +153,7 @@ export function DayStats({ history, date, today }: DayStatsProps) {
         barBy="durationMs"
         colorOf={colorOf}
         detail={(p) => <HourStrip hours={p.hours} />}
-        calendarDate={date}
+        calendarDate={() => date}
         empty={t.common.noStaysOnDate}
       />
 

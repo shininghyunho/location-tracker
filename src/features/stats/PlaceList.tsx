@@ -42,7 +42,7 @@ interface PlaceListProps<P extends PlaceStat> {
   barBy: 'durationMs' | 'visitCount'; // 막대 길이와 순서의 기준
   colorOf: (key: string) => string;
   detail: (place: P) => ReactNode; // 펼쳤을 때 달력 아래에 나오는 시간대 그림
-  calendarDate?: string; // 달력이 처음 보여줄 달에 든 날짜, 없으면 오늘
+  calendarDate?: (key: string) => string; // 달력이 처음 보여줄 달에 든 날짜, 없으면 오늘
   ranked?: boolean;
   empty: string;
   note?: ReactNode;
@@ -120,7 +120,7 @@ export function PlaceList<P extends PlaceStat>({
                     if (!(e.target as Element).closest('button')) toggle(p.key);
                   }}
                 >
-                  {!unlabeled && <PlaceCalendar label={p.key} date={calendarDate} />}
+                  {!unlabeled && <PlaceCalendar label={p.key} date={calendarDate?.(p.key)} />}
                   <div className="pt-1">{detail(p)}</div>
                 </div>
               )}

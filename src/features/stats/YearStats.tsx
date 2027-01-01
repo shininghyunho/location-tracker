@@ -113,7 +113,7 @@ export function YearStats({ stays, year, today }: YearStatsProps) {
         barBy="visitCount"
         colorOf={(key) => RANK_COLORS[stats.topPlaces.findIndex((p) => p.key === key)]}
         detail={(p) => <Heatmap grid={heatmap[p.key]} />}
-        calendarDate={isCurrent ? today : `${year}-12-01`}
+        calendarDate={() => (isCurrent ? today : `${year}-12-01`)}
         ranked
         empty={t.year.noNamed}
         note={
