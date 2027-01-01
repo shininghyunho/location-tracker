@@ -48,6 +48,7 @@ afterEach(() => {
 
 const year = Number(todayStr().slice(0, 4));
 const NO_STAYS = '이 기간의 체류 기록이 없습니다';
+const NO_STAYS_YET = '한 곳에 10분 이상 머물고 이동하면 통계가 시작돼요';
 const openYear = async () => {
   render(
     <QueryClientProvider client={client}>
@@ -78,11 +79,31 @@ it('연 통계: 작년 기록만 먼저 읽힌 동안에는 기록이 없다고 
   expect(screen.getAllByText(/카페/).length).toBeGreaterThan(0);
 });
 
-it('연 통계: 다 읽었는데 기록이 없으면 없다고 알린다', async () => {
-  await openYear();
-  await finish(String(year - 1), []);
-  await finish(String(year), []);
-  expect(screen.getByText(NO_STAYS)).toBeTruthy();
+it.each([
+  ['일', '이 날짜의 체류 기록이 없습니다'],
+  ['주', NO_STAYS],
+  ['월', NO_STAYS],
+  ['연', NO_STAYS],
+])('%s 통계: 진행 중인 기간은 시작 조건을, 지난 기간은 기록이 없다고 알린다', async (unit, past) => {
+  vi.mocked(getStaysByRange).mockResolvedValue([]);
+  render(
+    <QueryClientProvider client={client}>
+      <StatsPanel hints={[]} onSeen={() => {}} />
+    </QueryClientProvider>,
+  );
+  fireEvent.click(screen.getByRole('button', { name: unit }));
+  await act(async () => {
+    await new Promise((r) => setTimeout(r, 0));
+  });
+  expect(screen.getByText(NO_STAYS_YET)).toBeTruthy();
+  expect(screen.queryByText(past)).toBeNull();
+
+  fireEvent.click(screen.getByRole('button', { name: new RegExp(`^이전 `) }));
+  await act(async () => {
+    await new Promise((r) => setTimeout(r, 0));
+  });
+  expect(screen.getByText(past)).toBeTruthy();
+  expect(screen.queryByText(NO_STAYS_YET)).toBeNull();
 });
 
 it('방문 달력: 달을 넘겨 읽는 동안에는 방문이 없다고 하지 않는다', async () => {

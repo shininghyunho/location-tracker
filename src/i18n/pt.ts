@@ -33,6 +33,7 @@ export const pt: Messages = {
     nextMonth: 'Próximo mês',
     noStaysOnDate: 'Nenhuma estadia registrada nesta data',
     noStaysInPeriod: 'Nenhuma estadia registrada neste período',
+    noStaysYet: 'As estatísticas começam depois que você fica 10 minutos ou mais em um lugar e sai',
     newGuide: 'Nova dica',
   },
 

@@ -40,6 +40,7 @@ export const ar: Messages = {
     nextMonth: 'الشهر التالي',
     noStaysOnDate: 'لا توجد إقامات مسجّلة في هذا اليوم',
     noStaysInPeriod: 'لا توجد إقامات مسجّلة في هذه الفترة',
+    noStaysYet: 'تبدأ الإحصاءات بعد أن تقيم 10 دقائق أو أكثر في مكان واحد ثم تغادره',
     newGuide: 'إرشاد جديد',
   },
 

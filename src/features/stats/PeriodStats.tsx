@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { computeStats, UNLABELED } from './computeStats';
 import type { DayHistory } from './dayHistory';
 import { MonthStats } from './MonthStats';
-import { periodRange } from './period';
+import { isCurrentPeriod, periodRange } from './period';
 import { Heatmap, PlaceList } from './PlaceList';
 import { WeekStats } from './WeekStats';
 import { t } from '../../i18n';
@@ -43,7 +43,7 @@ export function PeriodStats({ history, unit, anchor, today }: PeriodStatsProps) 
       colorOf={colorOf}
       detail={(p) => <Heatmap grid={stats.heatmap[p.key]} />}
       calendarDate={unit === 'month' ? anchor : undefined}
-      empty={t.common.noStaysInPeriod}
+      empty={isCurrentPeriod(unit, anchor, today) ? t.common.noStaysYet : t.common.noStaysInPeriod}
     />
   );
 

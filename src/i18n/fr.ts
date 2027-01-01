@@ -33,6 +33,7 @@ export const fr: Messages = {
     nextMonth: 'Mois suivant',
     noStaysOnDate: 'Aucun arrêt enregistré à cette date',
     noStaysInPeriod: 'Aucun arrêt enregistré sur cette période',
+    noStaysYet: 'Les statistiques démarrent après un arrêt de 10 minutes ou plus au même endroit, une fois que vous repartez',
     newGuide: 'Nouvelle astuce',
   },
 

@@ -128,7 +128,7 @@ export function DayStats({ history, date, today }: DayStatsProps) {
   if (!stats) {
     return (
       <p className="glass-card rounded-[22px] p-4 text-center text-sm text-slate-600 dark:text-slate-400">
-        {t.common.noStaysOnDate}
+        {date === today ? t.common.noStaysYet : t.common.noStaysOnDate}
       </p>
     );
   }
