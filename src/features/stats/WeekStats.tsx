@@ -151,8 +151,8 @@ function Habits({ habits }: { habits: WeekStatsResult['habits'] }) {
         {habits.map((h) => (
           <li key={h.key} className="py-2 first:pt-0">
             <div className="flex items-baseline justify-between gap-2 font-semibold">
-              <bdi>{h.key}</bdi>
-              <span className="whitespace-nowrap">{h.status}</span>
+              <bdi className="min-w-0 truncate">{h.key}</bdi>
+              <span className="shrink-0 whitespace-nowrap">{h.status}</span>
             </div>
             <p className={SUB}>
               {t.week.habitDetail(h.usualDays, h.days)}

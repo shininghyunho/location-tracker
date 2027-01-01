@@ -201,10 +201,10 @@ export function MonthStats({ history, month, today, places }: MonthStatsProps) {
           {routes.map((r) => (
             <li key={`${r.from}-${r.to}`} className={ITEM}>
               <div className={ROW}>
-                <span>
+                <span className="min-w-0 truncate">
                   <bdi>{r.from}</bdi> ↔ <bdi>{r.to}</bdi>
                 </span>
-                <b className="whitespace-nowrap">{t.stats.cell.times(String(r.count))}</b>
+                <b className="shrink-0 whitespace-nowrap">{t.stats.cell.times(String(r.count))}</b>
               </div>
               <div className={`mt-2 h-2 rounded-e ${TRACK}`}>
                 <div
@@ -230,8 +230,8 @@ export function MonthStats({ history, month, today, places }: MonthStatsProps) {
           {regulars?.map((p) => (
             <li key={p.key} className={ITEM}>
               <div className={`${ROW} font-semibold`}>
-                <bdi>{p.key}</bdi>
-                <span className="whitespace-nowrap">{t.month.everyDays(p.gapDays)}</span>
+                <bdi className="min-w-0 truncate">{p.key}</bdi>
+                <span className="shrink-0 whitespace-nowrap">{t.month.everyDays(p.gapDays)}</span>
               </div>
               <div
                 role="img"
@@ -261,8 +261,8 @@ export function MonthStats({ history, month, today, places }: MonthStatsProps) {
             {streaks.map((s) => (
               <li key={s.name} className={ITEM}>
                 <div className={ROW}>
-                  <span>{s.name}</span>
-                  <b className="whitespace-nowrap">{t.month.inARow(s.days)}</b>
+                  <span className="min-w-0 truncate">{s.name}</span>
+                  <b className="shrink-0 whitespace-nowrap">{t.month.inARow(s.days)}</b>
                 </div>
                 <p className={SUB}>
                   {t.month.streakRange(fmtMonthDay(s.from), fmtMonthDay(s.to), dayNo(s.to))}
@@ -282,8 +282,8 @@ export function MonthStats({ history, month, today, places }: MonthStatsProps) {
             {newPlaces.map((p) => (
               <li key={p.key} className={ITEM}>
                 <div className={`${ROW} font-semibold`}>
-                  <bdi>{p.key}</bdi>
-                  <span className="whitespace-nowrap">{t.stats.visits(p.visitCount)}</span>
+                  <bdi className="min-w-0 truncate">{p.key}</bdi>
+                  <span className="shrink-0 whitespace-nowrap">{t.stats.visits(p.visitCount)}</span>
                 </div>
                 <p className={SUB}>{t.month.firstVisit(fmtMonthDayWeekday(p.date))}</p>
               </li>

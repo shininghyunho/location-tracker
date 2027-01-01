@@ -139,8 +139,8 @@ export function YearStats({ stays, year, today }: YearStatsProps) {
               key={p.key}
               className="flex items-baseline justify-between gap-2 py-2 first:pt-0 last:pb-0"
             >
-              <bdi className="font-semibold">{p.key}</bdi>
-              <span className="whitespace-nowrap tabular-nums">
+              <bdi className="min-w-0 truncate font-semibold">{p.key}</bdi>
+              <span className="shrink-0 whitespace-nowrap tabular-nums">
                 <span className={SUB}>{t.stats.cell.times(fmt.int(p.firstHalf))} <span className="inline-block rtl:-scale-x-100">→</span></span>{' '}
                 <b>{t.stats.visits(p.secondHalf)}</b>
               </span>
@@ -158,9 +158,9 @@ export function YearStats({ stays, year, today }: YearStatsProps) {
           {stats.gone.map((p) => (
             <li key={p.key} className="py-2 first:pt-0 last:pb-0">
               <div className="flex items-baseline justify-between gap-2">
-                <bdi className="font-semibold">{p.key}</bdi>
+                <bdi className="min-w-0 truncate font-semibold">{p.key}</bdi>
                 {isCurrent && (
-                  <span className="whitespace-nowrap tabular-nums">{t.date.daysAgo(p.daysAgo)}</span>
+                  <span className="shrink-0 whitespace-nowrap tabular-nums">{t.date.daysAgo(p.daysAgo)}</span>
                 )}
               </div>
               <p className={SUB}>

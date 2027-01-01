@@ -86,8 +86,8 @@ function UsualRow({ diff }: { diff: UsualDiff }) {
   return (
     <li className="py-2 first:pt-0 last:pb-0">
       <div className="flex items-baseline justify-between gap-2 font-semibold">
-        <bdi>{key}</bdi>
-        <span className="whitespace-nowrap">
+        <bdi className="min-w-0 truncate">{key}</bdi>
+        <span className="shrink-0 whitespace-nowrap">
           {t.day.usualDiff(fmtDuration(Math.abs(ms - usualMs)), ms > usualMs)}
         </span>
       </div>

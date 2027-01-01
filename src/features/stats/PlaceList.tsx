@@ -88,12 +88,12 @@ export function PlaceList<P extends PlaceStat>({
               >
                 <span className="flex items-center gap-1.5">
                   <span
-                    className={`min-w-0 grow font-semibold ${unlabeled ? 'text-slate-600 dark:text-slate-300' : ''}`}
+                    className={`min-w-0 grow truncate font-semibold ${unlabeled ? 'text-slate-600 dark:text-slate-300' : ''}`}
                   >
                     {ranked && `${i + 1}. `}
                     <bdi>{placeName(p.key)}</bdi>
                   </span>
-                  <span className="whitespace-nowrap tabular-nums text-slate-600 dark:text-slate-300">
+                  <span className="shrink-0 whitespace-nowrap tabular-nums text-slate-600 dark:text-slate-300">
                     {fmtDuration(p.durationMs)} · {t.stats.visits(p.visitCount)}
                   </span>
                   <span
