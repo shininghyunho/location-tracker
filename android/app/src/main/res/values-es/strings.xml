@@ -27,8 +27,8 @@
     <string name="widget_unnamed">Lugar sin nombre</string>
     <string name="widget_moving">En movimiento</string>
     <string name="widget_no_record">Sin registro</string>
-    <string name="widget_duration_hours">%1$d h %2$d min</string>
-    <string name="widget_duration_minutes">%1$d min</string>
+    <string name="widget_duration_hours">%1$s h %2$s min</string>
+    <string name="widget_duration_minutes">%1$s min</string>
     <string name="widget_lasting">desde hace %s</string>
     <string name="widget_checked">a las %s</string>
     <string name="widget_yesterday">ayer %s</string>

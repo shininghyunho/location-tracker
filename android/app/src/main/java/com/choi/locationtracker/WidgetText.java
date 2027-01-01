@@ -68,8 +68,10 @@ final class WidgetText {
 
     private static String duration(Resources res, long ms) {
         long min = Math.round(ms / 60_000.0);
-        return min >= 60 ? res.getString(R.string.widget_duration_hours, min / 60, min % 60)
-                : res.getString(R.string.widget_duration_minutes, min);
+        // 숫자를 %d로 넘기면 아랍어 폰에서 아랍 숫자로 바뀌므로 글자로 넘긴다
+        return min >= 60 ? res.getString(R.string.widget_duration_hours,
+                        String.valueOf(min / 60), String.valueOf(min % 60))
+                : res.getString(R.string.widget_duration_minutes, String.valueOf(min));
     }
 
     // 오늘이 아니면 앞에 날짜를 붙인다: '어제 23:10', '12/27 23:10'.

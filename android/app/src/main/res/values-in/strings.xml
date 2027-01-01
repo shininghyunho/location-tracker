@@ -27,8 +27,8 @@
     <string name="widget_unnamed">Tempat tanpa nama</string>
     <string name="widget_moving">Bergerak</string>
     <string name="widget_no_record">Tidak ada catatan</string>
-    <string name="widget_duration_hours">%1$d j %2$d mnt</string>
-    <string name="widget_duration_minutes">%1$d mnt</string>
+    <string name="widget_duration_hours">%1$s j %2$s mnt</string>
+    <string name="widget_duration_minutes">%1$s mnt</string>
     <string name="widget_lasting">sudah %s</string>
     <string name="widget_checked">per %s</string>
     <string name="widget_yesterday">kemarin %s</string>

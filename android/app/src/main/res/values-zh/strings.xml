@@ -27,8 +27,8 @@
     <string name="widget_unnamed">未命名地点</string>
     <string name="widget_moving">移动中</string>
     <string name="widget_no_record">无记录</string>
-    <string name="widget_duration_hours">%1$d小时%2$d分钟</string>
-    <string name="widget_duration_minutes">%1$d分钟</string>
+    <string name="widget_duration_hours">%1$s小时%2$s分钟</string>
+    <string name="widget_duration_minutes">%1$s分钟</string>
     <string name="widget_lasting">已%s</string>
     <string name="widget_checked">截至 %s</string>
     <string name="widget_yesterday">昨天 %s</string>

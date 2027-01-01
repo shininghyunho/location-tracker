@@ -27,8 +27,8 @@
     <string name="widget_unnamed">名前のない場所</string>
     <string name="widget_moving">移動中</string>
     <string name="widget_no_record">記録なし</string>
-    <string name="widget_duration_hours">%1$d時間%2$d分</string>
-    <string name="widget_duration_minutes">%1$d分</string>
+    <string name="widget_duration_hours">%1$s時間%2$s分</string>
+    <string name="widget_duration_minutes">%1$s分</string>
     <string name="widget_lasting">%s経過</string>
     <string name="widget_checked">%s時点</string>
     <string name="widget_yesterday">昨日 %s</string>
