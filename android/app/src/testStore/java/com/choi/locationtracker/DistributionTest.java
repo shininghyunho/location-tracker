@@ -60,7 +60,8 @@ public class DistributionTest {
                 Manifest.permission.ACCESS_NETWORK_STATE,
                 // androidx가 동적 리시버 보호용으로 더하는 앱 전용 서명 권한
                 "com.shininghyunho.locationtracker.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"));
-        assertEquals(expected, new HashSet<>(Arrays.asList(permissions)));
+        Set<String> actual = new HashSet<>(Arrays.asList(permissions));
+        assertEquals("신고 목록과 실제 권한이 다르다. 실제: " + actual, expected, actual);
     }
 
     private static boolean hasUpdatePlugin() {
