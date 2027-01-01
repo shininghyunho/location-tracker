@@ -31,6 +31,7 @@ export const id: Messages = {
     nextMonth: 'Bulan berikutnya',
     noStaysOnDate: 'Tidak ada persinggahan yang tercatat pada tanggal ini',
     noStaysInPeriod: 'Tidak ada persinggahan yang tercatat pada periode ini',
+    noStaysYet: 'Statistik dimulai setelah Anda singgah 10 menit atau lebih di satu tempat lalu pergi',
     newGuide: 'Tips baru',
   },
 

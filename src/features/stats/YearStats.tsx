@@ -88,15 +88,15 @@ export function YearStats({ stays, year, today }: YearStatsProps) {
 
   // 올해와 작년 기록을 모두 읽은 뒤 한 번에 그린다 — 비교 카드가 나중에 끼어들며 화면이 밀리지 않게
   if (!stays || !stats) return null;
+  const isCurrent = today.startsWith(String(year));
   if (stays.length === 0) {
     return (
       <p className="glass-card rounded-[22px] p-4 text-center text-sm text-slate-600 dark:text-slate-400">
-        {t.common.noStaysInPeriod}
+        {isCurrent ? t.common.noStaysYet : t.common.noStaysInPeriod}
       </p>
     );
   }
 
-  const isCurrent = today.startsWith(String(year));
   const thisYear = t.date.year(year);
   const lastYear = t.date.year(year - 1);
 

@@ -21,6 +21,7 @@ export const ja: Messages = {
     nextMonth: '次の月',
     noStaysOnDate: 'この日の滞在記録はありません',
     noStaysInPeriod: 'この期間の滞在記録はありません',
+    noStaysYet: '同じ場所に10分以上滞在してから移動すると、統計が始まります',
     newGuide: '新しい案内があります',
   },
 

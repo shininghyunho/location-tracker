@@ -22,6 +22,7 @@ export const zhTW: Messages = {
     nextMonth: '下個月',
     noStaysOnDate: '這一天沒有停留紀錄',
     noStaysInPeriod: '這段期間沒有停留紀錄',
+    noStaysYet: '在同一個地方停留10分鐘以上後離開，就會開始統計',
     newGuide: '有新提示',
   },
 

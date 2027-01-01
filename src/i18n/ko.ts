@@ -23,6 +23,7 @@ export const ko = {
     nextMonth: '다음 달',
     noStaysOnDate: '이 날짜의 체류 기록이 없습니다',
     noStaysInPeriod: '이 기간의 체류 기록이 없습니다',
+    noStaysYet: '한 곳에 10분 이상 머물고 이동하면 통계가 시작돼요',
     newGuide: '새 안내 있음',
   },
 
