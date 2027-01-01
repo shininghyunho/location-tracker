@@ -28,8 +28,8 @@
     <string name="widget_moving">في الطريق</string>
     <string name="widget_no_record">لا سجلّ</string>
     <!-- %d는 폰에 따라 아랍 숫자(٠~٩)로 바뀐다. 시각과 같은 0~9로 쓰도록 %s를 쓴다 -->
-    <string name="widget_duration_hours">%1$s س %2$s د</string>
-    <string name="widget_duration_minutes">%1$s د</string>
+    <string name="widget_duration_hours">%1$d س %2$d د</string>
+    <string name="widget_duration_minutes">%1$d د</string>
     <string name="widget_lasting">منذ %s</string>
     <string name="widget_checked">حتى %s</string>
     <string name="widget_yesterday">أمس %s</string>

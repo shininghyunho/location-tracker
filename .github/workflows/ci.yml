@@ -43,12 +43,15 @@ jobs:
       - name: 안드로이드 단위 테스트 (두 flavor)
         working-directory: android
         run: ./gradlew testGithubDebugUnitTest testStoreDebugUnitTest
+      - name: 스토어 릴리스 lint
+        if: ${{ !cancelled() }}
+        working-directory: android
+        run: ./gradlew lintStoreRelease
       - name: 테스트 리포트 업로드
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: android-test-reports
-          path: android/app/build/reports/tests/
-      - name: 스토어 릴리스 lint
-        working-directory: android
-        run: ./gradlew lintStoreRelease
+          path: |
+            android/app/build/reports/tests/
+            android/app/build/reports/lint-results-*.html
