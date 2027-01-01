@@ -73,7 +73,7 @@ export function CollectorSheet({
           <button
             type="button"
             onClick={onBattery}
-            className="mt-2 rounded-full bg-amber-500 px-3 py-1.5 text-xs font-semibold text-white"
+            className="mt-2 min-h-[44px] rounded-full bg-amber-700 px-4 py-2.5 text-sm font-semibold text-white dark:bg-amber-400 dark:text-amber-950"
           >
             {t.collector.batteryFix}
           </button>
